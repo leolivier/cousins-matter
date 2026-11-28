@@ -2,16 +2,16 @@ from datetime import date
 import logging
 from django.forms import ValidationError
 from django_htmx.http import HttpResponseClientRedirect
-from django.shortcuts import redirect, render, get_object_or_404
+from django.shortcuts import redirect, render
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 from django.views import generic
 from django.utils.translation import gettext as _
 from core.utils import check_edit_permission, confirm_delete_modal
-from ..models import Photo, Gallery
+from ..models import Photo
 from ..forms import PhotoForm
-from ..services import get_next_prev_photo
+from ..services import get_next_prev_photo, resolve_gallery
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +54,7 @@ class PhotoAddView(generic.CreateView):
 
   def post(self, request, gallery, *args, **kwargs):
     # "gallery" is a slug; fetch the Gallery object
-    gallery_obj = get_object_or_404(Gallery, slug=gallery)
+    gallery_obj = resolve_gallery(gallery)
     form = PhotoForm(request.POST, request.FILES)
     if form.is_valid():
       try:  # issue 120: if any exception during the thumbnail creation process, remove the photo from the database
@@ -75,7 +75,7 @@ class PhotoAddView(generic.CreateView):
 
   def get(self, request, gallery):
     # "gallery" is a slug; fetch the Gallery object
-    gallery_obj = get_object_or_404(Gallery, slug=gallery)
+    gallery_obj = resolve_gallery(gallery)
     form = PhotoForm(initial={"gallery": gallery_obj.id, "date": date.today()})
     return render(request, self.template_name, {"form": form})
 

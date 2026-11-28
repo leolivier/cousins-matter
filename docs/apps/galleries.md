@@ -4,8 +4,8 @@ title: Galleries
 description: Photo/video galleries — nested gallery tree, photo import (single and bulk zip via Django-Q), thumbnails, protected storage
 tags: ["app", "galleries"]
 status: draft
-stale_after: 2027-11-23
-generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
+stale_after: 2028-05-28
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-28T12:00:00Z }
 ---
 
 # Galleries
@@ -24,9 +24,11 @@ and automatic thumbnail generation. Both models inherit
 - `name`, `description`, `slug` (slugified from name on `clean()`),
   `owner` (FK `members.Member`), `cover` (FK `Photo`, `SET_NULL`).
 - `parent` FK to `self` builds the tree; a gallery cannot be its own
-  parent, and slugs are unique per `(tenant, slug, parent)` —
-  duplicated slug under a different parent is allowed and produces a
-  friendly `ValidationError` otherwise.
+  parent. Slugs are unique per `(tenant, slug)`: gallery pages are
+  addressed by the bare slug (`galleries:detail`), so a name already
+  used anywhere in the tenant, whatever its parent, is refused with a
+  friendly `ValidationError` (a second `get(slug=...)` match would raise
+  `MultipleObjectsReturned`).
 - `full_path()` joins the ancestors' slugs (`<parent path>/<slug>`);
   it is the **storage path** of the gallery (see below).
 - `rec_children_list()` collects the subtree's gallery ids with a BFS
@@ -87,6 +89,12 @@ helper (`core.utils`), as `cover_url()` does.
 - `"<slug:slug>"` (+ `/<page>`) — `GalleryDetailView` on
   `get_gallery_detail_queryset()` (owner/parent/cover selected, photo
   count annotated, children prefetched); paginated photo grid.
+- Every slug-addressed view goes through `resolve_gallery()`
+  (services.py): the URL carries no tenant, so an unscoped request
+  (platform superuser, anonymous) prefers the default tenant's gallery,
+  accepts a slug owned by a single tenant, and answers 404 when several
+  tenants share it — never `MultipleObjectsReturned`. The tree itself
+  stays unscoped for a superuser, who sees every family's galleries.
 - `create`, `"<slug:parent_gallery>/createsub"`, `edit`, `delete`
   (`delete_gallery` uses `confirm_delete_modal` from core.utils).
 - `photo/<pk>` — `PhotoDetailView`, `edit_photo`, `delete_photo`,

@@ -1,6 +1,6 @@
 import logging
 from django.conf import settings
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import render
 from django.views import generic
 from django.contrib import messages
 from django.urls import reverse
@@ -11,7 +11,7 @@ from django.http import Http404
 from core.utils import check_edit_permission, confirm_delete_modal
 from ..models import Gallery
 from ..forms import GalleryForm
-from ..services import build_gallery_tree, get_gallery_detail_queryset
+from ..services import build_gallery_tree, get_gallery_detail_queryset, resolve_gallery
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ class GalleryCreateView(generic.CreateView):
   def get(self, request, parent_gallery=None):
     if parent_gallery:
       # parent_gallery is a slug; fetch the actual object
-      parent_obj = get_object_or_404(Gallery, slug=parent_gallery)
+      parent_obj = resolve_gallery(parent_gallery)
       self.initial.update({"parent": parent_obj.id})
     return super().get(request)
 
@@ -44,7 +44,7 @@ class GalleryUpdateView(generic.UpdateView):
     slug = self.kwargs.get("slug", None)
     if slug is None:
       raise Http404("No gallery found matching the given slug.")
-    gallery = get_object_or_404(Gallery, slug=slug)
+    gallery = resolve_gallery(slug)
     check_edit_permission(self.request, gallery.owner)
     return gallery
 
@@ -55,7 +55,7 @@ class GalleryDetailView(generic.DetailView):
   fields = "__all__"
 
   def get(self, request, slug, page=1):
-    gallery = get_object_or_404(get_gallery_detail_queryset(), slug=slug)
+    gallery = resolve_gallery(slug, get_gallery_detail_queryset())
     page_size = int(request.GET["page_size"]) if "page_size" in request.GET else settings.DEFAULT_GALLERY_PAGE_SIZE
 
     return render(
@@ -75,7 +75,7 @@ class GalleryTreeView(generic.ListView):
 
 
 def delete_gallery(request, slug):
-  gallery = get_object_or_404(Gallery, slug=slug)
+  gallery = resolve_gallery(slug)
   check_edit_permission(request, gallery.owner)
   if request.method == "POST":
     gallery.delete()

@@ -3,6 +3,7 @@ from django.conf import settings
 from django.utils.translation import gettext as _
 from .validators import validate_zipfile_extension
 from .models import Photo, Gallery
+from .services import get_galleries
 from core.widgets import RichTextarea
 from core.utils import check_file_size
 
@@ -23,11 +24,16 @@ class BulkUploadPhotosForm(forms.Form):
     widget=forms.FileInput(attrs={"accept": ".zip"}),
   )
   gallery = forms.ModelChoiceField(
-    queryset=Gallery.objects.all(),
+    queryset=Gallery.objects.none(),  # scoped per request in __init__
     label=_("Parent Gallery"),
     required=False,
     help_text=_("Optional. If selected, imported galleries will be created inside this gallery."),
   )
+
+  def __init__(self, *args, **kwargs):
+    super().__init__(*args, **kwargs)
+    # per request: the galleries of one tenant only (see services.get_galleries)
+    self.fields["gallery"].queryset = get_galleries()
 
 
 class PhotoForm(forms.ModelForm):
@@ -54,7 +60,7 @@ class GalleryForm(forms.ModelForm):
     if self.instance and self.instance.pk:
       # prevent a gallery from being its own parent
       children = self.instance.rec_children_list()
-      self.fields["parent"].queryset = Gallery.objects.exclude(pk__in=children)
+      self.fields["parent"].queryset = get_galleries().exclude(pk__in=children)
       # covers must be in the gallery
       self.fields["cover"].queryset = Photo.objects.filter(gallery=self.instance)
       # ... or in sub galleries if the gallery is empty

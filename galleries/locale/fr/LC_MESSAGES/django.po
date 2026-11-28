@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-26 19:37+0100\n"
+"POT-Creation-Date: 2026-11-28 17:02+0100\n"
 "PO-Revision-Date: 2025-05-24 19:23+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -18,11 +18,19 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: forms.py:16
+#: admin.py:16
+msgid "description"
+msgstr "Description"
+
+#: admin.py:31
+msgid "preview"
+msgstr "aperçu"
+
+#: forms.py:17
 msgid "Zip file"
 msgstr "Fichier ZIP"
 
-#: forms.py:18
+#: forms.py:19
 msgid ""
 "The zip file containing the photos to upload. All folders will be created as "
 "galleries and photos in these folders added to the galleries. All photos "
@@ -32,11 +40,11 @@ msgstr ""
 "créés en tant que galeries et les photos de ces dossiers seront ajoutées aux "
 "galeries. Toutes les photos doivent être dans des dossiers."
 
-#: forms.py:27
+#: forms.py:28
 msgid "Parent Gallery"
 msgstr "Galerie parente"
 
-#: forms.py:29
+#: forms.py:30
 msgid ""
 "Optional. If selected, imported galleries will be created inside this "
 "gallery."
@@ -44,69 +52,90 @@ msgstr ""
 "Optionnel. Si sélectionné, les galeries importées seront créées à "
 "l'intérieur de cette galerie."
 
-#: models.py:23 models.py:103
+#: models.py:25 models.py:105
 msgid "A photo must belong to a gallery."
 msgstr "Une photo doit appartenir à une galerie."
 
-#: models.py:52
+#: models.py:54
 msgid "Photo or Video"
 msgstr "Photo ou Vidéo"
 
-#: models.py:59 models.py:155
+#: models.py:61 models.py:166
 msgid "Name"
 msgstr "Nom"
 
-#: models.py:60 models.py:156
+#: models.py:62 models.py:167
 msgid "Description"
 msgstr "Description"
 
-#: models.py:63
+#: models.py:65
 msgid "Date"
 msgstr "Date"
 
-#: models.py:64
+#: models.py:66
 msgid "Click on the month name or the year to change them quickly"
 msgstr "Cliquez sur le nom du mois ou de l'année pour les modifier rapidement"
 
-#: models.py:69
+#: models.py:71
 msgid "Uploaded by"
 msgstr "Téléchargé par"
 
-#: models.py:159
+#: models.py:170
 msgid "Cover Photo"
 msgstr "Photo de couverture"
 
-#: models.py:167
+#: models.py:178
 msgid "Parent gallery"
 msgstr "Galerie parente"
 
-#: models.py:176
+#: models.py:187
 msgid "Owner"
 msgstr "Propriétaire"
 
-#: models.py:183
+#: models.py:194
 msgid "galleries"
 msgstr "galeries"
 
-#: models.py:205
+#: models.py:218
 msgid "A gallery can't be its own parent!"
 msgstr "Une galerie ne peut être son propre parent !"
 
-#: models.py:214
+#: models.py:228
 #, python-format
-msgid "Another sub gallery of %(parent)s with the same name already exists"
-msgstr "Une autre sous galerie de %(parent)s avec le même nom existe déjà"
+msgid "Another gallery with the same name already exists: %(path)s"
+msgstr "Une autre galerie porte déjà ce nom : %(path)s"
 
-#: models.py:217
-msgid "Another root gallery with the same name already exists"
-msgstr "Une autre galerie racine avec le même nom existe déjà"
+#: services.py:62
+msgid ""
+"Several galleries share this name; open the one you want from the admin."
+msgstr "Plusieurs galeries portent ce nom ; ouvrez celle que vous voulez depuis l'administration."
 
-#: tasks.py:61 views/views_bulk.py:66
+#: services.py:65
+msgid "Gallery not found"
+msgstr "Galerie introuvable"
+
+#: services.py:171
+msgid ""
+"Detected path traversal attempt, '..' is not allowed in paths inside the zip "
+"file"
+msgstr ""
+"Tentative de traversée de chemin détectée, '..' n'est pas autorisé dans les "
+"chemins à l'intérieur du fichier zip"
+
+#: services.py:175
+msgid ""
+"Root gallery not found. Please select a root gallery. Create it first if "
+"necessary."
+msgstr ""
+"Galerie racine non trouvée. Merci de sélectionner une galerie racine. Crée "
+"la d'abord si nécessaire."
+
+#: services.py:182 tasks.py:69
 #, python-format
 msgid "Imported from zipfile directory %(path)s"
 msgstr "Importé du répertoire %(path)s du fichier zip"
 
-#: tasks.py:109
+#: tasks.py:116
 #, python-format
 msgid "Unable to import photo '%(path)s', it was ignored"
 msgstr "Impossible d'importer la photo '%(path)s', elle a été ignorée"
@@ -143,26 +172,26 @@ msgstr "Aucune galerie trouvée"
 msgid "Show Gallery"
 msgstr "Afficher la Galerie"
 
-#: templates/galleries/gallery_detail.html:26
+#: templates/galleries/gallery_detail.html:28
 msgid "Children galleries"
 msgstr "Sous-Galeries"
 
-#: templates/galleries/gallery_detail.html:44
+#: templates/galleries/gallery_detail.html:47
 #: templates/galleries/photo_detail.html:24
 #, python-format
 msgid "Back to %(gname)s"
 msgstr "Retour à %(gname)s"
 
-#: templates/galleries/gallery_detail.html:49 views/views_bulk.py:188
+#: templates/galleries/gallery_detail.html:51 views/views_bulk.py:90
 msgid "Back to galleries list"
 msgstr "Retour à la liste des galeries"
 
-#: templates/galleries/gallery_detail.html:54
+#: templates/galleries/gallery_detail.html:55
 #: templates/galleries/photo_form.html:7 templates/galleries/photo_form.html:20
 msgid "Add Photo"
 msgstr "Ajouter une Photo"
 
-#: templates/galleries/gallery_detail.html:58
+#: templates/galleries/gallery_detail.html:59
 msgid "Create Sub Gallery"
 msgstr "Créer une Sous-Galerie"
 
@@ -219,17 +248,18 @@ msgstr "Annuler"
 msgid "Create and add another one"
 msgstr "Créer et ajouter une autre"
 
-#: templates/galleries/photo_fullscreen.html:3
-msgid "Close"
-msgstr "Fermer"
-
-#: templates/galleries/photo_fullscreen.html:4
+#: templates/galleries/photo_fullscreen.html:5
 msgid "Play/Pause slideshow"
 msgstr "Lecture/Pause du diaporama"
 
-#: templates/galleries/photo_fullscreen.html:14
+#: templates/galleries/photo_fullscreen.html:12
+#: templates/galleries/photo_fullscreen.html:25
 msgid "Detail"
 msgstr "Détail"
+
+#: templates/galleries/photo_fullscreen.html:15
+msgid "Close"
+msgstr "Fermer"
 
 #: templates/galleries/photos_gallery.html:9
 msgid "Start slideshow"
@@ -239,48 +269,36 @@ msgstr "Démarrer le diaporama"
 msgid "Video"
 msgstr "Vidéo"
 
-#: tests/tests_photo.py:310 tests/tests_photo.py:320 views/views_photo.py:106
+#: tests/tests_photo.py:328 views/views_photo.py:98
 msgid "Photo updated successfully"
 msgstr "Photo mise à jour avec succès"
 
-#: views/views_bulk.py:55
-msgid ""
-"Detected path traversal attempt, '..' is not allowed in paths inside the zip "
-"file"
-msgstr ""
-"Tentative de traversée de chemin détectée, '..' n'est pas autorisé dans les "
-"chemins à l'intérieur du fichier zip"
+#: views/views_bulk.py:53
+msgid "Unable to import the zip file."
+msgstr "Impossible d'importer le fichier ZIP."
 
-#: views/views_bulk.py:59
-msgid ""
-"Root gallery not found. Please select a root gallery. Create it first if "
-"necessary."
-msgstr ""
-"Galerie racine non trouvée. Merci de sélectionner une galerie racine. Crée "
-"la d'abord si nécessaire."
-
-#: views/views_bulk.py:163
+#: views/views_bulk.py:65
 msgid "Upload not found"
 msgstr "Téléchargement non trouvé"
 
-#: views/views_bulk.py:189
+#: views/views_bulk.py:91
 #, python-format
 msgid "Zip file uploaded: %(lg)d galleries and %(nbp)d photos created"
 msgstr "Fichier zip téléchargé : %(lg)d galeries et %(nbp)d photos créées"
 
-#: views/views_gallery.py:29
+#: views/views_gallery.py:33
 msgid "Gallery created successfully"
 msgstr "Galerie créée avec succès"
 
-#: views/views_gallery.py:78
+#: views/views_gallery.py:82
 msgid "Gallery deleted successfully"
 msgstr "Galerie supprimée avec succès"
 
-#: views/views_gallery.py:82
+#: views/views_gallery.py:86
 msgid "Delete gallery"
 msgstr "Supprimer une Galerie"
 
-#: views/views_gallery.py:83
+#: views/views_gallery.py:87
 #, python-format
 msgid ""
 "Are you sure you want to delete \"%(object)s\" and all photos and sub "
@@ -289,28 +307,32 @@ msgstr ""
 "Es-tu sûr de vouloir supprimer \"%(object)s\" et toutes les photos et les "
 "sous-galeries qu'elle contient ?"
 
-#: views/views_photo.py:51
+#: views/views_photo.py:33
 msgid "Photo not found"
 msgstr "Photo non trouvée"
 
-#: views/views_photo.py:79
+#: views/views_photo.py:65
 msgid "Photo created"
 msgstr "Photo créée"
 
-#: views/views_photo.py:85
+#: views/views_photo.py:71
 #, python-format
 msgid "Error when creating this photo: %s."
 msgstr "Erreur lors de la création de cette photo: %s."
 
-#: views/views_photo.py:123
+#: views/views_photo.py:116
 msgid "Photo deleted"
 msgstr "Photo supprimée"
 
-#: views/views_photo.py:125
+#: views/views_photo.py:118
 msgid "Delete photo"
 msgstr "Supprimer la photo"
 
-#: views/views_photo.py:126
+#: views/views_photo.py:119
 #, python-format
 msgid "Are you sure you want to delete \"%(object)s\"?"
 msgstr "Es-tu sûr de vouloir supprimer \"%(object)s\"?"
+
+#, python-format
+#~ msgid "Another sub gallery of %(parent)s with the same name already exists"
+#~ msgstr "Une autre sous galerie de %(parent)s avec le même nom existe déjà"

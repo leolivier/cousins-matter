@@ -195,13 +195,14 @@ class Gallery(TenantModel):
 
     ordering = ["name"]
     indexes = [
-      models.Index(fields=["tenant", "slug"]),
       models.Index(fields=["tenant", "parent", "name"]),
     ]
     constraints = [
+      # gallery pages are addressed by the bare slug (galleries:detail), so the slug must be
+      # unique across the tenant, not just inside a parent gallery
       models.UniqueConstraint(
-        fields=("tenant", "slug", "parent"),
-        name="slugs must be unique inside a parent gallery",
+        fields=("tenant", "slug"),
+        name="slugs must be unique inside a tenant",
       ),
     ]
 
@@ -215,19 +216,16 @@ class Gallery(TenantModel):
     # check parent_id != id
     if self.pk and self.parent_id == self.pk:
       raise ValidationError(_("A gallery can't be its own parent!"))
+    self.ensure_tenant()
     # compute slug
     if not self.slug:
-      slug = slugify(self.name)
-      # the unique constraint on slug does not work if the parent is null
-      # and it does not provide a friendly output if parent exists so check it manually
-      if Gallery.objects.filter(slug=slug, parent=self.parent).exists():
-        if self.parent:
-          raise ValidationError(
-            _("Another sub gallery of %(parent)s with the same name already exists") % {"parent": self.parent.full_path()}
-          )
-        else:
-          raise ValidationError(_("Another root gallery with the same name already exists"))
-      self.slug = slug
+      self.slug = slugify(self.name)
+    # the gallery page is addressed by the bare slug, so a slug already used by another
+    # gallery of the tenant would make the URL ambiguous: refuse it with a friendly message
+    # instead of letting get(slug=...) hit MultipleObjectsReturned
+    conflict = Gallery.unscoped.filter(tenant_id=self.tenant_id, slug=self.slug).exclude(pk=self.pk).first()
+    if conflict:
+      raise ValidationError(_("Another gallery with the same name already exists: %(path)s") % {"path": conflict.full_path()})
 
   def save(self, *args, **kwargs):
     self.ensure_tenant()

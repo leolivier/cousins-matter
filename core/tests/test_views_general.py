@@ -1,4 +1,5 @@
-from django.test import TestCase, override_settings
+from django.test import TestCase
+from core.context_processors import override_settings
 from django.urls import reverse
 from django.db.utils import DatabaseError
 from unittest.mock import patch

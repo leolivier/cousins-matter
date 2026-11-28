@@ -18,8 +18,15 @@ automated dump and, most importantly, the restore drill.
 
 ## What runs
 
-`docker-compose.yml` defines a `backup` service using the application image.
-It runs `python manage.py backup_database` at startup, then every 24 hours:
+The daily dump is a django-q2 `Schedule` created on `post_migrate`
+(`core.tasks_schedules.setup_backup_schedule`), so it runs on the existing
+`qcluster` workers: no extra container stays up just to sleep between dumps.
+At `BACKUP_SCHEDULE_HOUR` (0-23, `TIME_ZONE`, default 3) the schedule calls
+`core.backup.enqueue_backup`, which queues `run_backup` with a one-hour
+per-task timeout (`BACKUP_TASK_TIMEOUT`). qcluster's cluster-wide timeout
+stays at 60 s for every other task.
+
+`run_backup` then:
 
 1. `pg_dump --format=custom --compress=9 --no-owner --no-privileges` into
    `BACKUP_DIR` (`/app/backup` in the container, `./backup` on the host);
@@ -31,8 +38,9 @@ It runs `python manage.py backup_database` at startup, then every 24 hours:
    configured prefix.
 
 A failed dump never overwrites a previous one: the partial file is removed and
-the command exits non-zero. The compose service logs the failure and retries
-the next day.
+the task fails (visible in the `qcluster` logs); the next day's schedule
+retries. The `./backup` host directory is mounted into the app and qcluster
+containers, so dumps survive a container rebuild.
 
 The image ships `postgresql-client-18` from the PGDG repository because
 `pg_dump` must be at least the server's major version (the compose stack runs
@@ -45,6 +53,7 @@ and the `postgres` image together.
 |---|---|---|
 | `BACKUP_DIR` | `<BASE_DIR>/backup` | local dump directory (mounted from `./backup`) |
 | `BACKUP_KEEP_DAYS` | `14` | retention, local and remote |
+| `BACKUP_SCHEDULE_HOUR` | `3` | hour (0-23, `TIME_ZONE`) of the daily run; changing it moves the existing schedule on the next deploy |
 | `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD` | `POSTGRES_USER` / `POSTGRES_PASSWORD` | dump role; must be the owner, **not** `POSTGRES_RUNTIME_USER` |
 | `BACKUP_S3_BUCKET` | `""` | empty = local only |
 | `BACKUP_S3_ENDPOINT_URL` | `""` | e.g. `https://<account>.r2.cloudflarestorage.com` |
@@ -64,9 +73,10 @@ image). Create it once with `mkdir -p backup && sudo chown 1000:1000 backup`.
 ## Manual run
 
 ```bash
-docker compose run --rm --entrypoint python backup manage.py backup_database
-# or, on an existing container:
-docker compose exec backup python manage.py backup_database --no-upload
+# on the running qcluster (the scheduled path):
+docker compose exec qcluster python manage.py backup_database
+# local only, from the app container:
+docker compose exec cousins-matter python manage.py backup_database --no-upload
 ```
 
 `--directory`, `--keep-days` and `--no-upload` override the settings.

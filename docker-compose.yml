@@ -17,6 +17,7 @@ services:
     volumes:
       - ./media:/app/media
       - ./static:/app/static
+      - ./backup:/app/backup
       - ./.env:/app/.env
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}
@@ -41,30 +42,10 @@ services:
     volumes:
       - ./media:/app/media
       - ./static:/app/static
-      - ./.env:/app/.env
-    environment:
-      - ENVIRONMENT=${ENVIRONMENT:-production}
-
-  # Daily database dump, uploaded to R2 when BACKUP_S3_* is configured (see
-  # core/management/commands/backup_database.py). It uses the app image, which
-  # ships a pg_dump matching the PostgreSQL server major version.
-  backup:
-    image: ${COUSINS_MATTER_IMAGE:-ghcr.io/leolivier/cousins-matter:latest}
-    container_name: ${CONTAINER_NAME:-cousins-matter}.backup
-    restart: unless-stopped
-    depends_on:
-      postgres:
-        condition: service_healthy
-    user: "cm_user:cm_user"
-    entrypoint: ["/bin/sh", "-c", "while true; do python manage.py backup_database || echo 'database backup failed'; sleep 24h; done"]
-    command: []  # do not append the image's default daphne command
-    volumes:
       - ./backup:/app/backup
       - ./.env:/app/.env
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}
-    networks:
-      - cousins_matter_network
 
   postgres:
     image: postgres:18.2-alpine

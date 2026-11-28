@@ -270,7 +270,8 @@ Also in core: `core.mixins` (`LoginNotRequiredMixin`, `OnlyAdminMixin`) and
   order (members first).
 - `backup_database` — `pg_dump` (custom format), archive verification,
   optional S3/R2 upload and age-based pruning (`--directory`, `--keep-days`,
-  `--no-upload`). Run daily by the compose `backup` service; see
+  `--no-upload`). Scheduled daily on qcluster (`core.backup.enqueue_backup`,
+  hour `BACKUP_SCHEDULE_HOUR`) with a one-hour per-task timeout; see
   [Database Backups](/ops/backups.md).
 - `check_okf` — validates the frontmatter of this documentation bundle (see
   [Conventions](/conventions.md)).

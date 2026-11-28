@@ -7,7 +7,15 @@ from unittest.mock import patch
 
 from django.test import SimpleTestCase, override_settings
 
-from core.backup import BackupError, backup_filename, create_dump, prune_local, remote_key, run_backup
+from core.backup import (
+  BackupError,
+  backup_filename,
+  create_dump,
+  enqueue_backup,
+  prune_local,
+  remote_key,
+  run_backup,
+)
 
 
 class BackupHelpersTests(SimpleTestCase):
@@ -88,3 +96,10 @@ class RunBackupTests(SimpleTestCase):
       self.assertTrue(Path(report["file"]).exists())
       self.assertIsNone(report["uploaded"])
       self.assertEqual(report["bytes"], 2048)
+
+
+class EnqueueBackupTests(SimpleTestCase):
+  def test_enqueue_uses_a_long_timeout(self):
+    with patch("django_q.tasks.async_task", return_value="task-1") as queued:
+      self.assertEqual(enqueue_backup(), "task-1")
+    queued.assert_called_once_with("core.backup.run_backup", timeout=3600)

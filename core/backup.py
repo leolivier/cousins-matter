@@ -206,3 +206,19 @@ def run_backup(
     "local_pruned": local_pruned,
     "remote_pruned": remote_pruned,
   }
+
+
+# A database dump can take minutes on a large family site, while qcluster's
+# default task timeout is 60 s. The daily schedule calls enqueue_backup(),
+# which re-queues the real work with this per-task timeout instead of raising
+# the timeout of every other task in the cluster.
+BACKUP_TASK_TIMEOUT = 3600
+
+
+def enqueue_backup():
+  """Daily qcluster entry point: queue :func:`run_backup` with a long timeout."""
+  from django_q.tasks import async_task
+
+  task_id = async_task("core.backup.run_backup", timeout=BACKUP_TASK_TIMEOUT)
+  logger.info("Queued database backup task %s", task_id)
+  return task_id

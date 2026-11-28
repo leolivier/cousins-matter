@@ -135,6 +135,8 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="cousinsmatter@localh
 # the dump is complete: leave these empty to reuse the default DB user.
 BACKUP_DIR = env.str("BACKUP_DIR", default=str(BASE_DIR / "backup"))
 BACKUP_KEEP_DAYS = env.int("BACKUP_KEEP_DAYS", default=14)
+# Hour (0-23, in TIME_ZONE) of the daily qcluster backup schedule.
+BACKUP_SCHEDULE_HOUR = env.int("BACKUP_SCHEDULE_HOUR", default=3)
 BACKUP_DB_USER = env.str("BACKUP_DB_USER", default=env.str("POSTGRES_USER", default=""))
 BACKUP_DB_PASSWORD = env.str("BACKUP_DB_PASSWORD", default=env.str("POSTGRES_PASSWORD", default=""))
 BACKUP_S3_BUCKET = env.str("BACKUP_S3_BUCKET", default="")

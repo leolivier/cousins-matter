@@ -1,10 +1,14 @@
 # Log
 
+## 2026-11-28
+
+- The daily database backup now runs as a django-q `Schedule` on the existing qcluster workers instead of a dedicated always-on container. `core.backup.enqueue_backup` queues the dump with a one-hour per-task timeout, and the run hour comes from `BACKUP_SCHEDULE_HOUR` (0-23, `TIME_ZONE`, default 3).
+
 ## 2026-11-27
 
 - Media downloads on a remote backend (S3, Cloudflare R2, MinIO) now answer a `302` to the signed object URL instead of streaming through Django, so bytes and egress never transit the application server; filesystem deployments keep streaming. The redirect carries a shorter `private` max-age than the signed URL lifetime, and an `exists()` HEAD keeps a missing object from reaching the bucket's XML 404.
 
-- Added `manage.py backup_database` and the compose `backup` service: daily `pg_dump` in custom format, `pg_restore --list` verification, optional R2 upload, local/remote age-based pruning. The image now ships `postgresql-client-18`; the restore drill is documented in `ops/backups.md`.
+- Added `manage.py backup_database` and a dedicated compose `backup` service (replaced on 2026-11-28 by a daily qcluster schedule): daily `pg_dump` in custom format, `pg_restore --list` verification, optional R2 upload, local/remote age-based pruning. The image now ships `postgresql-client-18`; the restore drill is documented in `ops/backups.md`.
 
 - PostgreSQL and Redis no longer publish a host port in `docker-compose.yml`; they are reachable only on the compose network. Redis has no password, so the published port was an unauthenticated broker/cache on the VPS.
 

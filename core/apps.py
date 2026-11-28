@@ -7,9 +7,10 @@ def setup_notification_schedules_handler(sender, **kwargs):
   """
   Signal handler to setup notification schedules after migration.
   """
-  from .tasks_schedules import setup_notification_schedules
+  from .tasks_schedules import setup_backup_schedule, setup_notification_schedules
 
   setup_notification_schedules()
+  setup_backup_schedule()
 
 
 class CousinsMatterConfig(AppConfig):

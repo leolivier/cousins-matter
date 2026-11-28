@@ -127,13 +127,12 @@ e-mail is not lost.
 
 ## Docker topology
 
-`docker-compose.yml` defines six services on the `cousins_matter_network` bridge:
+`docker-compose.yml` defines five services on the `cousins_matter_network` bridge:
 
 - `cousins-matter` — the ASGI app image (`ghcr.io/leolivier/cousins-matter`), health-checked
   by `scripts/healthcheck.py`.
-- `qcluster` — same image, command `python manage.py qcluster`.
-- `backup` — same image, `manage.py backup_database` in a daily loop; see
-  [Database Backups](/ops/backups.md).
+- `qcluster` — same image, command `python manage.py qcluster`; it also runs the
+  daily database backup schedule (see [Database Backups](/ops/backups.md)).
 - `postgres` — `postgres:18.2-alpine`, data in the `cousins_matter_postgres_data` volume.
 - `redis` — used by both Channels and Django-Q2.
 - `nginx` — reverse proxy serving `static/` and `media/`, exposing port 8000.

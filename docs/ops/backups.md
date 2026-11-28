@@ -127,7 +127,7 @@ Then follow the same `pg_restore` steps on a fresh stack. Restore into a
 
 ## Monitoring
 
-- A backup failure only appears in the `backup` container's logs. Ship those
+- A backup failure only appears in the `qcluster` container's logs. Ship those
   logs somewhere you read, or add an uptime check on the dump age.
 - The application exposes `/health` (database + Redis) and `/qhealth`
   (Django-Q round trip); point an external uptime monitor at both.

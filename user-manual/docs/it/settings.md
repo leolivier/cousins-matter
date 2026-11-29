@@ -26,6 +26,7 @@ docker compose restart
 
 	_(Anche in questo caso, se hai usato manage_cousins_matter.py per installare Cousins Matter, è già stata generata per te, non sovrascriverla)_
 * `MAX_REGISTRATION_AGE`: validità massima in secondi dei token di invito, il valore predefinito è 2 giorni (2*24*3600)
+* `SECURE_HSTS_SECONDS`: attiva HSTS (HTTP Strict Transport Security) in produzione: numero di secondi per cui i browser ricordano che il sito deve essere raggiunto solo via HTTPS. Il valore predefinito è 0 (disattivato). Attivalo solo quando il sito è servito definitivamente via HTTPS.
 
 ## Superuser
 
@@ -212,6 +213,34 @@ Vedi [Autenticazione OAuth](oauth-authentication.md) per le istruzioni di config
 * `POSTGRES_HOST`: l'host postgres, il valore predefinito è 'postgres'
 
 * `REDIS_HOST`: l'host redis, il valore predefinito è 'redis'
+
+## Multi-tenancy
+
+* `MULTI_TENANT_ENABLED`: serve più famiglie (tenant) da un'unica installazione, con dati isolati. Il valore predefinito è False. Quando è attivo, vengono esposti gli URL `/tenants/` (registrazione e gestione delle famiglie). Vedi [Multi-tenancy](multi-tenancy.md).
+* `DEFAULT_TENANT_SLUG`: slug del tenant assegnato ai membri quando non ne viene risolto nessuno (dati ereditati o di bootstrap, comandi di gestione). Il valore predefinito è `default`.
+* `SYSTEM_TENANT_SLUG`: slug del tenant che ospita i superuser della piattaforma (tra tenant). Non può mai essere eliminato. Il valore predefinito è `system`.
+* `TENANT_EXPORT_TTL_DAYS`: numero di giorni per cui resta scaricabile l'archivio ZIP di esportazione dei dati di una famiglia (foglio di calcolo e media). Il valore predefinito è 7.
+* `POSTGRES_RUNTIME_USER` / `POSTGRES_RUNTIME_PASSWORD`: ruolo PostgreSQL dedicato, non proprietario, usato dai processi web e qcluster. Quando entrambi sono impostati e `MULTI_TENANT_ENABLED` è attivo, le policy di sicurezza a livello di riga si applicano realmente all'applicazione. Lasciali vuoti per connettersi come `POSTGRES_USER` (la sicurezza a livello di riga non ha allora effetto). Le migrazioni vengono sempre eseguite come `POSTGRES_USER`.
+
+## Backup
+
+Il database viene salvato ogni giorno da un'attività pianificata di Django-Q eseguita sul qcluster. I backup vengono scritti in `BACKUP_DIR`, verificati con `pg_restore`, eventualmente caricati su un bucket compatibile S3 e rimossi dopo `BACKUP_KEEP_DAYS`.
+
+* `BACKUP_DIR`: directory che riceve i backup locali del database. Il valore predefinito è `<BASE_DIR>/backup` (`/app/backup` nel container, montato da `./backup` sull'host).
+* `BACKUP_KEEP_DAYS`: numero di giorni di conservazione dei backup locali e remoti. Il valore predefinito è 14.
+* `BACKUP_SCHEDULE_HOUR`: ora (0-23, in `TIME_ZONE`) del backup giornaliero. Modificarla sposta l'attività esistente al successivo deploy. Il valore predefinito è 3.
+* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD`: ruolo PostgreSQL usato da `pg_dump`. Deve essere il proprietario del database (o un ruolo con `BYPASSRLS`), non `POSTGRES_RUNTIME_USER`. Per impostazione predefinita, `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_S3_BUCKET`: bucket compatibile S3 (Cloudflare R2, MinIO, ...) che riceve i backup. Vuoto (valore predefinito): i backup restano solo in locale.
+* `BACKUP_S3_ENDPOINT_URL`: URL del servizio compatibile S3, ad esempio `https://<account>.r2.cloudflarestorage.com`.
+* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY`: credenziali del bucket.
+* `BACKUP_S3_REGION`: regione del bucket; `auto` per Cloudflare R2. Il valore predefinito è `auto`.
+* `BACKUP_S3_PREFIX`: prefisso degli oggetti di backup nel bucket. Il valore predefinito è `db-backups`.
+
+## Monitoraggio degli errori
+
+* `SENTRY_DSN`: DSN Sentry che attiva il monitoraggio degli errori in produzione. Vuoto (valore predefinito) lo disattiva. Non vengono inviati dati personali.
+* `SENTRY_ENVIRONMENT`: nome dell'ambiente comunicato a Sentry. Il valore predefinito è `production`.
+* `SENTRY_TRACES_SAMPLE_RATE`: percentuale di richieste tracciate da Sentry, tra 0 e 1. Il valore predefinito è 0.0 (tracciamento disattivato).
 
 ## Altre archiviazioni dei media
 

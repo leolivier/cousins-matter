@@ -26,6 +26,7 @@ docker compose restart
 
 	_(Again, if you used manage_cousins_matter.py to install Cousins Matter, this has already been generated for you, don't overwrite it)_
 * `MAX_REGISTRATION_AGE`: Maximum validity in seconds for invitation tokens, default is 2 days (2*24*3600)
+* `SECURE_HSTS_SECONDS`: Enables HTTP Strict Transport Security (HSTS) in production: the number of seconds browsers remember to access the site over HTTPS only. Default is 0 (disabled). Only enable it once the site is permanently served over HTTPS.
 
 ## Superuser
 
@@ -213,6 +214,34 @@ See [OAuth Authentication](oauth-authentication.md) for detailed configuration i
 * `POSTGRES_HOST`: The postgres host, default is 'postgres'
 
 * `REDIS_HOST`: The redis host, default is 'redis'
+
+## Multi-tenancy
+
+* `MULTI_TENANT_ENABLED`: Serve several families (tenants) from a single deployment, with isolated data. Default is False. When enabled, the `/tenants/` URLs (family signup and management) are exposed. See [Multi-tenancy](multi-tenancy.md).
+* `DEFAULT_TENANT_SLUG`: Slug of the tenant assigned to members when none can be resolved (legacy or bootstrap data, management commands). Default is `default`.
+* `SYSTEM_TENANT_SLUG`: Slug of the tenant hosting platform (cross-tenant) superusers. It can never be deleted. Default is `system`.
+* `TENANT_EXPORT_TTL_DAYS`: Number of days a family data export ZIP (spreadsheet and media) stays downloadable. Default is 7.
+* `POSTGRES_RUNTIME_USER` / `POSTGRES_RUNTIME_PASSWORD`: Dedicated non-owner PostgreSQL role used by the web and qcluster processes. When both are set and `MULTI_TENANT_ENABLED` is on, row-level security policies apply to the application. Leave them empty to connect as `POSTGRES_USER` (row-level security then has no effect). Migrations always run as `POSTGRES_USER`.
+
+## Backups
+
+The database is dumped daily by a Django-Q schedule running on the qcluster. Dumps are written to `BACKUP_DIR`, verified with `pg_restore`, optionally uploaded to an S3-compatible bucket, and pruned after `BACKUP_KEEP_DAYS`.
+
+* `BACKUP_DIR`: Directory receiving the local database dumps. Default is `<BASE_DIR>/backup` (`/app/backup` in the container, mounted from `./backup` on the host).
+* `BACKUP_KEEP_DAYS`: Number of days local and remote dumps are kept. Default is 14.
+* `BACKUP_SCHEDULE_HOUR`: Hour (0-23, in `TIME_ZONE`) of the daily backup. Changing it moves the existing schedule on the next deploy. Default is 3.
+* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD`: PostgreSQL role used by `pg_dump`. It must be the database owner (or a role with `BYPASSRLS`), not `POSTGRES_RUNTIME_USER`. Default to `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_S3_BUCKET`: S3-compatible bucket (Cloudflare R2, MinIO, ...) receiving the dumps. Empty (the default) keeps dumps local only.
+* `BACKUP_S3_ENDPOINT_URL`: Endpoint of the S3-compatible service, e.g. `https://<account>.r2.cloudflarestorage.com`.
+* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY`: Credentials for the bucket.
+* `BACKUP_S3_REGION`: Bucket region; `auto` for Cloudflare R2. Default is `auto`.
+* `BACKUP_S3_PREFIX`: Object prefix of the dumps in the bucket. Default is `db-backups`.
+
+## Error tracking
+
+* `SENTRY_DSN`: Sentry DSN enabling error tracking in production. Empty (the default) disables it. No personal data is sent.
+* `SENTRY_ENVIRONMENT`: Environment name reported to Sentry. Default is `production`.
+* `SENTRY_TRACES_SAMPLE_RATE`: Share of requests traced by Sentry, between 0 and 1. Default is 0.0 (tracing disabled).
 
 ## Other media storage
 

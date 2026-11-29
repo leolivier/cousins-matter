@@ -1,4 +1,5 @@
-from django.test import TestCase, override_settings
+from django.test import TestCase
+from core.context_processors import override_settings
 from django.urls import reverse
 from django.db.utils import DatabaseError
 from unittest.mock import patch
@@ -126,3 +127,18 @@ class TestJsCatalogMinLength(MemberTestCase):
     self.assertContains(response, "Saisissez au moins")
     # the JS catalog escapes non-ASCII as è
     self.assertContains(response, " caract\\u00e8res")
+
+
+class SuperuserTenantWarningTest(MemberTestCase):
+  """In multi-tenant mode a platform superuser sees every family's data: say so."""
+
+  TEXT = "Platform administrator: this session sees the data of every family."
+
+  @override_settings(MULTI_TENANT_ENABLED=True)
+  def test_warning_shown_to_superusers_only(self):
+    self.assertNotContains(self.client.get(reverse("core:Home")), self.TEXT)  # regular member
+    self.client.logout()
+    self.client.login(username=self.superuser.email, password=self.superuser.password)
+    response = self.client.get(reverse("core:Home"))
+    self.assertContains(response, 'class="notification is-warning superuser-warning"')
+    self.assertContains(response, self.TEXT)

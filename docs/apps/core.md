@@ -4,8 +4,8 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2029-11-27
-generated: { by: claude-code/glm-5.3-flash, at: 2026-11-09T12:00:00Z }
+stale_after: 2030-05-28
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-28T12:00:00Z }
 ---
 
 # Core
@@ -207,6 +207,12 @@ features on: `core.css` media-queries the burger up to 1600px and
 `core.js` keeps its `NAVBAR_BREAKPOINT` constant (1600) in sync — the two
 must be updated together. The burger menu's dropdowns open on click or
 hover inside the panel.
+
+`core/base.html` also renders a permanent `notification is-warning
+superuser-warning` banner for platform superusers when
+`MULTI_TENANT_ENABLED` is on: `TenantMiddleware` leaves them unscoped, so
+their session sees every family's data (the galleries tree included) and
+the reminder must never be dismissible.
 
 The language switcher is a navbar item shared by `navbar.html` and
 `unauthenticated-navbar.html` through

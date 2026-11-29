@@ -9,10 +9,14 @@ from django.core.exceptions import SuspiciousFileOperation
 from django.db import transaction
 from django.db.models import Count, ObjectDoesNotExist, Prefetch
 from django.forms import ValidationError
+from django.http import Http404
+from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 
 from django_q.brokers import get_broker
 from django_q.tasks import async_task
+
+from tenants.scoping import current_or_default_tenant, get_current_tenant
 
 from .models import Gallery, Photo
 from .tasks import ZipImport, handle_photo_file, post_create_photo
@@ -25,11 +29,48 @@ logger = logging.getLogger(__name__)
 # --------------------------------------------------------------------------------------
 
 
+def get_galleries():
+  """
+  Galleries of the active tenant, falling back to the default tenant.
+
+  Used where a gallery must be *chosen* (parent/cover pickers, zip import): writes fall
+  back to the default tenant (``TenantModel.ensure_tenant()``), so the choices a platform
+  superuser is offered must be the default tenant's ones, never every tenant's.
+  """
+  return Gallery.unscoped.filter(tenant=current_or_default_tenant())
+
+
+def resolve_gallery(slug, queryset=None):
+  """
+  Fetch the gallery addressed by the bare ``slug`` of its URL, or raise ``Http404``.
+
+  Regular members are scoped to their tenant by ``TenantManager``. An unscoped request
+  (platform superuser, anonymous) matches the same slug in every tenant and a flat URL
+  cannot target one: prefer the default tenant's gallery (the one such a user writes to),
+  else accept the slug when a single tenant owns it. A slug shared by several tenants
+  stays ambiguous and is reported as not found instead of raising
+  ``MultipleObjectsReturned`` on ``get()``.
+  """
+  base = queryset if queryset is not None else Gallery.unscoped
+  tenant = get_current_tenant()
+  if tenant is not None:
+    return get_object_or_404(base, slug=slug, tenant=tenant)
+  gallery = base.filter(slug=slug, tenant=current_or_default_tenant()).first()
+  if gallery is None:
+    matches = list(base.filter(slug=slug)[:2])
+    if len(matches) > 1:
+      raise Http404(_("Several galleries share this name; open the one you want from the admin."))
+    gallery = matches[0] if matches else None
+  if gallery is None:
+    raise Http404(_("Gallery not found"))
+  return gallery
+
+
 def get_gallery_detail_queryset():
   """
   Base queryset for the gallery detail view: owner/parent/cover selected, photo count
-  annotated, and children prefetched with their cover. The view applies ``slug=`` (and
-  raises 404) on top of this — fetching by slug is an HTTP/view concern.
+  annotated, and children prefetched with their cover. The view resolves the gallery on
+  top of this with ``resolve_gallery()`` — fetching by slug is an HTTP/view concern.
   """
   return (
     Gallery.objects
@@ -49,6 +90,7 @@ def build_gallery_tree():
   root galleries (each carrying its children on ``cached_children``); the view wraps
   it into the template context.
   """
+  # unscoped on purpose for platform superusers: the tree lists every tenant's galleries
   all_galleries = list(Gallery.objects.select_related("cover").annotate(photo_count=Count("photo")).order_by("name"))
 
   by_id = {g.pk: g for g in all_galleries}
@@ -146,7 +188,7 @@ def _get_or_create_gallery(path: str, zimport: ZipImport):
     # Create gallery if it does not already exists.
     # Don't update it otherwise as we might overwrite handwritten description.
     try:
-      gallery = Gallery.objects.get(name=name, parent=parent)
+      gallery = get_galleries().get(name=name, parent=parent)
     except ObjectDoesNotExist:
       gallery = Gallery.objects.create(name=name, parent=parent, description=description, owner_id=zimport.owner_id)
       zimport.nbGalleries += 1

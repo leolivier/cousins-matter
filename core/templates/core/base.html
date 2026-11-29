@@ -57,7 +57,12 @@
           {%endautoescape%}
         </div>
         {%endfor%}
-        {% endif %}
+        {%endif%}
+        {%if settings.MULTI_TENANT_ENABLED and user.is_superuser%}
+        <div class="notification is-warning superuser-warning">
+          {%trans "Platform administrator: this session sees the data of every family."%}
+        </div>
+        {%endif%}
         <ul class="message-wrapper">
           {% for message in messages %}
           <li{% if message.tags %} class="message is-{{ message.tags }}" {% endif %}>

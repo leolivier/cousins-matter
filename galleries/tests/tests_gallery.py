@@ -9,6 +9,8 @@ from core.templatetags.cm_tags import icon
 from core.utils import create_test_image
 from galleries.models import Gallery, Photo
 from galleries.views.views_gallery import GalleryCreateView, GalleryDetailView, GalleryUpdateView
+from tenants.models import Tenant
+from tenants.scoping import set_current_tenant, tenant_context
 from tenants.storage import tenant_path
 from .tests_utils import GalleryBaseTestCase
 
@@ -70,6 +72,14 @@ class CreateGalleryTest(GalleryBaseTestCase):
     Gallery(name=sgal_name, parent=rg).save()
     with self.assertRaises(ValidationError):
       Gallery(name=sgal_name, parent=rg).save()
+
+    # the gallery URL is the bare slug (galleries:detail), so the slug must be unique across
+    # the tenant: two same-named sub-galleries under different parents used to be created
+    # and then made get(slug=...) raise MultipleObjectsReturned
+    other_root = Gallery(name=get_gallery_name())
+    other_root.save()
+    with self.assertRaises(ValidationError):
+      Gallery(name=sgal_name, parent=other_root).save()
 
 
 class CreateGalleryViewTest(GalleryBaseTestCase):
@@ -306,3 +316,39 @@ class OwnerlessGalleryPermissionTest(GalleryBaseTestCase):
     self.client.login(username=self.superuser.email, password=self.superuser.password)
     response = self.client.get(reverse("galleries:edit", args=[self.gallery.slug]))
     self.assertEqual(response.status_code, 200)
+
+
+class GallerySlugResolutionTest(GalleryBaseTestCase):
+  """A gallery URL carries the bare slug: it must resolve inside a single tenant."""
+
+  def _login_superuser(self):
+    self.client.logout()
+    self.client.login(username=self.superuser.email, password=self.superuser.password)
+    # what TenantMiddleware leaves for a platform superuser: no tenant active
+    set_current_tenant(None)
+
+  def tearDown(self):
+    set_current_tenant(Tenant.get_default())
+    super().tearDown()
+
+  def test_superuser_lookup_prefers_the_default_tenant(self):
+    """Two tenants sharing a slug must not make the detail view raise
+    MultipleObjectsReturned: the default tenant's gallery is served."""
+    other = Tenant.objects.create(name="Other family", slug="other-gallery-family")
+    with tenant_context(other):
+      Gallery.objects.create(name="Shared gallery")
+    mine = Gallery.objects.create(name="Shared gallery")  # default tenant, active in setUp
+    self._login_superuser()
+    response = self.client.get(reverse("galleries:detail", args=[mine.slug]))
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(response.context["gallery"].pk, mine.pk)
+
+  def test_ambiguous_slug_is_a_404(self):
+    """A slug shared by several tenants (and absent from the default one) cannot be
+    addressed by a flat URL: 404 with a message, never a 500."""
+    for slug in ("amb-a", "amb-b"):
+      tenant = Tenant.objects.create(name=slug, slug=slug)
+      with tenant_context(tenant):
+        Gallery.objects.create(name="Reunion")
+    self._login_superuser()
+    self.assertEqual(self.client.get(reverse("galleries:detail", args=["reunion"])).status_code, 404)

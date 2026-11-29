@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cousins Matter 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 12:04+0100\n"
+"POT-Creation-Date: 2026-11-28 17:03+0100\n"
 "PO-Revision-Date: 2024-12-24 12:09+0100\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -22,12 +22,12 @@ msgstr ""
 msgid "Cousins Matter!"
 msgstr "Les Cousins Comptent!"
 
-#: followers.py:148 tests/tests_followers.py:106
+#: followers.py:149 tests/tests_followers.py:106
 #, python-format
 msgid "New %(followed_type)s \"%(followed_object_name)s\""
 msgstr "Nouveau %(followed_type)s \"%(followed_object_name)s\""
 
-#: followers.py:152
+#: followers.py:153
 #, python-format
 msgid ""
 "%(follower_name)s has created a new %(followed_type)s "
@@ -36,14 +36,14 @@ msgstr ""
 "%(follower_name)s a créé un nouveau %(followed_type)s "
 "\"%(followed_object_name)s\""
 
-#: followers.py:158 tests/tests_followers.py:122
+#: followers.py:159 tests/tests_followers.py:122
 #, python-format
 msgid ""
 "New %(obj_type)s added to %(followed_type)s \"%(followed_object_name)s\""
 msgstr ""
 "Nouveau %(obj_type)s ajouté au %(followed_type)s \"%(followed_object_name)s\""
 
-#: followers.py:163
+#: followers.py:164
 #, python-format
 msgid ""
 "%(follower_name)s has added a new %(obj_type)s in the %(followed_type)s "
@@ -52,23 +52,23 @@ msgstr ""
 "%(follower_name)s a ajouté un nouveau %(obj_type)s au %(followed_type)s "
 "\"%(followed_object_name)s\""
 
-#: followers.py:217
+#: followers.py:211
 #, python-format
 msgid "You are no longer following this %(followed_type)s"
 msgstr "Tu ne suis plus ce %(followed_type)s"
 
-#: followers.py:223
+#: followers.py:217
 #, python-format
 msgid "You are now following this %(followed_type)s"
 msgstr "Tu suis maintenant ce %(followed_type)s"
 
-#: followers.py:232 tests/tests_followers.py:33
+#: followers.py:226 tests/tests_followers.py:33
 #, python-format
 msgid "New follower to your %(followed_type)s \"%(followed_object_name)s\""
 msgstr ""
 "Nouveau follower pour ton %(followed_type)s \"%(followed_object_name)s\""
 
-#: followers.py:236
+#: followers.py:230
 #, python-format
 msgid ""
 "%(follower_name)s is now following your %(followed_type)s "
@@ -118,7 +118,7 @@ msgstr "Version de l'application"
 msgid "Latest release"
 msgstr "Dernière version"
 
-#: services.py:91 templates/core/navbar.html:27
+#: services.py:91 templates/core/navbar.html:39
 msgid "Members"
 msgstr "Membres"
 
@@ -134,7 +134,7 @@ msgstr "Nombre de membres actifs"
 msgid "Number of managed members"
 msgstr "Nombre de membres gérés"
 
-#: services.py:105 templates/core/navbar.html:31 tests/test_featured.py:24
+#: services.py:105 templates/core/navbar.html:43 tests/test_featured.py:24
 msgid "Galleries"
 msgstr "Galeries"
 
@@ -407,19 +407,23 @@ msgstr "Statistiques du site"
 msgid "This page displays some statistics about this site:"
 msgstr "Cette page affiche quelques statistiques sur ce site :"
 
-#: templates/core/base.html:80
+#: templates/core/base.html:63
+msgid "Platform administrator: this session sees the data of every family."
+msgstr "Administrateur de la plateforme : cette session voit les données de toutes les familles."
+
+#: templates/core/base.html:85
 msgid "This site proudly built using"
 msgstr "Ce site est fièrement propulsé par"
 
-#: templates/core/base.html:82
+#: templates/core/base.html:87
 msgid "The source code is licensed"
 msgstr "Le code source est sous licence"
 
-#: templates/core/base.html:88
+#: templates/core/base.html:93
 msgid "Copyright © 2024 Cousins Matter. All rights reserved."
 msgstr "Copyright © 2024 Cousins Matter. Tous droits réservés."
 
-#: templates/core/base.html:91 templates/core/navbar.html:155
+#: templates/core/base.html:96 templates/core/navbar.html:145
 msgid "Contact the site admin"
 msgstr "Contacter l'administrateur du site"
 
@@ -532,7 +536,7 @@ msgid "You can directly reply to this email to answer him/her."
 msgstr "Tu peux répondre directement à cet email pour lui répondre."
 
 #: templates/core/env_check.html:3 templates/core/env_check.html:6
-#: templates/core/navbar.html:129
+#: templates/core/navbar.html:119
 msgid "Environment check"
 msgstr "Vérification de l'environnement"
 
@@ -662,97 +666,97 @@ msgstr "Arréter de suivre"
 msgid "Follow"
 msgstr "Suivre"
 
-#: templates/core/navbar.html:36 tests/test_featured.py:25
+#: templates/core/language_menu.html:7
+msgid "Change language"
+msgstr "Changer de langue"
+
+#: templates/core/navbar.html:48 tests/test_featured.py:25
 msgid "Forum"
 msgstr "Forum"
 
-#: templates/core/navbar.html:44 templates/core/navbar.html:50
-#: templates/core/navbar.html:52 tests/test_featured.py:86
+#: templates/core/navbar.html:56 templates/core/navbar.html:62
+#: templates/core/navbar.html:64 tests/test_featured.py:86
 #: tests/test_featured.py:90 tests/test_featured.py:98
 #: tests/test_featured.py:100 tests/test_featured.py:102
 msgid "Chat"
 msgstr "Chat"
 
-#: templates/core/navbar.html:46 tests/test_featured.py:23
+#: templates/core/navbar.html:58 tests/test_featured.py:23
 #: tests/test_featured.py:88 tests/test_featured.py:112
 msgid "Public Chat Rooms"
 msgstr "Salons de discussion publique"
 
-#: templates/core/navbar.html:47 tests/test_featured.py:22
+#: templates/core/navbar.html:59 tests/test_featured.py:22
 #: tests/test_featured.py:110
 msgid "Private Chat Rooms"
 msgstr "Salons de discussion privée"
 
-#: templates/core/navbar.html:59 tests/test_featured.py:26
+#: templates/core/navbar.html:71 tests/test_featured.py:26
 msgid "Troves"
 msgstr "Trésors"
 
-#: templates/core/navbar.html:64 tests/test_featured.py:27
+#: templates/core/navbar.html:76 tests/test_featured.py:27
 msgid "Polls"
 msgstr "Sondages"
 
-#: templates/core/navbar.html:67 tests/test_featured.py:28
+#: templates/core/navbar.html:79 tests/test_featured.py:28
 msgid "Event Planners"
 msgstr "Organisateurs d'événements"
 
-#: templates/core/navbar.html:72 tests/test_featured.py:29
+#: templates/core/navbar.html:84 tests/test_featured.py:29
 msgid "Classified Ads"
 msgstr "Petites Annonces"
 
-#: templates/core/navbar.html:77 tests/test_featured.py:36
+#: templates/core/navbar.html:89 tests/test_featured.py:36
 msgid "Genealogy"
 msgstr "Généalogie"
 
-#: templates/core/navbar.html:93 templates/core/unauthenticated-navbar.html:31
-msgid "Change language"
-msgstr "Changer de langue"
-
-#: templates/core/navbar.html:111
+#: templates/core/navbar.html:101
 msgid "Edit Pages"
 msgstr "Editer les Pages"
 
-#: templates/core/navbar.html:114
+#: templates/core/navbar.html:104
 msgid "Import members from CSV"
 msgstr "Importer des membres depuis un CSV"
 
-#: templates/core/navbar.html:119
+#: templates/core/navbar.html:109
 msgid "Manage families"
 msgstr "Gérer les familles"
 
-#: templates/core/navbar.html:123
+#: templates/core/navbar.html:113
 msgid "Family settings"
 msgstr "Paramètres de la famille"
 
-#: templates/core/navbar.html:127
+#: templates/core/navbar.html:117
 msgid "Admin site"
 msgstr "Site d'Administration"
 
-#: templates/core/navbar.html:134 tests/test_featured.py:33
+#: templates/core/navbar.html:124 tests/test_featured.py:33
 msgid "Export Members as CSV"
 msgstr "Exporter les membres en CSV"
 
-#: templates/core/navbar.html:152
+#: templates/core/navbar.html:142
 msgid "About the site"
 msgstr "A propos du site"
 
-#: templates/core/navbar.html:163
+#: templates/core/navbar.html:153
 msgid "Members I Manage"
 msgstr "Membres que je gère"
 
-#: templates/core/navbar.html:165
+#: templates/core/navbar.html:155
 msgid "Profile"
 msgstr "Profil"
 
-#: templates/core/navbar.html:167
+#: templates/core/navbar.html:157
 msgid "Log Out"
 msgstr "Déconnexion"
 
-#: templates/core/unauthenticated-navbar.html:53
+#: templates/core/unauthenticated-navbar.html:29
 msgid "Sign in"
 msgstr "Connexion"
 
-#: templates/core/unauthenticated-navbar.html:58
-#: templates/core/unauthenticated-navbar.html:63
+#: templates/core/unauthenticated-navbar.html:34
+#: templates/core/unauthenticated-navbar.html:39
 msgid "Request invitation link"
 msgstr "Demander un lien d'invitation"
 
@@ -776,6 +780,14 @@ msgstr "Redis"
 msgid "Pages"
 msgstr "Pages"
 
+#: tests/test_mailer.py:42
+msgid "Subject"
+msgstr "Objet"
+
+#: tests/test_mailer.py:42
+msgid "Body"
+msgstr "Corps"
+
 #: tests/tests_followers.py:31
 msgid "You have a new follower!"
 msgstr "Tu as un nouveau follower!"
@@ -790,7 +802,7 @@ msgstr ""
 "href=\"%(follower_url)s\">%(follower_name)s</a> te suit maintenant sur "
 "%(site_name)s!"
 
-#: utils.py:50
+#: utils.py:51
 #, python-format
 msgid ""
 "Uploaded file %(filename)s is too big (%(sizemb)sMB), maximum is "
@@ -799,7 +811,7 @@ msgstr ""
 "Le fichier téléchargé %(filename)s est trop gros (%(sizemb)sMB), le maximum "
 "est de %(limitmb)sMB."
 
-#: utils.py:278
+#: utils.py:279
 #, python-format
 msgid ""
 "Date '%(date_string_to_parse)s' does not match any expected format: "
@@ -808,54 +820,55 @@ msgstr ""
 "La date '%(date_string_to_parse)s' ne correspond à aucun des formats "
 "attendus: %(translated_date_formats)s."
 
-#: utils.py:288
+#: utils.py:289
 msgid "DD"
 msgstr "JJ"
 
-#: utils.py:289
+#: utils.py:290
 msgid "MM"
 msgstr "MM"
 
-#: utils.py:290
+#: utils.py:291
 msgid "YYYY"
 msgstr "AAAA"
 
-#: utils.py:291
+#: utils.py:292
 msgid "YY"
 msgstr "AA"
 
-#: utils.py:292
+#: utils.py:293
 msgid "HH"
 msgstr "HH"
 
-#: utils.py:293
+#: utils.py:294
 msgid "hh"
 msgstr "hh"
 
-#: utils.py:294
+#: utils.py:295
 msgid "AM/PM"
 msgstr "AM/PM"
 
-#: utils.py:295
+#: utils.py:296
 msgid "mm"
 msgstr "mm"
 
-#: utils.py:296
+#: utils.py:297
 msgid "ss"
 msgstr "ss"
 
-#: utils.py:438
+#: utils.py:455
 msgid "You do not have permission to edit/delete this object."
 msgstr "Tu n'as pas le droit de modifier/supprimer cet objet."
 
-#: views/views_general.py:68
-msgid "Media not found"
-msgstr "Média non trouvé"
-
-#: views/views_general.py:70
+#: views/views_general.py:102 views/views_general.py:121
 #, python-format
 msgid "Error when retrieving media: %s"
 msgstr "Erreur lors de la récupération du média: %s"
+
+#: views/views_general.py:104 views/views_general.py:119
+#: views/views_general.py:142
+msgid "Media not found"
+msgstr "Média non trouvé"
 
 #: views/views_stats.py:39 views/views_stats.py:77
 msgid "Version not found"

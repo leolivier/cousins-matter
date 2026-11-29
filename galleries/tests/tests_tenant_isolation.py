@@ -1,7 +1,7 @@
 """Tenant-isolation tests for the galleries vertical slice (TenantModel).
 
 Proves that ``Gallery`` (the first ``TenantModel`` subclass) honors the
-tenant-scoped manager: queryset isolation, ``(tenant, slug, parent)``
+tenant-scoped manager: queryset isolation, ``(tenant, slug)``
 uniqueness allows the same slug in two tenants, the ``unscoped`` escape hatch
 works, and saving without a current tenant raises.
 """
@@ -56,7 +56,7 @@ class GalleryTenantIsolationTests(TestCase):
     self.assertNotIn(self.gallery_b.id, ids)
 
   def test_same_slug_two_tenants_succeeds(self):
-    # the uniqueness constraint is (tenant, slug, parent), not slug alone
+    # the uniqueness constraint is (tenant, slug), not slug alone
     self.assertEqual(self.gallery_a.slug, self.gallery_b.slug)
     self.assertNotEqual(self.gallery_a.tenant_id, self.gallery_b.tenant_id)
     self.assertIsNotNone(self.gallery_a.tenant_id)

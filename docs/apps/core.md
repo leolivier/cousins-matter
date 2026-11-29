@@ -5,7 +5,7 @@ description: Site-wide plumbing — NotificationEvent, contact form, site stats,
 tags: ["app", "core"]
 status: draft
 stale_after: 2030-05-28
-generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-28T12:00:00Z }
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
 # Core
@@ -274,11 +274,6 @@ Also in core: `core.mixins` (`LoginNotRequiredMixin`, `OnlyAdminMixin`) and
 - `import_test_data` (core/management/commands/import_test_data.py) —
   `loaddata`s `<app>/tests/resources/fixtures.json` per app, in FK-friendly
   order (members first).
-- `backup_database` — `pg_dump` (custom format), archive verification,
-  optional S3/R2 upload and age-based pruning (`--directory`, `--keep-days`,
-  `--no-upload`). Scheduled daily on qcluster (`core.backup.enqueue_backup`,
-  hour `BACKUP_SCHEDULE_HOUR`) with a one-hour per-task timeout; see
-  [Database Backups](/ops/backups.md).
 - `check_okf` — validates the frontmatter of this documentation bundle (see
   [Conventions](/conventions.md)).
 

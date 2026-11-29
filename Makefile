@@ -1,4 +1,4 @@
-.PHONY: build run cpmsg mkmsg up down clean ps logs stop up4run help h u4r test test-mt mig mkmig cover minify shell install-hooks
+.PHONY: build run cpmsg mkmsg up down clean ps logs stop up4run help h u4r test test-mt mig mkmig cover minify shell install-hooks backup
 .EXPORT_ALL_VARIABLES:
 ENVIRONMENT ?= development
 RUN = uv run
@@ -31,6 +31,7 @@ help h:
 	@echo "  shell: Run a django shell in devt mode"
 	@echo "  check: Run ruff checks, uv audit vuln scan and bandit security checks. Bandit results are stored in bandit.out"
 	@echo "  count: Count lines of code using cloc (which must be installed, eg via sudo apt-get install cloc)"
+	@echo "  backup: Dump, verify and prune the database from the host (scripts/backup.sh)"
 
 build:
 	ref=$$(git rev-parse --abbrev-ref HEAD 2>/dev/null); \
@@ -79,6 +80,9 @@ test-mt:
 
 check-docs:
 	ENVIRONMENT="test" $(MANAGE) check_okf docs
+
+backup:
+	./scripts/backup.sh
 
 test-ui:
 	ENVIRONMENT="test" $(MANAGE) test --tag=ui $(t) $(o)

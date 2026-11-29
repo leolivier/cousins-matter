@@ -1,5 +1,9 @@
 # Log
 
+## 2026-11-29
+
+- The database backup moved out of the application: `scripts/backup.sh` (host cron, also `make backup`) runs `pg_dump`/`pg_restore` inside the `postgres` container over `docker compose exec`, so the client always matches the server and the app image no longer installs `postgresql-client-18`. `core.backup`, the `backup_database` command, the django-q schedule and the `BACKUP_*` settings are removed; an old `Daily database backup` schedule row is deleted on the next `post_migrate`. Remote pruning is now an R2 lifecycle rule; see [Database Backups](/ops/backups.md).
+
 ## 2026-11-28
 
 - The daily database backup now runs as a django-q `Schedule` on the existing qcluster workers instead of a dedicated always-on container. `core.backup.enqueue_backup` queues the dump with a one-hour per-task timeout, and the run hour comes from `BACKUP_SCHEDULE_HOUR` (0-23, `TIME_ZONE`, default 3).

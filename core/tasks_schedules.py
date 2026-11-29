@@ -1,10 +1,7 @@
 import sys
 import json
 import logging
-from datetime import datetime, timedelta
 
-from django.conf import settings
-from django.utils import timezone
 from django_q.models import Schedule
 
 logger = logging.getLogger(__name__)
@@ -75,43 +72,13 @@ def _repair_args(name, frequency):
   Schedule.objects.filter(name=name, args=frequency).update(args=json.dumps(frequency))
 
 
-def next_backup_run(hour: int, now: datetime | None = None) -> datetime:
-  """Next occurrence of ``hour`` (local time), today or tomorrow."""
-  now = now or timezone.localtime()
-  target = now.replace(hour=hour, minute=0, second=0, microsecond=0)
-  return target if target >= now else target + timedelta(days=1)
+def remove_obsolete_backup_schedule():
+  """Drop the qcluster database backup schedule, replaced by scripts/backup.sh.
 
-
-def setup_backup_schedule():
-  """Create the daily database backup schedule if absent (see core.backup).
-
-  The schedule runs on the existing qcluster workers, so no dedicated
-  container stays up just to sleep between dumps. It calls
-  ``core.backup.enqueue_backup``, which queues the dump with its own (much
-  longer) task timeout. The run hour comes from ``BACKUP_SCHEDULE_HOUR``
-  (TIME_ZONE); changing it moves the existing schedule's next run.
+  Deployments that ran the old in-app backup keep a Schedule row pointing at
+  the removed ``core.backup.enqueue_backup``; without this it fails daily.
   """
-  if any(arg in sys.argv for arg in ["makemigrations", "migrate", "test", "collectstatic"]):
-    return
-  hour = settings.BACKUP_SCHEDULE_HOUR
-  if not 0 <= hour <= 23:
-    logger.warning("BACKUP_SCHEDULE_HOUR must be between 0 and 23, using 3")
-    hour = 3
   try:
-    schedule, created = Schedule.objects.get_or_create(
-      name="Daily database backup",
-      defaults={
-        "func": "core.backup.enqueue_backup",
-        "schedule_type": Schedule.DAILY,
-        "repeats": -1,
-        "next_run": next_backup_run(hour),
-      },
-    )
-    if not created:
-      current = timezone.localtime(schedule.next_run) if schedule.next_run else None
-      if current is None or current.hour != hour:
-        # The setting is authoritative for the hour; a schedule whose hour
-        # already matches is left alone so a missed run is not skipped.
-        Schedule.objects.filter(pk=schedule.pk).update(next_run=next_backup_run(hour))
+    Schedule.objects.filter(func="core.backup.enqueue_backup").delete()
   except Exception as e:  # the database may not be ready yet
-    logger.debug(f"Could not setup the database backup schedule: {e}")
+    logger.debug(f"Could not remove the obsolete backup schedule: {e}")

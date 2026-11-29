@@ -131,9 +131,11 @@ e-mail is not lost.
 
 - `cousins-matter` — the ASGI app image (`ghcr.io/leolivier/cousins-matter`), health-checked
   by `scripts/healthcheck.py`.
-- `qcluster` — same image, command `python manage.py qcluster`; it also runs the
-  daily database backup schedule (see [Database Backups](/ops/backups.md)).
-- `postgres` — `postgres:18.2-alpine`, data in the `cousins_matter_postgres_data` volume.
+- `qcluster` — same image, command `python manage.py qcluster` (emails,
+  notifications, media tasks).
+- `postgres` — `postgres:18.2-alpine`, data in the `cousins_matter_postgres_data`
+  volume; `./backup` is mounted at `/backup` for the host-run backup script
+  (see [Database Backups](/ops/backups.md)).
 - `redis` — used by both Channels and Django-Q2.
 - `nginx` — reverse proxy serving `static/` and `media/`, exposing port 8000.
 

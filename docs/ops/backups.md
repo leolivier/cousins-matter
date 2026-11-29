@@ -1,11 +1,11 @@
 ---
 type: Operations Guide
 title: Database Backups
-description: Daily pg_dump, verified archive, optional R2 upload, retention, and the restore drill
+description: Host-scheduled pg_dump inside the postgres container, verified archive, optional R2 upload, retention, and the restore drill
 tags: ["ops", "backup", "postgres", "r2"]
 status: draft
-stale_after: 2027-11-27
-generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
+stale_after: 2028-11-29
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
 # Database Backups
@@ -18,68 +18,65 @@ automated dump and, most importantly, the restore drill.
 
 ## What runs
 
-The daily dump is a django-q2 `Schedule` created on `post_migrate`
-(`core.tasks_schedules.setup_backup_schedule`), so it runs on the existing
-`qcluster` workers: no extra container stays up just to sleep between dumps.
-At `BACKUP_SCHEDULE_HOUR` (0-23, `TIME_ZONE`, default 3) the schedule calls
-`core.backup.enqueue_backup`, which queues `run_backup` with a one-hour
-per-task timeout (`BACKUP_TASK_TIMEOUT`). qcluster's cluster-wide timeout
-stays at 60 s for every other task.
+The daily dump is a **host cron job** running `scripts/backup.sh`, not an
+application task. `pg_dump` and `pg_restore` run *inside the postgres
+container* through `docker compose exec`, so the client is always exactly the
+server's version (`postgres:18.2-alpine` in the compose stack) and the
+application image ships no PostgreSQL client. The script:
 
-`run_backup` then:
+1. dumps in custom format (`--format=custom --compress=9 --no-owner
+   --no-privileges`) over the container's local socket as `POSTGRES_USER` (the
+   owner) into `./backup/cmm-<UTC timestamp>.dump`;
+2. verifies the archive with `pg_restore --list`; the dump is piped in on
+   stdin, so the container never needs read access to the host file;
+3. deletes local dumps older than `BACKUP_KEEP_DAYS` (14 by default);
+4. uploads the new dump with the `aws` CLI to
+   `s3://$BACKUP_S3_BUCKET/$BACKUP_S3_PREFIX/` when a bucket is configured
+   (Cloudflare R2 or any S3-compatible endpoint).
 
-1. `pg_dump --format=custom --compress=9 --no-owner --no-privileges` into
-   `BACKUP_DIR` (`/app/backup` in the container, `./backup` on the host);
-2. verifies the archive with `pg_restore --list` and rejects an empty file;
-3. uploads it to `s3://$BACKUP_S3_BUCKET/$BACKUP_S3_PREFIX/` when a bucket is
-   configured (Cloudflare R2 or any S3-compatible endpoint);
-4. deletes local and remote dumps older than `BACKUP_KEEP_DAYS` (14 by
-   default). Remote pruning only touches `cmm-*.dump` objects under the
-   configured prefix.
+Each dump gets a new timestamped name, and the file is removed when `pg_dump`
+or the verification fails: a failed run never overwrites a previous dump, and
+cron simply retries the next day. `./backup` is mounted at `/backup` in the
+postgres service, so the restore drill reads the same files and dumps survive
+a container rebuild (`backup/` is gitignored).
 
-A failed dump never overwrites a previous one: the partial file is removed and
-the task fails (visible in the `qcluster` logs); the next day's schedule
-retries. The `./backup` host directory is mounted into the app and qcluster
-containers, so dumps survive a container rebuild.
+Because the dump runs as the owner inside the container, row-level security
+(`POSTGRES_RUNTIME_USER`) does not restrict it: there is nothing to configure
+for the dump role, unlike the old `BACKUP_DB_*` variables.
 
-The image ships `postgresql-client-18` from the PGDG repository because
-`pg_dump` must be at least the server's major version (the compose stack runs
-PostgreSQL 18). If the server is upgraded, bump the client in the `Dockerfile`
-and the `postgres` image together.
+## Install
+
+```bash
+# once: the host directory the dumps land in
+mkdir -p backup
+
+# daily at 03:00, as a user allowed to run docker compose (docker group) or root
+crontab -e
+0 3 * * * /srv/cousins-matter/scripts/backup.sh >> /srv/cousins-matter/backup/backup.log 2>&1
+```
+
+The script `cd`s to the compose project root itself; the cron line only needs
+the absolute path. It keeps its log next to the dumps.
 
 ## Configuration
 
+The script reads these from its **environment** (the cron line, or a wrapper
+script), not from `.env`: it runs on the host, outside any container.
+
 | Variable | Default | Role |
 |---|---|---|
-| `BACKUP_DIR` | `<BASE_DIR>/backup` | local dump directory (mounted from `./backup`) |
-| `BACKUP_KEEP_DAYS` | `14` | retention, local and remote |
-| `BACKUP_SCHEDULE_HOUR` | `3` | hour (0-23, `TIME_ZONE`) of the daily run; changing it moves the existing schedule on the next deploy |
-| `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD` | `POSTGRES_USER` / `POSTGRES_PASSWORD` | dump role; must be the owner, **not** `POSTGRES_RUNTIME_USER` |
+| `BACKUP_KEEP_DAYS` | `14` | local retention in days |
 | `BACKUP_S3_BUCKET` | `""` | empty = local only |
 | `BACKUP_S3_ENDPOINT_URL` | `""` | e.g. `https://<account>.r2.cloudflarestorage.com` |
-| `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY` | `""` | R2 API token |
-| `BACKUP_S3_REGION` | `auto` | R2 region |
 | `BACKUP_S3_PREFIX` | `db-backups` | object prefix |
-
-When the SaaS runs with row-level security (`POSTGRES_RUNTIME_USER`), the app
-connects as a restricted role. `pg_dump` still needs the owner (or a role with
-`BYPASSRLS` and read on every table), hence the separate `BACKUP_DB_*`
-variables. Leave them empty in a mono-tenant deployment: they fall back to
-`POSTGRES_USER`.
-
-The host `./backup` directory must be writable by `cm_user` (UID 1000 in the
-image). Create it once with `mkdir -p backup && sudo chown 1000:1000 backup`.
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `""` | R2 API token, read by the `aws` CLI |
 
 ## Manual run
 
 ```bash
-# on the running qcluster (the scheduled path):
-docker compose exec qcluster python manage.py backup_database
-# local only, from the app container:
-docker compose exec cousins-matter python manage.py backup_database --no-upload
+make backup                 # from the checkout
+./scripts/backup.sh         # or directly, from anywhere
 ```
-
-`--directory`, `--keep-days` and `--no-upload` override the settings.
 
 ## Restore drill (run monthly)
 
@@ -88,18 +85,18 @@ VPS, without touching the production database:
 
 ```bash
 # 1. create a scratch database (the owner role is the one from POSTGRES_USER)
-docker compose exec -T postgres createdb -U "$POSTGRES_USER" -O "$POSTGRES_USER" cmm_restore_test
+docker compose exec -T postgres sh -c 'createdb -O "$POSTGRES_USER" cmm_restore_test'
 
 # 2. restore the most recent dump (it is visible at /backup inside postgres)
-docker compose exec -T postgres pg_restore -U "$POSTGRES_USER" -d cmm_restore_test \
-  --clean --if-exists --no-owner /backup/$(ls -t backup | head -1)
+docker compose exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d cmm_restore_test \
+  --clean --if-exists --no-owner "$(ls -t /backup/cmm-*.dump | head -1)"'
 
 # 3. sanity checks
-docker compose exec -T postgres psql -U "$POSTGRES_USER" -d cmm_restore_test -c \
-  'select (select count(*) from tenants_tenant) as tenants, (select count(*) from members_member) as members, (select count(*) from galleries_photo) as photos;'
+docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d cmm_restore_test -c \
+  "select (select count(*) from tenants_tenant) as tenants, (select count(*) from members_member) as members, (select count(*) from galleries_photo) as photos;"'
 
 # 4. drop the scratch database
-docker compose exec -T postgres dropdb -U "$POSTGRES_USER" cmm_restore_test
+docker compose exec -T postgres sh -c 'dropdb -U "$POSTGRES_USER" cmm_restore_test'
 ```
 
 Record the counts and the dump date somewhere (release ticket, runbook). A
@@ -122,14 +119,24 @@ Then follow the same `pg_restore` steps on a fresh stack. Restore into a
   history immediately.
 - Keep the backup prefix separate from media (`db-backups/`), and give the
   backup token write access only to that prefix when possible.
-- Media and database dumps must not share the same lifecycle rule that expires
-  objects after a few days.
+- The script prunes only local dumps. Expire remote objects with a **lifecycle
+  rule** on `db-backups/`, and do not share that rule with media objects.
 
 ## Monitoring
 
-- A backup failure only appears in the `qcluster` container's logs. Ship those
-  logs somewhere you read, or add an uptime check on the dump age.
+- A backup failure is printed by the script and exits non-zero; cron mails it
+  (or it lands in `backup/backup.log`). Alert on staleness independently:
+  `find backup -name 'cmm-*.dump' -mtime +2` returning nothing means no
+  successful dump in two days.
 - The application exposes `/health` (database + Redis) and `/qhealth`
   (Django-Q round trip); point an external uptime monitor at both.
 - `SENTRY_DSN` enables error tracking in production (no personal data is
   sent). Without it, Django exceptions only reach `docker compose logs`.
+
+## Upgrading from the in-app backup
+
+The `backup_database` command, the django-q schedule and the `BACKUP_*`
+settings are gone; the image no longer installs a PostgreSQL client. Install
+the cron line above **before** deploying, and remove the old variables from
+`.env` (they are now ignored). A `Daily database backup` schedule left in
+django-q is deleted automatically on the next `post_migrate`.

@@ -17,7 +17,6 @@ services:
     volumes:
       - ./media:/app/media
       - ./static:/app/static
-      - ./backup:/app/backup
       - ./.env:/app/.env
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}
@@ -42,7 +41,6 @@ services:
     volumes:
       - ./media:/app/media
       - ./static:/app/static
-      - ./backup:/app/backup
       - ./.env:/app/.env
     environment:
       - ENVIRONMENT=${ENVIRONMENT:-production}

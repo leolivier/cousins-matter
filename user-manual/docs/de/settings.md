@@ -225,17 +225,13 @@ Siehe [OAuth-Authentifizierung](oauth-authentication.md) für detaillierte Konfi
 
 ## Datensicherungen
 
-Die Datenbank wird täglich durch einen Django-Q-Zeitplan auf dem qcluster gesichert. Die Sicherungen werden in `BACKUP_DIR` geschrieben, mit `pg_restore` überprüft, optional in einen S3-kompatiblen Bucket hochgeladen und nach `BACKUP_KEEP_DAYS` gelöscht.
+Die Datenbank wird täglich auf dem Host durch `scripts/backup.sh` (auch `make backup`) gesichert; das Skript führt `pg_dump` im PostgreSQL-Container aus. Die Sicherungen werden in `./backup` geschrieben, mit `pg_restore` überprüft, optional mit der `aws`-CLI hochgeladen und nach `BACKUP_KEEP_DAYS` gelöscht. Diese Variablen gehören zur Umgebung des Skripts (Host-Cron oder Shell), nicht zur Django-Anwendung.
 
-* `BACKUP_DIR`: Verzeichnis für die lokalen Datenbanksicherungen. Der Standardwert ist `<BASE_DIR>/backup` (`/app/backup` im Container, vom Host aus `./backup` eingebunden).
-* `BACKUP_KEEP_DAYS`: Anzahl der Tage, die lokale und entfernte Sicherungen aufbewahrt werden. Der Standardwert ist 14.
-* `BACKUP_SCHEDULE_HOUR`: Stunde (0-23, in `TIME_ZONE`) der täglichen Sicherung. Eine Änderung verschiebt den bestehenden Zeitplan bei der nächsten Bereitstellung. Der Standardwert ist 3.
-* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD`: PostgreSQL-Rolle für `pg_dump`. Sie muss Eigentümer der Datenbank sein (oder über `BYPASSRLS` verfügen), nicht `POSTGRES_RUNTIME_USER`. Standardmäßig `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_KEEP_DAYS`: Anzahl der Tage, die lokale Sicherungen aufbewahrt werden. Der Standardwert ist 14.
 * `BACKUP_S3_BUCKET`: S3-kompatibler Bucket (Cloudflare R2, MinIO, ...) für die Sicherungen. Leer (Standard) bedeutet, dass die Sicherungen nur lokal bleiben.
 * `BACKUP_S3_ENDPOINT_URL`: Endpunkt des S3-kompatiblen Dienstes, z. B. `https://<konto>.r2.cloudflarestorage.com`.
-* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY`: Zugangsdaten für den Bucket.
-* `BACKUP_S3_REGION`: Region des Buckets; `auto` für Cloudflare R2. Der Standardwert ist `auto`.
 * `BACKUP_S3_PREFIX`: Objektpräfix der Sicherungen im Bucket. Der Standardwert ist `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: Von der `aws`-CLI für den Upload gelesene Zugangsdaten.
 
 ## Fehlerverfolgung
 

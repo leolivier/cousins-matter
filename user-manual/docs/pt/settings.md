@@ -225,17 +225,13 @@ Consulte [Autenticação OAuth](oauth-authentication.md) para obter instruções
 
 ## Cópias de segurança
 
-A base de dados é copiada diariamente por uma tarefa agendada do Django-Q executada no qcluster. As cópias são escritas em `BACKUP_DIR`, verificadas com `pg_restore`, opcionalmente enviadas para um balde compatível com S3 e eliminadas após `BACKUP_KEEP_DAYS`.
+A base de dados é copiada diariamente no anfitrião por `scripts/backup.sh` (também `make backup`), que executa `pg_dump` dentro do contentor PostgreSQL. As cópias são escritas em `./backup`, verificadas com `pg_restore`, opcionalmente enviadas com a CLI `aws` e eliminadas após `BACKUP_KEEP_DAYS`. Estas variáveis pertencem ao ambiente do script (cron do anfitrião ou shell), não à aplicação Django.
 
-* `BACKUP_DIR`: diretório que recebe as cópias locais da base de dados. O valor predefinido é `<BASE_DIR>/backup` (`/app/backup` no contentor, montado a partir de `./backup` no anfitrião).
-* `BACKUP_KEEP_DAYS`: número de dias de retenção das cópias locais e remotas. O valor predefinido é 14.
-* `BACKUP_SCHEDULE_HOUR`: hora (0-23, em `TIME_ZONE`) da cópia diária. Alterá-la move a tarefa existente na próxima implantação. O valor predefinido é 3.
-* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD`: função PostgreSQL utilizada pelo `pg_dump`. Deve ser o proprietário da base de dados (ou uma função com `BYPASSRLS`), não `POSTGRES_RUNTIME_USER`. Por predefinição, `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_KEEP_DAYS`: número de dias de retenção das cópias locais. O valor predefinido é 14.
 * `BACKUP_S3_BUCKET`: balde compatível com S3 (Cloudflare R2, MinIO, ...) que recebe as cópias. Vazio (valor predefinido): as cópias ficam apenas em local.
 * `BACKUP_S3_ENDPOINT_URL`: URL do serviço compatível com S3, por exemplo `https://<conta>.r2.cloudflarestorage.com`.
-* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY`: credenciais do balde.
-* `BACKUP_S3_REGION`: região do balde; `auto` para Cloudflare R2. O valor predefinido é `auto`.
 * `BACKUP_S3_PREFIX`: prefixo dos objetos de cópia no balde. O valor predefinido é `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: credenciais lidas pela CLI `aws` para o envio.
 
 ## Monitorização de erros
 

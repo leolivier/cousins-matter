@@ -224,17 +224,13 @@ Vedi [Autenticazione OAuth](oauth-authentication.md) per le istruzioni di config
 
 ## Backup
 
-Il database viene salvato ogni giorno da un'attività pianificata di Django-Q eseguita sul qcluster. I backup vengono scritti in `BACKUP_DIR`, verificati con `pg_restore`, eventualmente caricati su un bucket compatibile S3 e rimossi dopo `BACKUP_KEEP_DAYS`.
+Il database viene salvato ogni giorno sull'host da `scripts/backup.sh` (anche `make backup`), che esegue `pg_dump` nel container PostgreSQL. I backup vengono scritti in `./backup`, verificati con `pg_restore`, eventualmente caricati con la CLI `aws` e rimossi dopo `BACKUP_KEEP_DAYS`. Queste variabili appartengono all'ambiente dello script (cron dell'host o shell), non all'applicazione Django.
 
-* `BACKUP_DIR`: directory che riceve i backup locali del database. Il valore predefinito è `<BASE_DIR>/backup` (`/app/backup` nel container, montato da `./backup` sull'host).
-* `BACKUP_KEEP_DAYS`: numero di giorni di conservazione dei backup locali e remoti. Il valore predefinito è 14.
-* `BACKUP_SCHEDULE_HOUR`: ora (0-23, in `TIME_ZONE`) del backup giornaliero. Modificarla sposta l'attività esistente al successivo deploy. Il valore predefinito è 3.
-* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD`: ruolo PostgreSQL usato da `pg_dump`. Deve essere il proprietario del database (o un ruolo con `BYPASSRLS`), non `POSTGRES_RUNTIME_USER`. Per impostazione predefinita, `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_KEEP_DAYS`: numero di giorni di conservazione dei backup locali. Il valore predefinito è 14.
 * `BACKUP_S3_BUCKET`: bucket compatibile S3 (Cloudflare R2, MinIO, ...) che riceve i backup. Vuoto (valore predefinito): i backup restano solo in locale.
 * `BACKUP_S3_ENDPOINT_URL`: URL del servizio compatibile S3, ad esempio `https://<account>.r2.cloudflarestorage.com`.
-* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY`: credenziali del bucket.
-* `BACKUP_S3_REGION`: regione del bucket; `auto` per Cloudflare R2. Il valore predefinito è `auto`.
 * `BACKUP_S3_PREFIX`: prefisso degli oggetti di backup nel bucket. Il valore predefinito è `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: credenziali lette dalla CLI `aws` per il caricamento.
 
 ## Monitoraggio degli errori
 

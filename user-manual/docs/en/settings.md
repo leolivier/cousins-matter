@@ -225,17 +225,13 @@ See [OAuth Authentication](oauth-authentication.md) for detailed configuration i
 
 ## Backups
 
-The database is dumped daily by a Django-Q schedule running on the qcluster. Dumps are written to `BACKUP_DIR`, verified with `pg_restore`, optionally uploaded to an S3-compatible bucket, and pruned after `BACKUP_KEEP_DAYS`.
+The database is dumped daily on the host by `scripts/backup.sh` (also `make backup`), which runs `pg_dump` inside the PostgreSQL container. Dumps are written to `./backup`, verified with `pg_restore`, optionally uploaded with the `aws` CLI, and pruned after `BACKUP_KEEP_DAYS`. These variables belong to the script's environment (host cron or shell), not to the Django application.
 
-* `BACKUP_DIR`: Directory receiving the local database dumps. Default is `<BASE_DIR>/backup` (`/app/backup` in the container, mounted from `./backup` on the host).
-* `BACKUP_KEEP_DAYS`: Number of days local and remote dumps are kept. Default is 14.
-* `BACKUP_SCHEDULE_HOUR`: Hour (0-23, in `TIME_ZONE`) of the daily backup. Changing it moves the existing schedule on the next deploy. Default is 3.
-* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD`: PostgreSQL role used by `pg_dump`. It must be the database owner (or a role with `BYPASSRLS`), not `POSTGRES_RUNTIME_USER`. Default to `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_KEEP_DAYS`: Number of days local dumps are kept. Default is 14.
 * `BACKUP_S3_BUCKET`: S3-compatible bucket (Cloudflare R2, MinIO, ...) receiving the dumps. Empty (the default) keeps dumps local only.
 * `BACKUP_S3_ENDPOINT_URL`: Endpoint of the S3-compatible service, e.g. `https://<account>.r2.cloudflarestorage.com`.
-* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY`: Credentials for the bucket.
-* `BACKUP_S3_REGION`: Bucket region; `auto` for Cloudflare R2. Default is `auto`.
 * `BACKUP_S3_PREFIX`: Object prefix of the dumps in the bucket. Default is `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: Credentials read by the `aws` CLI for the upload.
 
 ## Error tracking
 

@@ -225,17 +225,13 @@ Consulta [Autenticación OAuth](oauth-authentication.md) para ver las instruccio
 
 ## Copias de seguridad
 
-La base de datos se copia a diario mediante una tarea programada de Django-Q ejecutada en el qcluster. Las copias se escriben en `BACKUP_DIR`, se verifican con `pg_restore`, opcionalmente se suben a un cubo compatible con S3 y se eliminan tras `BACKUP_KEEP_DAYS`.
+La base de datos se copia a diario en el host mediante `scripts/backup.sh` (también `make backup`), que ejecuta `pg_dump` dentro del contenedor PostgreSQL. Las copias se escriben en `./backup`, se verifican con `pg_restore`, opcionalmente se suben con la CLI `aws` y se eliminan tras `BACKUP_KEEP_DAYS`. Estas variables pertenecen al entorno del script (cron del host o shell), no a la aplicación Django.
 
-* `BACKUP_DIR`: directorio que recibe las copias locales de la base de datos. Por defecto es `<BASE_DIR>/backup` (`/app/backup` en el contenedor, montado desde `./backup` en el host).
-* `BACKUP_KEEP_DAYS`: número de días que se conservan las copias locales y remotas. Por defecto es 14.
-* `BACKUP_SCHEDULE_HOUR`: hora (0-23, en `TIME_ZONE`) de la copia diaria. Cambiarla mueve la tarea existente en el siguiente despliegue. Por defecto es 3.
-* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD`: rol de PostgreSQL utilizado por `pg_dump`. Debe ser el propietario de la base de datos (o un rol con `BYPASSRLS`), no `POSTGRES_RUNTIME_USER`. Por defecto, `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_KEEP_DAYS`: número de días que se conservan las copias locales. Por defecto es 14.
 * `BACKUP_S3_BUCKET`: cubo compatible con S3 (Cloudflare R2, MinIO, ...) que recibe las copias. Vacío (valor por defecto) mantiene las copias solo en local.
 * `BACKUP_S3_ENDPOINT_URL`: URL del servicio compatible con S3, por ejemplo `https://<cuenta>.r2.cloudflarestorage.com`.
-* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY`: credenciales del cubo.
-* `BACKUP_S3_REGION`: región del cubo; `auto` para Cloudflare R2. Por defecto es `auto`.
 * `BACKUP_S3_PREFIX`: prefijo de los objetos de copia en el cubo. Por defecto es `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: credenciales leídas por la CLI `aws` para la subida.
 
 ## Seguimiento de errores
 

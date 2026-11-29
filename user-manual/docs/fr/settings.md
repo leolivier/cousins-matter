@@ -226,17 +226,13 @@ Consultez la page [Authentification OAuth](oauth-authentication.md) pour obtenir
 
 ## Sauvegardes
 
-La base de données est sauvegardée quotidiennement par une tâche planifiée Django-Q exécutée sur le qcluster. Les sauvegardes sont écrites dans `BACKUP_DIR`, vérifiées avec `pg_restore`, éventuellement envoyées vers un compartiment compatible S3, puis supprimées après `BACKUP_KEEP_DAYS`.
+La base de données est sauvegardée quotidiennement sur l’hôte par `scripts/backup.sh` (également `make backup`), qui exécute `pg_dump` dans le conteneur PostgreSQL. Les sauvegardes sont écrites dans `./backup`, vérifiées avec `pg_restore`, éventuellement envoyées avec l’interface `aws`, puis supprimées après `BACKUP_KEEP_DAYS`. Ces variables appartiennent à l’environnement du script (cron de l’hôte ou shell), et non à l’application Django.
 
-* `BACKUP_DIR` : répertoire recevant les sauvegardes locales de la base. La valeur par défaut est `<BASE_DIR>/backup` (`/app/backup` dans le conteneur, monté depuis `./backup` sur l’hôte).
-* `BACKUP_KEEP_DAYS` : nombre de jours de conservation des sauvegardes locales et distantes. La valeur par défaut est 14.
-* `BACKUP_SCHEDULE_HOUR` : heure (0-23, dans `TIME_ZONE`) de la sauvegarde quotidienne. La modifier déplace la tâche existante au prochain déploiement. La valeur par défaut est 3.
-* `BACKUP_DB_USER` / `BACKUP_DB_PASSWORD` : rôle PostgreSQL utilisé par `pg_dump`. Il doit être propriétaire de la base (ou disposer de `BYPASSRLS`), et non `POSTGRES_RUNTIME_USER`. Par défaut, `POSTGRES_USER` / `POSTGRES_PASSWORD`.
+* `BACKUP_KEEP_DAYS` : nombre de jours de conservation des sauvegardes locales. La valeur par défaut est 14.
 * `BACKUP_S3_BUCKET` : compartiment compatible S3 (Cloudflare R2, MinIO, ...) recevant les sauvegardes. Vide (valeur par défaut) : les sauvegardes restent locales.
 * `BACKUP_S3_ENDPOINT_URL` : URL du service compatible S3, par exemple `https://<compte>.r2.cloudflarestorage.com`.
-* `BACKUP_S3_ACCESS_KEY` / `BACKUP_S3_SECRET_KEY` : identifiants d’accès au compartiment.
-* `BACKUP_S3_REGION` : région du compartiment ; `auto` pour Cloudflare R2. La valeur par défaut est `auto`.
 * `BACKUP_S3_PREFIX` : préfixe des objets de sauvegarde dans le compartiment. La valeur par défaut est `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` : identifiants lus par l’interface `aws` pour l’envoi.
 
 ## Suivi des erreurs
 

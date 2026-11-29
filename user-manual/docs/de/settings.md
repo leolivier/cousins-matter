@@ -26,6 +26,7 @@ docker compose restart
 
 	_(Auch hier gilt: Wenn Sie manage_cousins_matter.py zur Installation von Cousins Matter verwendet haben, wurde dies bereits für Sie generiert; überschreiben Sie es nicht)_
 * `MAX_REGISTRATION_AGE`: Maximale Gültigkeit in Sekunden für Einladungs-Tokens, Standard ist 2 Tage (2*24*3600)
+* `SECURE_HSTS_SECONDS`: aktiviert HSTS (HTTP Strict Transport Security) in der Produktion: Anzahl der Sekunden, für die Browser speichern, dass die Website nur über HTTPS erreichbar ist. Der Standardwert ist 0 (deaktiviert). Aktivieren Sie es erst, wenn die Website dauerhaft über HTTPS bereitgestellt wird.
 
 ## Superuser
 
@@ -213,6 +214,30 @@ Siehe [OAuth-Authentifizierung](oauth-authentication.md) für detaillierte Konfi
 * `POSTGRES_HOST`: Der PostgreSQL-Host, Standard ist 'postgres'
 
 * `REDIS_HOST`: Der Redis-Host, Standard ist 'redis'
+
+## Mehrere Mandanten (Multi-Tenancy)
+
+* `MULTI_TENANT_ENABLED`: Bedient mehrere Familien (Tenants) aus einer einzigen Bereitstellung, mit isolierten Daten. Der Standardwert ist False. Wenn aktiviert, werden die URLs unter `/tenants/` (Familienregistrierung und -verwaltung) bereitgestellt. Siehe [Multi-Tenancy](multi-tenancy.md).
+* `DEFAULT_TENANT_SLUG`: Slug des Tenants, der Mitgliedern zugewiesen wird, wenn kein anderer aufgelöst werden kann (Alt- oder Bootstrap-Daten, Verwaltungsbefehle). Der Standardwert ist `default`.
+* `SYSTEM_TENANT_SLUG`: Slug des Tenants, der die Superuser der Plattform (tenantübergreifend) beherbergt. Er kann niemals gelöscht werden. Der Standardwert ist `system`.
+* `TENANT_EXPORT_TTL_DAYS`: Anzahl der Tage, in denen das ZIP-Archiv eines Familien-Datenexports (Tabelle und Medien) herunterladbar bleibt. Der Standardwert ist 7.
+* `POSTGRES_RUNTIME_USER` / `POSTGRES_RUNTIME_PASSWORD`: Dedizierte, nicht besitzende PostgreSQL-Rolle, die von den Web- und qcluster-Prozessen verwendet wird. Wenn beide gesetzt sind und `MULTI_TENANT_ENABLED` aktiv ist, greifen die Richtlinien der Zeilen-Sicherheit tatsächlich für die Anwendung. Leer lassen, um sich als `POSTGRES_USER` zu verbinden (die Zeilen-Sicherheit hat dann keine Wirkung). Migrationen werden immer als `POSTGRES_USER` ausgeführt.
+
+## Datensicherungen
+
+Die Datenbank wird täglich auf dem Host durch `scripts/backup.sh` (auch `make backup`) gesichert; das Skript führt `pg_dump` im PostgreSQL-Container aus. Die Sicherungen werden in `./backup` geschrieben, mit `pg_restore` überprüft, optional mit der `aws`-CLI hochgeladen und nach `BACKUP_KEEP_DAYS` gelöscht. Diese Variablen gehören zur Umgebung des Skripts (Host-Cron oder Shell), nicht zur Django-Anwendung.
+
+* `BACKUP_KEEP_DAYS`: Anzahl der Tage, die lokale Sicherungen aufbewahrt werden. Der Standardwert ist 14.
+* `BACKUP_S3_BUCKET`: S3-kompatibler Bucket (Cloudflare R2, MinIO, ...) für die Sicherungen. Leer (Standard) bedeutet, dass die Sicherungen nur lokal bleiben.
+* `BACKUP_S3_ENDPOINT_URL`: Endpunkt des S3-kompatiblen Dienstes, z. B. `https://<konto>.r2.cloudflarestorage.com`.
+* `BACKUP_S3_PREFIX`: Objektpräfix der Sicherungen im Bucket. Der Standardwert ist `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: Von der `aws`-CLI für den Upload gelesene Zugangsdaten.
+
+## Fehlerverfolgung
+
+* `SENTRY_DSN`: Sentry-DSN, der die Fehlerverfolgung in der Produktion aktiviert. Leer (Standard) deaktiviert sie. Es werden keine personenbezogenen Daten gesendet.
+* `SENTRY_ENVIRONMENT`: An Sentry übermittelter Umgebungsname. Der Standardwert ist `production`.
+* `SENTRY_TRACES_SAMPLE_RATE`: Anteil der von Sentry verfolgten Anfragen, zwischen 0 und 1. Der Standardwert ist 0.0 (Verfolgung deaktiviert).
 
 ## Anderer Medienspeicher
 

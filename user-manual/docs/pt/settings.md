@@ -26,6 +26,7 @@ docker compose restart
 
 	_(Mais uma vez, se utilizou o manage_cousins_matter.py para instalar o Cousins Matter, isto já foi gerado para si, não o substitua)_
 * `MAX_REGISTRATION_AGE`: Validade máxima, em segundos, dos tokens de convite; por predefinição, 2 dias (2*24*3600)
+* `SECURE_HSTS_SECONDS`: ativa o HSTS (HTTP Strict Transport Security) em produção: número de segundos durante os quais os navegadores memorizam que o sítio só deve ser acedido por HTTPS. O valor predefinido é 0 (desativado). Ative-o apenas quando o sítio for servido permanentemente por HTTPS.
 
 ## Superutilizador
 
@@ -213,6 +214,30 @@ Consulte [Autenticação OAuth](oauth-authentication.md) para obter instruções
 * `POSTGRES_HOST`: O anfitrião postgres; por predefinição, 'postgres'
 
 * `REDIS_HOST`: O anfitrião redis; por predefinição, 'redis'
+
+## Multi-tenancy
+
+* `MULTI_TENANT_ENABLED`: serve várias famílias (tenants) a partir de uma única implantação, com dados isolados. O valor predefinido é False. Quando ativado, são expostos os URL `/tenants/` (registo e gestão das famílias). Consulte [Multi-tenancy](multi-tenancy.md).
+* `DEFAULT_TENANT_SLUG`: slug do tenant atribuído aos membros quando nenhum pode ser resolvido (dados herdados ou de arranque, comandos de gestão). O valor predefinido é `default`.
+* `SYSTEM_TENANT_SLUG`: slug do tenant que aloja os superutilizadores da plataforma (entre tenants). Nunca pode ser eliminado. O valor predefinido é `system`.
+* `TENANT_EXPORT_TTL_DAYS`: número de dias durante os quais o ZIP de exportação dos dados de uma família (folha de cálculo e média) continua a poder ser descarregado. O valor predefinido é 7.
+* `POSTGRES_RUNTIME_USER` / `POSTGRES_RUNTIME_PASSWORD`: função PostgreSQL dedicada, não proprietária, utilizada pelos processos web e qcluster. Quando ambas são definidas e `MULTI_TENANT_ENABLED` está ativo, as políticas de segurança ao nível da linha aplicam-se realmente à aplicação. Deixe-as vazias para se ligar como `POSTGRES_USER` (a segurança ao nível da linha fica então sem efeito). As migrações são sempre executadas como `POSTGRES_USER`.
+
+## Cópias de segurança
+
+A base de dados é copiada diariamente no anfitrião por `scripts/backup.sh` (também `make backup`), que executa `pg_dump` dentro do contentor PostgreSQL. As cópias são escritas em `./backup`, verificadas com `pg_restore`, opcionalmente enviadas com a CLI `aws` e eliminadas após `BACKUP_KEEP_DAYS`. Estas variáveis pertencem ao ambiente do script (cron do anfitrião ou shell), não à aplicação Django.
+
+* `BACKUP_KEEP_DAYS`: número de dias de retenção das cópias locais. O valor predefinido é 14.
+* `BACKUP_S3_BUCKET`: balde compatível com S3 (Cloudflare R2, MinIO, ...) que recebe as cópias. Vazio (valor predefinido): as cópias ficam apenas em local.
+* `BACKUP_S3_ENDPOINT_URL`: URL do serviço compatível com S3, por exemplo `https://<conta>.r2.cloudflarestorage.com`.
+* `BACKUP_S3_PREFIX`: prefixo dos objetos de cópia no balde. O valor predefinido é `db-backups`.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: credenciais lidas pela CLI `aws` para o envio.
+
+## Monitorização de erros
+
+* `SENTRY_DSN`: DSN do Sentry que ativa a monitorização de erros em produção. Vazio (valor predefinido) desativa-a. Não são enviados dados pessoais.
+* `SENTRY_ENVIRONMENT`: nome do ambiente comunicado ao Sentry. O valor predefinido é `production`.
+* `SENTRY_TRACES_SAMPLE_RATE`: proporção de pedidos monitorizados pelo Sentry, entre 0 e 1. O valor predefinido é 0.0 (monitorização desativada).
 
 ## Outros armazenamentos de média
 

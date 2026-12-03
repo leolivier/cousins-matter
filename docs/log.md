@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-03
+
+- The host database backup is now the `backup` subcommand of `scripts/manage_cousins_matter.py` (`make backup` still works); `scripts/backup.sh` is removed. Behaviour is unchanged: `pg_dump`/`pg_restore` inside the `postgres` container, verified archive, local pruning, optional `aws` upload, settings from `BACKUP_*` environment variables (now also exposed as CLI options). Existing cron lines must point at the new command; see [Database Backups](/ops/backups.md).
+
 ## 2026-11-29
 
 - The database backup moved out of the application: `scripts/backup.sh` (host cron, also `make backup`) runs `pg_dump`/`pg_restore` inside the `postgres` container over `docker compose exec`, so the client always matches the server and the app image no longer installs `postgresql-client-18`. `core.backup`, the `backup_database` command, the django-q schedule and the `BACKUP_*` settings are removed; an old `Daily database backup` schedule row is deleted on the next `post_migrate`. Remote pruning is now an R2 lifecycle rule; see [Database Backups](/ops/backups.md).

@@ -225,7 +225,7 @@ Siehe [OAuth-Authentifizierung](oauth-authentication.md) für detaillierte Konfi
 
 ## Datensicherungen
 
-Die Datenbank wird täglich auf dem Host durch `scripts/backup.sh` (auch `make backup`) gesichert; das Skript führt `pg_dump` im PostgreSQL-Container aus. Die Sicherungen werden in `./backup` geschrieben, mit `pg_restore` überprüft, optional mit der `aws`-CLI hochgeladen und nach `BACKUP_KEEP_DAYS` gelöscht. Diese Variablen gehören zur Umgebung des Skripts (Host-Cron oder Shell), nicht zur Django-Anwendung.
+Die Datenbank wird täglich auf dem Host durch `scripts/manage_cousins_matter.py backup` (auch `make backup`) gesichert; das Skript führt `pg_dump` im PostgreSQL-Container aus. Die Sicherungen werden in `./backup` geschrieben, mit `pg_restore` überprüft, optional mit der `aws`-CLI hochgeladen und nach `BACKUP_KEEP_DAYS` gelöscht. Diese Variablen gehören zur Umgebung des Skripts (Host-Cron oder Shell), nicht zur Django-Anwendung.
 
 * `BACKUP_KEEP_DAYS`: Anzahl der Tage, die lokale Sicherungen aufbewahrt werden. Der Standardwert ist 14.
 * `BACKUP_S3_BUCKET`: S3-kompatibler Bucket (Cloudflare R2, MinIO, ...) für die Sicherungen. Leer (Standard) bedeutet, dass die Sicherungen nur lokal bleiben.

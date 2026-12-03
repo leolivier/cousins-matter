@@ -4,8 +4,8 @@ title: Database Backups
 description: Host-scheduled pg_dump inside the postgres container, verified archive, optional R2 upload, retention, and the restore drill
 tags: ["ops", "backup", "postgres", "r2"]
 status: draft
-stale_after: 2028-11-29
-generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
+stale_after: 2028-12-03
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-03T00:00:00Z }
 ---
 
 # Database Backups
@@ -18,11 +18,12 @@ automated dump and, most importantly, the restore drill.
 
 ## What runs
 
-The daily dump is a **host cron job** running `scripts/backup.sh`, not an
-application task. `pg_dump` and `pg_restore` run *inside the postgres
-container* through `docker compose exec`, so the client is always exactly the
-server's version (`postgres:18.2-alpine` in the compose stack) and the
-application image ships no PostgreSQL client. The script:
+The daily dump is a **host cron job** running
+`scripts/manage_cousins_matter.py backup`, not an application task. `pg_dump`
+and `pg_restore` run *inside the postgres container* through
+`docker compose exec`, so the client is always exactly the server's version
+(`postgres:18.2-alpine` in the compose stack) and the application image ships
+no PostgreSQL client. The command:
 
 1. dumps in custom format (`--format=custom --compress=9 --no-owner
    --no-privileges`) over the container's local socket as `POSTGRES_USER` (the
@@ -52,30 +53,31 @@ mkdir -p backup
 
 # daily at 03:00, as a user allowed to run docker compose (docker group) or root
 crontab -e
-0 3 * * * /srv/cousins-matter/scripts/backup.sh >> /srv/cousins-matter/backup/backup.log 2>&1
+0 3 * * * /srv/cousins-matter/scripts/manage_cousins_matter.py backup >> /srv/cousins-matter/backup/backup.log 2>&1
 ```
 
-The script `cd`s to the compose project root itself; the cron line only needs
-the absolute path. It keeps its log next to the dumps.
+The command changes to the compose project root itself; the cron line only
+needs the absolute path. It keeps its log next to the dumps.
 
 ## Configuration
 
-The script reads these from its **environment** (the cron line, or a wrapper
-script), not from `.env`: it runs on the host, outside any container.
+Each option falls back to an **environment** variable (the cron line, or a
+wrapper script), not to `.env`: the command runs on the host, outside any
+container.
 
-| Variable | Default | Role |
-|---|---|---|
-| `BACKUP_KEEP_DAYS` | `14` | local retention in days |
-| `BACKUP_S3_BUCKET` | `""` | empty = local only |
-| `BACKUP_S3_ENDPOINT_URL` | `""` | e.g. `https://<account>.r2.cloudflarestorage.com` |
-| `BACKUP_S3_PREFIX` | `db-backups` | object prefix |
-| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `""` | R2 API token, read by the `aws` CLI |
+| Option | Variable | Default | Role |
+|---|---|---|---|
+| `-k/--keep-days` | `BACKUP_KEEP_DAYS` | `14` | local retention in days |
+| `--s3-bucket` | `BACKUP_S3_BUCKET` | `""` | empty = local only |
+| `--s3-endpoint-url` | `BACKUP_S3_ENDPOINT_URL` | `""` | e.g. `https://<account>.r2.cloudflarestorage.com` |
+| `--s3-prefix` | `BACKUP_S3_PREFIX` | `db-backups` | object prefix |
+| — | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `""` | R2 API token, read by the `aws` CLI |
 
 ## Manual run
 
 ```bash
-make backup                 # from the checkout
-./scripts/backup.sh         # or directly, from anywhere
+make backup                                    # from the checkout
+./scripts/manage_cousins_matter.py backup      # or directly, from anywhere
 ```
 
 ## Restore drill (run monthly)
@@ -119,12 +121,12 @@ Then follow the same `pg_restore` steps on a fresh stack. Restore into a
   history immediately.
 - Keep the backup prefix separate from media (`db-backups/`), and give the
   backup token write access only to that prefix when possible.
-- The script prunes only local dumps. Expire remote objects with a **lifecycle
+- The command prunes only local dumps. Expire remote objects with a **lifecycle
   rule** on `db-backups/`, and do not share that rule with media objects.
 
 ## Monitoring
 
-- A backup failure is printed by the script and exits non-zero; cron mails it
+- A backup failure is printed by the command and exits non-zero; cron mails it
   (or it lands in `backup/backup.log`). Alert on staleness independently:
   `find backup -name 'cmm-*.dump' -mtime +2` returning nothing means no
   successful dump in two days.

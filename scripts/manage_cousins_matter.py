@@ -11,6 +11,7 @@ import subprocess  # nosec B404
 import stat
 import sys
 import time
+from datetime import datetime, timezone
 from urllib.request import urlopen
 from pathlib import Path
 
@@ -100,6 +101,8 @@ def run(
   text=True,
   quiet=False,
   cwd: str | None = None,
+  stdin=None,
+  stdout=None,
 ):
   """Will run the given shell command and return the result"""
   verbose("$", " ".join(cmd))
@@ -109,6 +112,8 @@ def run(
     capture_output=capture_output,
     text=text,
     cwd=cwd,
+    stdin=stdin,
+    stdout=stdout,
   )
 
 
@@ -387,6 +392,72 @@ PREVIOUS_SECRET_KEYS=''
 
   verbose("""Old SECRET_KEY added to PREVIOUS_SECRET_KEYS in .env
 SECRET_KEY rotated successfully""")
+  return 0
+
+
+#######################################
+#  DATABASE BACKUP
+#######################################
+
+
+def backup(args: argparse.Namespace) -> int:
+  """Dump, verify and prune the database, then upload it when configured.
+
+  pg_dump/pg_restore run inside the postgres container: the client always
+  matches the server major version and the application image needs no
+  PostgreSQL client. Dumps land in ./backup, mounted at /backup in postgres,
+  so the restore drill sees the same files.
+  """
+  # Run from the compose project root whatever the caller's directory.
+  os.chdir(Path(__file__).resolve().parents[1])
+  os.umask(0o022)  # dumps must stay readable by the container's postgres user
+  backup_dir = Path("backup")
+  backup_dir.mkdir(exist_ok=True)
+  name = f"cmm-{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}.dump"
+  out = backup_dir / name
+
+  # POSTGRES_USER/POSTGRES_DB come from the container's own environment; the
+  # official image trusts local socket connections, so no password is needed.
+  dump_cmd = [
+    "docker",
+    "compose",
+    "exec",
+    "-T",
+    "postgres",
+    "sh",
+    "-c",
+    'pg_dump --format=custom --compress=9 --no-owner --no-privileges -U "$POSTGRES_USER" -d "$POSTGRES_DB"',
+  ]
+  with open(out, "wb") as f:
+    if run(dump_cmd, check=False, stdout=f).returncode != 0:
+      out.unlink(missing_ok=True)
+      error(1, "pg_dump FAILED, no dump written")
+
+  # A dump that does not list is not restorable. Pipe it in so the container
+  # never needs read access to the host file.
+  with open(out, "rb") as f:
+    verify_cmd = ["docker", "compose", "exec", "-T", "postgres", "pg_restore", "--list"]
+    if run(verify_cmd, check=False, stdin=f).returncode != 0:
+      out.unlink(missing_ok=True)
+      error(1, f"dump verification FAILED, removed {out}")
+
+  cutoff = time.time() - args.keep_days * 86400
+  for old in backup_dir.glob("cmm-*.dump"):
+    if old.stat().st_mtime < cutoff:
+      old.unlink()
+  verbose(f"Backup written: {out} ({out.stat().st_size // 1024} KiB), keeping {args.keep_days} days")
+
+  if not args.s3_bucket:
+    return 0
+  if not shutil.which("aws"):
+    error(1, "BACKUP_S3_BUCKET is set but the aws CLI is missing; dump stays local")
+
+  cmd = ["aws"]
+  if args.s3_endpoint_url:
+    cmd += ["--endpoint-url", args.s3_endpoint_url]
+  cmd += ["s3", "cp", str(out), f"s3://{args.s3_bucket}/{args.s3_prefix}/{name}"]
+  run(cmd)
+  verbose(f"Uploaded to s3://{args.s3_bucket}/{args.s3_prefix}/{name}")
   return 0
 
 
@@ -868,6 +939,40 @@ from GitHub (used by CI, which tests the code being built)""",
 Rotate SECRET_KEY and update PREVIOUS_SECRET_KEYS in .env""",
   )
   p_rotate_secrets.set_defaults(func=rotate_secrets)
+
+  # Backup subcommand
+  p_backup = subparsers.add_parser(
+    "backup",
+    help="""
+Dump, verify and prune the database from the host, then upload it when an S3 bucket is configured""",
+  )
+  p_backup.add_argument(
+    "-k",
+    "--keep-days",
+    dest="keep_days",
+    type=int,
+    default=int(os.getenv("BACKUP_KEEP_DAYS", "14")),
+    help="local retention in days (default: BACKUP_KEEP_DAYS or 14)",
+  )
+  p_backup.add_argument(
+    "--s3-bucket",
+    dest="s3_bucket",
+    default=os.getenv("BACKUP_S3_BUCKET", ""),
+    help="upload to this bucket when set (default: BACKUP_S3_BUCKET)",
+  )
+  p_backup.add_argument(
+    "--s3-endpoint-url",
+    dest="s3_endpoint_url",
+    default=os.getenv("BACKUP_S3_ENDPOINT_URL", ""),
+    help="endpoint for the aws CLI (default: BACKUP_S3_ENDPOINT_URL)",
+  )
+  p_backup.add_argument(
+    "--s3-prefix",
+    dest="s3_prefix",
+    default=os.getenv("BACKUP_S3_PREFIX", "db-backups"),
+    help="object prefix (default: BACKUP_S3_PREFIX or db-backups)",
+  )
+  p_backup.set_defaults(func=backup)
 
   # Parse and execution
   args = parser.parse_args(argv)

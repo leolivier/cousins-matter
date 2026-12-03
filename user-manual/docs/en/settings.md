@@ -225,7 +225,7 @@ See [OAuth Authentication](oauth-authentication.md) for detailed configuration i
 
 ## Backups
 
-The database is dumped daily on the host by `scripts/backup.sh` (also `make backup`), which runs `pg_dump` inside the PostgreSQL container. Dumps are written to `./backup`, verified with `pg_restore`, optionally uploaded with the `aws` CLI, and pruned after `BACKUP_KEEP_DAYS`. These variables belong to the script's environment (host cron or shell), not to the Django application.
+The database is dumped daily on the host by `scripts/manage_cousins_matter.py backup` (also `make backup`), which runs `pg_dump` inside the PostgreSQL container. Dumps are written to `./backup`, verified with `pg_restore`, optionally uploaded with the `aws` CLI, and pruned after `BACKUP_KEEP_DAYS`. These variables belong to the script's environment (host cron or shell), not to the Django application.
 
 * `BACKUP_KEEP_DAYS`: Number of days local dumps are kept. Default is 14.
 * `BACKUP_S3_BUCKET`: S3-compatible bucket (Cloudflare R2, MinIO, ...) receiving the dumps. Empty (the default) keeps dumps local only.

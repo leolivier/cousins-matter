@@ -31,7 +31,7 @@ help h:
 	@echo "  shell: Run a django shell in devt mode"
 	@echo "  check: Run ruff checks, uv audit vuln scan and bandit security checks. Bandit results are stored in bandit.out"
 	@echo "  count: Count lines of code using cloc (which must be installed, eg via sudo apt-get install cloc)"
-	@echo "  backup: Dump, verify and prune the database from the host (scripts/backup.sh)"
+	@echo "  backup: Dump, verify and prune the database from the host (manage_cousins_matter.py backup)"
 
 build:
 	ref=$$(git rev-parse --abbrev-ref HEAD 2>/dev/null); \
@@ -82,7 +82,7 @@ check-docs:
 	ENVIRONMENT="test" $(MANAGE) check_okf docs
 
 backup:
-	./scripts/backup.sh
+	./scripts/manage_cousins_matter.py backup
 
 test-ui:
 	ENVIRONMENT="test" $(MANAGE) test --tag=ui $(t) $(o)

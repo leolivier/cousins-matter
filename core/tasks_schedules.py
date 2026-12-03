@@ -73,7 +73,7 @@ def _repair_args(name, frequency):
 
 
 def remove_obsolete_backup_schedule():
-  """Drop the qcluster database backup schedule, replaced by scripts/backup.sh.
+  """Drop the qcluster database backup schedule, replaced by the host backup command.
 
   Deployments that ran the old in-app backup keep a Schedule row pointing at
   the removed ``core.backup.enqueue_backup``; without this it fails daily.

@@ -226,7 +226,7 @@ Consultez la page [Authentification OAuth](oauth-authentication.md) pour obtenir
 
 ## Sauvegardes
 
-La base de données est sauvegardée quotidiennement sur l’hôte par `scripts/backup.sh` (également `make backup`), qui exécute `pg_dump` dans le conteneur PostgreSQL. Les sauvegardes sont écrites dans `./backup`, vérifiées avec `pg_restore`, éventuellement envoyées avec l’interface `aws`, puis supprimées après `BACKUP_KEEP_DAYS`. Ces variables appartiennent à l’environnement du script (cron de l’hôte ou shell), et non à l’application Django.
+La base de données est sauvegardée quotidiennement sur l’hôte par `scripts/manage_cousins_matter.py backup` (également `make backup`), qui exécute `pg_dump` dans le conteneur PostgreSQL. Les sauvegardes sont écrites dans `./backup`, vérifiées avec `pg_restore`, éventuellement envoyées avec l’interface `aws`, puis supprimées après `BACKUP_KEEP_DAYS`. Ces variables appartiennent à l’environnement du script (cron de l’hôte ou shell), et non à l’application Django.
 
 * `BACKUP_KEEP_DAYS` : nombre de jours de conservation des sauvegardes locales. La valeur par défaut est 14.
 * `BACKUP_S3_BUCKET` : compartiment compatible S3 (Cloudflare R2, MinIO, ...) recevant les sauvegardes. Vide (valeur par défaut) : les sauvegardes restent locales.

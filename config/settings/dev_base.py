@@ -25,4 +25,4 @@ REDIS_HOST = env.str("REDIS_HOST", default="localhost")
 # retarget the address. Using a plain (host, port) tuple here would drop all
 # connection options and leave Channels vulnerable to "Timeout reading" errors
 # when pooled connections go dead.
-CHANNEL_LAYERS["default"]["CONFIG"]["hosts"][0]["address"] = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+CHANNEL_LAYERS["default"]["CONFIG"]["hosts"][0]["address"] = f"redis://{REDIS_AUTH}{REDIS_HOST}:{REDIS_PORT}"

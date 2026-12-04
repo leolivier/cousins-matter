@@ -140,8 +140,9 @@ e-mail is not lost.
 - `nginx` — reverse proxy serving `static/` and `media/`, exposing port 8000.
 
 PostgreSQL and Redis publish **no host port**: they are reachable only from the
-compose network. Redis has no password, so publishing it would hand the broker
-and the session cache to anyone who can reach the VPS. Only nginx (and, for
+compose network. Redis is additionally protected by `REDIS_PASSWORD` (generated
+by the installer into `.env`, empty means no authentication), so publishing it
+would still hand the broker and the session cache to anyone who can reach the VPS. Only nginx (and, for
 debugging, the ASGI app on 9005) are bound to the host; put a firewall in front
 of them anyway.
 

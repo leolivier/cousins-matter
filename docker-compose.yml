@@ -72,7 +72,12 @@ services:
     container_name: ${CONTAINER_NAME:-cousins-matter}.redis
     restart: unless-stopped
     # No published port: the broker/cache must never be reachable from the host
-    # network or the internet (it has no password).
+    # network or the internet. It is still password-protected when REDIS_PASSWORD
+    # is set (empty leaves authentication disabled).
+    # redis-cli reads its password from REDISCLI_AUTH, so the healthcheck needs no -a.
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-}
+    command: [ "redis-server", "--requirepass", "${REDIS_PASSWORD:-}" ]
     volumes:
       - cousins_matter_redis_data:/data
     networks:
@@ -87,6 +92,8 @@ services:
   nginx:
     image: nginx:stable-alpine
     container_name: ${CONTAINER_NAME:-cousins-matter}.nginx
+    depends_on:
+      - cousins-matter
     ports:
       - "8000:80"
     volumes:

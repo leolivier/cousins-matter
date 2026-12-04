@@ -11,8 +11,7 @@ services:
       - qcluster
     networks:
       - cousins_matter_network
-    ports:
-      - "9005:9001"
+    # no need to expose a port, nginx has it inside nginx.conf
     user: "cm_user:cm_user"
     volumes:
       - ./media:/app/media

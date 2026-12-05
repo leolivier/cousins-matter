@@ -4,6 +4,7 @@ Django basic settings for cousinsmatter project.
 
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import environ
 from django.utils.csp import CSP
@@ -257,6 +258,9 @@ ASGI_APPLICATION = "cousinsmatter.asgi.application"
 # host-run dev/tests.
 REDIS_HOST = env.str("REDIS_HOST", default="redis")
 REDIS_PORT = env.int("REDIS_PORT", default=6379)
+REDIS_PASSWORD = env.str("REDIS_PASSWORD", default=None)
+# userinfo fragment for redis:// URLs, percent-encoded to survive special characters
+REDIS_AUTH = f":{quote(REDIS_PASSWORD, safe='')}@" if REDIS_PASSWORD else ""
 
 # Cache shared by all processes. LocMem by default (single-process dev/tests);
 # production.py switches to Redis so daphne and qcluster share state.
@@ -273,7 +277,7 @@ CHANNEL_LAYERS: dict[str, Any] = {
     "CONFIG": {
       "hosts": [
         {
-          "address": f"redis://{REDIS_HOST}:{REDIS_PORT}",
+          "address": f"redis://{REDIS_AUTH}{REDIS_HOST}:{REDIS_PORT}",
           "socket_connect_timeout": 5,
           # socket_timeout MUST be explicitly None. redis-py's DEFAULT_SOCKET_TIMEOUT
           # is 5s, which races with channels-redis' BZPOPMIN (brpop_timeout=5s) and
@@ -350,6 +354,7 @@ Q_CLUSTER: dict[str, Any] = {
   "redis": {
     "host": REDIS_HOST,
     "port": REDIS_PORT,
+    "password": REDIS_PASSWORD,
     # 'db': 0,
   },
   "sync": env.bool("Q_SYNC", False),  # set to True in development

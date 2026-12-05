@@ -43,6 +43,7 @@ def get_redis():
     REDIS_SINGLETON = redis.Redis(
       host=settings.Q_CLUSTER["redis"]["host"],
       port=settings.Q_CLUSTER["redis"]["port"],
+      password=settings.Q_CLUSTER["redis"].get("password"),
     )
   return REDIS_SINGLETON
 

@@ -52,7 +52,7 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CACHES = {
   "default": {
     "BACKEND": "django.core.cache.backends.redis.RedisCache",
-    "LOCATION": f"redis://{REDIS_HOST}:{REDIS_PORT}/2",  # noqa: F405
+    "LOCATION": f"redis://{REDIS_AUTH}{REDIS_HOST}:{REDIS_PORT}/2",  # noqa: F405
   }
 }
 
@@ -102,6 +102,7 @@ Q_CLUSTER = {
   "redis": {
     "host": env.str("REDIS_HOST", default="redis"),
     "port": env.int("REDIS_PORT", default=6379),
+    "password": REDIS_PASSWORD,  # noqa: F405
     # 'db': 0,
   },
   "sync": env.bool("Q_SYNC", False),  # set to True in development

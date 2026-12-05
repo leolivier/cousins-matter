@@ -41,7 +41,7 @@ DATABASES["default"]["TEST"] = {
 # docker (CI): Redis is reachable through its compose service name (dev_base
 # retargets the default to localhost, which only holds on the host)
 REDIS_HOST = env.str("REDIS_HOST", default="redis")
-CHANNEL_LAYERS["default"]["CONFIG"]["hosts"][0]["address"] = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+CHANNEL_LAYERS["default"]["CONFIG"]["hosts"][0]["address"] = f"redis://{REDIS_AUTH}{REDIS_HOST}:{REDIS_PORT}"
 
 # Django Q2 settings for tests
 Q_CLUSTER["sync"] = True

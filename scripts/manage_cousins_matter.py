@@ -325,24 +325,33 @@ please remove it before running this script""")
     error(1, "\n".join(errors))
 
 
-def create_pg_password():
-  """Ensure POSTGRES_PASSWORD exists in env file; otherwise create"""
-  pg_pwd_regex = get_regex("POSTGRES_PASSWORD")
-  env = read_env()
-  pg_password = pg_pwd_regex.search(env)
-  if not pg_password or strip_quotes(pg_password.group(1)) == "":
-    verbose("Generating postgres password...")
-    ALLOWED_PG_PASS_CHARS = string.ascii_letters + string.digits + "./_*"
-    new_pass = generate_key(ALLOWED_PG_PASS_CHARS, 16)
-    if not pg_password:
-      env += f"\nPOSTGRES_PASSWORD='{new_pass}'\n"
+def create_password(key: str, allowed_chars: str, label: str) -> str:
+  """Ensure KEY exists in env file; otherwise create it"""
+  key_regex = get_regex(key)
+  env = read_env() or ""
+  match = key_regex.search(env)
+  if not match or strip_quotes(match.group(1)) == "":
+    verbose(f"Generating {label} password...")
+    new_pass = generate_key(allowed_chars, 16)
+    if not match:
+      env += f"\n{key}='{new_pass}'\n"
     else:
-      env = env.replace(pg_password.group(0), f"POSTGRES_PASSWORD='{new_pass}'")
+      env = env.replace(match.group(0), f"{key}='{new_pass}'")
     write_env(env)
     return new_pass
   else:
-    verbose("Postgres password already exists, skipping...")
-    return strip_quotes(pg_password.group(1))
+    verbose(f"{label.capitalize()} password already exists, skipping...")
+    return strip_quotes(match.group(1))
+
+
+def create_pg_password():
+  """Ensure POSTGRES_PASSWORD exists in env file; otherwise create"""
+  return create_password("POSTGRES_PASSWORD", string.ascii_letters + string.digits + "./_*", "postgres")
+
+
+def create_redis_password():
+  """Ensure REDIS_PASSWORD exists in env file; otherwise create"""
+  return create_password("REDIS_PASSWORD", string.ascii_letters + string.digits, "redis")
 
 
 #######################################
@@ -612,8 +621,9 @@ def migrate_v1_v2(args):
 
   check_permissions(directory)
 
-  # add the new needed postgres password to .env
+  # add the new needed postgres and redis passwords to .env
   pg_pwd = create_pg_password()
+  create_redis_password()
 
   verbose("Creating config and static directories...")
   Path("config").mkdir(parents=True, exist_ok=True, mode=0o777)
@@ -756,6 +766,7 @@ def install_cousins_matter(args):
   rotate_secrets()
 
   create_pg_password()
+  create_redis_password()
 
   if args.review_environment:
     print(framed("Review of cousins-matter env done"))
@@ -765,7 +776,7 @@ def install_cousins_matter(args):
       print("""
 An editor will open in a few seconds to udpate .env file. Please adapt it to your needs before starting the site.
 TAKE INTO ACCOUNT THE POSSIBLE WARNINGS ON .env above
-(don't change the SECRET_KEY and the POSTGRES_PASSWORD, they were generated automatically).
+(don't change the SECRET_KEY, POSTGRES_PASSWORD and REDIS_PASSWORD, they were generated automatically).
 You can hit Ctrl-C to skip the editor if you want to see more details about the warnings above and edit manually .env
 """)
       for i in range(10, 0, -1):
@@ -875,8 +886,8 @@ release to use (default: latest release, takes precedence over -b)""",
     "install",
     help="""
 Install Cousins Matter local files and directories. After some checks, it will download a few files
-from GitHub. Then, it will rotate/generate the secret key and the postgres password if missing, create
-needed directories with appropriate permissions, and finally open an editor on .env after a countdown.
+from GitHub. Then, it will rotate/generate the secret key and the postgres and redis passwords if missing,
+create needed directories with appropriate permissions, and finally open an editor on .env after a countdown.
     """,
   )
   p_install.add_argument(

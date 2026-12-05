@@ -26,7 +26,10 @@ echo "v2 image: $v2_image"
 echo "v3 image: $new_image"
 
 echo "starting the v2 instance on a fresh database..."
-COUSINS_MATTER_IMAGE="$v2_image" docker compose up -d --wait --wait-timeout 120 || error 1 "the v2 instance failed to start"
+# The v2 image predates REDIS_PASSWORD and cannot authenticate. Override the
+# value generated in .env for this phase only: the v3 phase below recreates
+# redis with the password. (Shell env takes precedence over .env in Compose.)
+REDIS_PASSWORD='' COUSINS_MATTER_IMAGE="$v2_image" docker compose up -d --wait --wait-timeout 120 || error 1 "the v2 instance failed to start"
 
 echo "seeding legacy v2 data..."
 docker cp "$script_dir/tests/seed_v2_data.py" "$CONTAINER_NAME":/tmp/seed_v2_data.py || error 1 "failed to copy the v2 seed script"

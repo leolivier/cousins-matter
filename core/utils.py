@@ -200,16 +200,18 @@ def set_test_media_root(test_file):
   submedia_reltestdir = f"test_{uuid.uuid4().hex}"
   test_media_root = os.path.join(settings.MEDIA_REL, submedia_reltestdir)
   dst = default_storage
-  if "location" in dst.__dict__:
-    old_storage_location = dst.location
+  # default_storage is a lazy proxy: "location" lives on the wrapped backend,
+  # not in the proxy's __dict__. hasattr covers both, so remote backends are
+  # isolated under the unique test prefix too.
+  has_location = hasattr(dst, "location")
+  old_storage_location = dst.location if has_location else None
   try:
     with override_settings(MEDIA_ROOT=test_media_root):
-      if "location" in dst.__dict__:
+      if has_location:
         dst.location = test_media_root
       yield
   finally:
-    # storage_rmtree(dst, submedia_reltestdir)
-    if "location" in dst.__dict__:
+    if has_location:
       dst.location = old_storage_location
     if os.path.isdir(test_media_root):
       shutil.rmtree(test_media_root)

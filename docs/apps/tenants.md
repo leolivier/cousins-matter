@@ -14,7 +14,7 @@ generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 **shared schema**: every tenant-scoped row carries a `tenant` FK, isolation is
 enforced first by the ORM (tenant-scoped managers) and backstopped by
 PostgreSQL row-level security. This fiche documents the code; the
-product-level behaviour lives in user-manual/multi-tenancy.md and the design
+product-level behaviour lives in [Multi-tenancy](https://cousinsmatter.com/en/multi-tenancy/) and the design
 rationale in [Multi-tenancy spec](/specs/multi-tenancy.md).
 
 The whole feature is gated by `MULTI_TENANT_ENABLED`
@@ -303,4 +303,4 @@ other's lists, objects, members, chat, media and deactivation); run it with
 - [Members](/apps/members.md) — `Member.tenant`, `Member.role`, invitation links
 - [Core](/apps/core.md) — feature flags and `{{ settings }}` overrides
 - [Architecture](/architecture.md) — middleware order, settings selection
-- user-manual/multi-tenancy.md — enabling and administering families
+- [Multi-tenancy](https://cousinsmatter.com/en/multi-tenancy/) — enabling and administering families

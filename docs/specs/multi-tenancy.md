@@ -14,7 +14,7 @@ One deployment serves several families. The design goal was to get real
 isolation **without** schema-per-tenant or database-per-tenant operational
 cost, so the chosen model is **shared schema**: one database, one set of
 tables, and a `tenant` foreign key on every tenant-scoped row. Product-level
-behaviour (enabling, signup, lifecycle) lives in user-manual/multi-tenancy.md;
+behaviour (enabling, signup, lifecycle) lives in [Multi-tenancy](https://cousinsmatter.com/en/multi-tenancy/);
 the code tour is [Tenants](/apps/tenants.md). This fiche states the
 invariants those pages only point at.
 
@@ -123,5 +123,5 @@ always derived from the session, never from the hostname or path.
 
 - [Tenants](/apps/tenants.md) — the code: models, middleware, views
 - [Media Storage](/specs/media-storage.md) — the tenant folder contract
-- user-manual/multi-tenancy.md — enabling, family lifecycle, RLS setup recipe
+- [Multi-tenancy](https://cousinsmatter.com/en/multi-tenancy/) — enabling, family lifecycle, RLS setup recipe
 - [Architecture](/architecture.md) — middleware order, settings selection

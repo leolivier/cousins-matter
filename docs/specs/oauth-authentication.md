@@ -14,7 +14,7 @@ Social login is delegated to `django-allauth`; the project-specific design
 decisions are (1) providers configured from the environment with **no
 database state**, and (2) signup gated by the same invitation mechanism as
 email registration, enforced in one adapter hook. Provider setup and
-troubleshooting live in user-manual/oauth-authentication.md; the request
+troubleshooting live in the [OAuth authentication page](https://cousinsmatter.com/en/oauth-authentication/); the request
 round-trip is traced in [OAuth Login](/flows/oauth-login.md).
 
 ## Configuration model (config/settings/base.py ~582-621)
@@ -86,4 +86,4 @@ tenant carried through the session.
 - [OAuth Login](/flows/oauth-login.md) — step-by-step round trip
 - [Members](/apps/members.md) — invitations, `RegistrationLinkManager`
 - [Multi-Tenancy](/specs/multi-tenancy.md) — unscoped anonymous requests, tenant placement
-- user-manual/oauth-authentication.md — per-provider setup and troubleshooting
+- [OAuth authentication](https://cousinsmatter.com/en/oauth-authentication/) — per-provider setup and troubleshooting

@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-06
+
+- The user manual moved to the separate cmm-site repository (Astro/Starlight, served at <https://cousinsmatter.com>). `user-manual/` is removed from this repository; `user_manual_url` and the page editor now link to the cmm-site pages, and the ReadTheDocs configuration is gone. The only manual is the cmm-site documentation, e.g. <https://cousinsmatter.com/en/installation>.
+
 ## 2026-12-03
 
 - The host database backup is now the `backup` subcommand of `scripts/manage_cousins_matter.py` (`make backup` still works); `scripts/backup.sh` is removed. Behaviour is unchanged: `pg_dump`/`pg_restore` inside the `postgres` container, verified archive, local pruning, optional `aws` upload, settings from `BACKUP_*` environment variables (now also exposed as CLI options). Existing cron lines must point at the new command; see [Database Backups](/ops/backups.md).

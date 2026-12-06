@@ -17,20 +17,23 @@ from tenants.scoping import get_current_tenant
 register = Library()
 logger = logging.getLogger(__name__)
 
+USER_MANUAL_BASE_URL = "https://cousinsmatter.com"
+
 
 @register.simple_tag
-def user_manual_url(page_anchor="pages-cms"):
-  """Build a URL into the readthedocs user manual's features page for the
-  current language.
+def user_manual_url(page_anchor="pages--cms"):
+  """Build a URL into the public site's features page for the current language.
 
-  Anchors come from mkdocs' slugification of the translated section
-  heading in user-manual/docs/<lang>/features.md, e.g. "Pages / CMS" is
-  #pages-cms in en/fr but #paginas-cms in es/pt. Only the languages whose
-  heading differs from the default slug are listed here.
+  The user manual lives in the separate cmm-site repository (Astro/Starlight)
+  and is served from ``USER_MANUAL_BASE_URL``. Anchors come from Starlight's
+  slugification of the translated section heading in
+  ``src/content/docs/<lang>/features.md``, e.g. "Pages / CMS" is #pages--cms in
+  en/fr but #páginas--cms in es/pt. Only the languages whose heading differs
+  from the default slug are listed here.
   """
   lang = (get_language() or "en").split("-")[0].lower()
-  slug = {"es": "paginas-cms", "pt": "paginas-cms", "de": "seiten-cms", "it": "pagine-cms"}.get(lang, page_anchor)
-  return f"https://cousins-matter.readthedocs.io/{lang}/latest/features/#{slug}"
+  slug = {"es": "páginas--cms", "pt": "páginas--cms", "de": "seiten--cms", "it": "pagine--cms"}.get(lang, page_anchor)
+  return f"{USER_MANUAL_BASE_URL}/{lang}/features/#{slug}"
 
 
 @register.simple_tag

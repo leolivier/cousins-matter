@@ -58,7 +58,7 @@ ai = [
     "headroom-ai[code,mcp,memory,proxy,ml]>=0.32.0",
 ]
 [tool.bandit]
-exclude_dirs = [".venv", "tests", "__pycache__", ".git", "static", "media", "user-manual"]
+exclude_dirs = [".venv", "tests", "__pycache__", ".git", "static", "media"]
 
 [tool.ruff]
 # Exclude a variety of commonly ignored directories.
@@ -86,7 +86,6 @@ exclude = [
     "buck-out",
     "build",
     "dist",
-    "user-manual",
     "migrations",
     "node_modules",
     "site-packages",

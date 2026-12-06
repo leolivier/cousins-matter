@@ -16,7 +16,7 @@ Cousins Matter is a self-hosted application for managing large families, listing
 You can have a look at the demo site on https://cousins-matter.levillain.eu
 
 ## Features
-Cousins Matter provides a bunch of features (described in details at [Features](https://cousins-matter.readthedocs.io/en/latest/features)) amongs which:
+Cousins Matter provides a bunch of features (described in details at [Features](https://cousinsmatter.com/en/features)) amongs which:
 
 * _Member Management_: profiles, invitations, directories, birthdays, bulk import, managed members (for youngsters and elders), member following...
 * _Photo Galleries_: bulk import, gallery trees,...
@@ -32,23 +32,23 @@ Cousins Matter provides a bunch of features (described in details at [Features](
 ## Deep customization & Theming
 Admin can easily customize their site and define their own theme.
 See:
-* [Themes](https://cousins-matter.readthedocs.io/en/latest/customizing/#themes),
-* [Customization](https://cousins-matter.readthedocs.io/en/latest/customizing/),
-* [Settings](https://cousins-matter.readthedocs.io/en/latest/settings/)
+* [Themes](https://cousinsmatter.com/en/customizing/#themes),
+* [Customization](https://cousinsmatter.com/en/customizing/),
+* [Settings](https://cousinsmatter.com/en/settings/)
 
 ## Translations
 * Comes with English, French, Spanish, Italian , German and Italian translations
-See [Translations](https://cousins-matter.readthedocs.io/en/latest/translations/)
+See [Translations](https://cousinsmatter.com/en/translations/)
 
 ## Installation
 Cousins Matter has been tested on Linux and Windows 11 + WSL2. Not yet tested on MacOS.
 
 Cousins Matter must be self hosted on your own server which can be very small (e.g. a Raspberry Pi 4 or 5, a small VPS, an old laptop...). It is based on Docker, but you don't need to have a deep understanding of Docker to install it. You just have to be a bit comfortable with the command line.
 
-See [Installation](https://cousins-matter.readthedocs.io/en/latest/installation/)
+See [Installation](https://cousinsmatter.com/en/installation/)
 
 ## For users of version 1
-The version 2 is quite different from the 1.x versions and you will need to apply a migration command to install the v2. See [Migration from v1 to v2](https://cousins-matter.readthedocs.io/en/latest/migrate-from-v1-to-v2/)
+The version 2 is quite different from the 1.x versions and you will need to apply a migration command to install the v2. See [Migration from v1 to v2](https://cousinsmatter.com/en/migrate-from-v1-to-v2/)
 
 ## Bugs
 If you find a bug, please open an issue in this project.

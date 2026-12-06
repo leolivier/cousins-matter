@@ -292,11 +292,11 @@ from b4b2e846, guarded by members/tests/tests_forms.py).
 
 `core/templatetags/cm_tags.py` holds the shared tags (`icon`, view
 inclusion, `normalized_language_code`…). `user_manual_url` builds a
-link into the readthedocs user manual for the current language: the
-section anchor follows the *translated* heading in
-user-manual/docs/<lang>/features.md (mkdocs slugs it), so only the
-languages diverging from the default slug are mapped in the tag —
-`pages/tests/tests_manual_docs_url.py` pins the anchors for all six
+link into the public site (cmm-site, Astro/Starlight) for the current
+language: the section anchor follows the *translated* heading in
+cmm-site's `src/content/docs/<lang>/features.md` (Starlight slugs it),
+so only the languages diverging from the default slug are mapped in the
+tag — `pages/tests/tests_manual_docs_url.py` pins the anchors for all six
 languages; update both when a manual heading changes.
 
 ## Rich-text sanitization (shared XSS defense)
@@ -327,4 +327,4 @@ without N+1 queries.
 - [Tenants](/apps/tenants.md) — `TenantSettings.overrides` behind flags and `tenant_setting`
 - [Followers](/modules/followers.md) — the follow/notification flow
 - [Architecture](/architecture.md) — settings entry point, middleware order
-- user-manual/settings.md — feature-flag and per-tenant settings from an admin's perspective
+- [Settings](https://cousinsmatter.com/en/settings/) — feature-flag and per-tenant settings from an admin's perspective

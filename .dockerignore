@@ -33,7 +33,6 @@ backup/
 **/*.rdb
 **/env.example
 **/.github
-**/user-manual
 *.yaml
 *.yml
 **/.vscode

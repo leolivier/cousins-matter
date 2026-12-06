@@ -67,5 +67,5 @@ settings page; change colors/fonts → `theme.css`; hide a whole feature →
 - [Protected Media](/modules/protected-media.md) — why `theme.css` lives in
   public media.
 - [Conventions](/conventions.md#templates-settings-exposure-and-theming).
-- User manual: <https://cousins-matter.readthedocs.io/customizing/>
+- User manual: <https://cousinsmatter.com/en/customizing/>
   (Settings, Custom footer, Themes sections).

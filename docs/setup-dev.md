@@ -87,7 +87,7 @@ Providers come from the `OAUTH_PROVIDERS` env var (`config/settings/base.py`); e
 openid_connect providers such as PocketID). Without it, plain username/email + password login
 works out of the box in development. See
 [/specs/oauth-authentication.md](/specs/oauth-authentication.md) and the
-[user manual OAuth page](https://cousins-matter.readthedocs.io/oauth-authentication/).
+[user manual OAuth page](https://cousinsmatter.com/en/oauth-authentication/).
 
 ## Container entrypoint
 
@@ -95,12 +95,12 @@ works out of the box in development. See
 checks, first-run media dirs and `theme.css`, superuser creation from env vars, `migrate`,
 `collectstatic`, `check --deploy`, then exec of the command. For operator-level installs
 (`scripts/manage_cousins_matter.py install`, `migrate-v1-v2`, `rotate-secrets`), see the
-[user manual installation page](https://cousins-matter.readthedocs.io/installation/).
+[user manual installation page](https://cousinsmatter.com/en/installation/).
 
 # See also
 
 - [Architecture](/architecture.md) — what each environment changes
 - [Testing](/testing.md) — how to run the test suites
 - [Conventions](/conventions.md)
-- User manual: [installation](https://cousins-matter.readthedocs.io/installation/),
-  [settings](https://cousins-matter.readthedocs.io/settings/)
+- User manual: [installation](https://cousinsmatter.com/en/installation/),
+  [settings](https://cousinsmatter.com/en/settings/)

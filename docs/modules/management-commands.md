@@ -54,4 +54,4 @@ from env vars) — [Setup](/setup-dev.md#container-entrypoint) and
   their app context.
 - [Testing](/testing.md) — how `generate_test_data`/`import_test_data` feed
   tests.
-- User manual: <https://cousins-matter.readthedocs.io/other-management-operations/>.
+- User manual: <https://cousinsmatter.com/en/other-management-operations/>.

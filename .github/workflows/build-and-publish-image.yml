@@ -6,7 +6,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths-ignore:
-      - 'user-manual/**'
       - '**/*.md'
 
   release:

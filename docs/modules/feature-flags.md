@@ -76,4 +76,4 @@ instead — [Themes & Customization](/modules/themes.md).
 - [Tenants](/apps/tenants.md#per-tenant-settings-tenantssettings_overridespy).
 - [Conventions](/conventions.md#feature-flags).
 - User manual: features management at
-  <https://cousins-matter.readthedocs.io/customizing/>.
+  <https://cousinsmatter.com/en/customizing/>.

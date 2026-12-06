@@ -4,7 +4,7 @@ title: Tenants
 description: Shared-schema multi-tenancy — Tenant/TenantSettings models, thread-local scoping, TenantMiddleware, RLS hardening, per-tenant settings and authz helpers
 tags: ["app", "tenants"]
 status: draft
-stale_after: 2027-11-26
+stale_after: 2028-06-06
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -118,13 +118,16 @@ bypass flag into the next request.
 ## RLS hardening (tenants/rls.py)
 
 Defense-in-depth behind the ORM layer. `rls_enabled()` requires
-`MULTI_TENANT_ENABLED` **and** a `POSTGRES_RUNTIME_USER` **and** the
-PostgreSQL engine. When enabled, `set_rls_tenant` /
+`MULTI_TENANT_ENABLED` **and** `POSTGRES_RUNTIME_USER`/`..._PASSWORD` **and**
+the PostgreSQL engine. When enabled, `set_rls_tenant` /
 `set_rls_bypass` / `reset_rls` manage the session variables
 `app.current_tenant_id` and `app.bypass` that the policies read. Policies are
 created by migration `tenants.0003_rls` for the non-owner runtime role, and
 extended per app by follow-up migrations (`tenants.0004_rls_chat` for the
-chat tables) that reuse the shared `strict_policy_sql()` builder:
+chat tables) that reuse the shared `strict_policy_sql()` builder. The role
+itself comes from `runtime_role_sql()`, and the `post_migrate` hook
+`ensure_runtime_role()` re-creates it on every `migrate` — needed when RLS is
+enabled after `0003_rls` was already applied:
 
 - `TENANT_RLS_STRICT_TABLES` (`galleries_gallery`, `galleries_photo`,
   `chat_chatroom`, `chat_chatmessage`) — a
@@ -139,7 +142,8 @@ chat tables) that reuse the shared `strict_policy_sql()` builder:
 The table owner (used for migrations, see scripts/entrypoint.py) always
 bypasses RLS — policies are therefore never `FORCE`d. When the feature is on,
 `DATABASES["default"]["USER"]` switches to the runtime role
-(config/settings/base.py); migrations keep running as the owner.
+(config/settings/base.py) unless `POSTGRES_AS_OWNER` is set, which deployment
+init (`scripts/entrypoint.py`) and `make mig` use to run as the owner.
 
 ## Authorization helpers (tenants/authz.py)
 

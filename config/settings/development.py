@@ -42,6 +42,4 @@ if DEBUG_TOOLBAR:
   except Exception:
     pass  # noqa: F401  # nosec B110
 
-DATABASES["default"]["USER"] = "cousinsmatter"
-
 CRISPY_FAIL_SILENTLY = False

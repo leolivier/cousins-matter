@@ -113,7 +113,7 @@ dtest-ui:
 	$(DOCKER_RUN_TEST) --tag=ui $(t) $(o)
 
 mig:
-	$(MANAGE) migrate
+	POSTGRES_AS_OWNER=1 $(MANAGE) migrate
 
 mkmig:
 	$(MANAGE) makemigrations

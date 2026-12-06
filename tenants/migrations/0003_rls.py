@@ -26,10 +26,9 @@ Notes:
 
 import re
 
-from django.conf import settings
 from django.db import migrations
 
-from tenants.rls import _TENANT_PREDICATE
+from tenants.rls import _TENANT_PREDICATE, runtime_role_sql
 
 # Frozen scope of this initial pass: the tables that had TenantModel rows when
 # 0003 was written. Later apps are hardened by their own RLS migration
@@ -50,49 +49,11 @@ def qi(identifier: str) -> str:
     return '"' + identifier + '"'
 
 
-def ql(value: str) -> str:
-    """Quote a literal for embedding in DDL (no bind parameters there)."""
-    return "'" + value.replace("'", "''") + "'"
-
-
 def _build_sql() -> list[tuple[str, str | None]]:
     """Return the (forward, reverse) SQL statement pairs."""
-    runtime_user = getattr(settings, "POSTGRES_RUNTIME_USER", None) or ""
-    runtime_password = getattr(settings, "POSTGRES_RUNTIME_PASSWORD", None) or ""
-    owner = settings.DATABASES["default"].get("USER", "cousinsmatter")
-    sqls: list[tuple[str, str | None]] = []
-
-    if runtime_user and runtime_password:
-        user_ident = qi(runtime_user)
-        owner_ident = qi(owner)
-
-        # --- runtime role (idempotent) ---
-        sqls.append((
-            f"""
-            DO $$
-            BEGIN
-              IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {ql(runtime_user)}) THEN
-                CREATE ROLE {user_ident} LOGIN PASSWORD {ql(runtime_password)} NOSUPERUSER NOCREATEDB NOCREATEROLE;
-              ELSE
-                ALTER ROLE {user_ident} LOGIN PASSWORD {ql(runtime_password)} NOSUPERUSER NOCREATEDB NOCREATEROLE;
-              END IF;
-            END
-            $$;
-            """,  # nosec B608
-                  #  -- user_ident is validated against ^[A-Za-z_][A-Za-z0-9_]*$ by qi(); ql() escapes the literal
-            f"DROP ROLE IF EXISTS {user_ident};",
-        ))
-        # --- grants (DML only: never CREATE/ALTER, DDL stays owner-only) ---
-        grants = f"""
-            GRANT USAGE ON SCHEMA public TO {user_ident};
-            GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {user_ident};
-            GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {user_ident};
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public FOR ROLE {owner_ident}
-              GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {user_ident};
-            ALTER DEFAULT PRIVILEGES IN SCHEMA public FOR ROLE {owner_ident}
-              GRANT USAGE, SELECT ON SEQUENCES TO {user_ident};
-        """
-        sqls.append((grants, f"REVOKE ALL ON SCHEMA public FROM {user_ident};"))
+    # Role creation is shared with ensure_runtime_role(): it must also happen on
+    # installs where this migration is already applied.
+    sqls: list[tuple[str, str | None]] = runtime_role_sql()
 
     # --- RLS policies (inert for the owner; active for the runtime role) ---
     for table in _STRICT_TABLES_AT_0003:

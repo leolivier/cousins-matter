@@ -166,6 +166,20 @@ SYSTEM_TENANT_SLUG = env.str("SYSTEM_TENANT_SLUG", default="system")
 MULTI_TENANT_ENABLED = env.bool("MULTI_TENANT_ENABLED", default=False)
 # How long a family data export ZIP stays downloadable after it is built.
 TENANT_EXPORT_TTL_DAYS = env.int("TENANT_EXPORT_TTL_DAYS", default=7)
+# Dedicated non-owner PostgreSQL role for the long-running web/qcluster
+# processes (RLS backstop, see tenants/rls.py). Both values are needed: without
+# a password the role cannot log in, so the app keeps using POSTGRES_USER.
+# These must be real Django settings: tenants/rls.py and the RLS migrations
+# read them to create the role and to wire the session variables.
+POSTGRES_RUNTIME_USER = env.str("POSTGRES_RUNTIME_USER", default=None)
+POSTGRES_RUNTIME_PASSWORD = env.str("POSTGRES_RUNTIME_PASSWORD", default=None)
+# Set by deployment init (scripts/entrypoint.py) and `make mig`: migrations and
+# bootstrap must run as the table owner, which bypasses RLS and can create the
+# runtime role. The server re-reads settings without it and uses the runtime role.
+POSTGRES_AS_OWNER = env.bool("POSTGRES_AS_OWNER", default=False)
+_USE_RUNTIME_ROLE = (
+  MULTI_TENANT_ENABLED and not POSTGRES_AS_OWNER and bool(POSTGRES_RUNTIME_USER) and bool(POSTGRES_RUNTIME_PASSWORD)
+)
 
 LOCAL_APPS = [
   "core",
@@ -303,21 +317,12 @@ CHANNEL_LAYERS: dict[str, Any] = {
 DATABASES: dict[str, Any] = {
   "default": {
     "ENGINE": "django.db.backends.postgresql",
-    # RLS hardening: when a non-owner runtime role is configured AND the
+    # RLS hardening: when a non-owner runtime role is fully configured AND the
     # multi-tenant feature is on, the app (web + qcluster) connects with it;
-    # migrations always run as the owner (see scripts/entrypoint.py), which
-    # bypasses row-level security by table ownership.
-    "USER": env.str("POSTGRES_RUNTIME_USER", default=env.str("POSTGRES_USER", default="cousinsmatter"))
-    if env.bool("MULTI_TENANT_ENABLED", default=False) and env.str("POSTGRES_RUNTIME_USER", default=None)
-    else env.str("POSTGRES_USER", default="cousinsmatter"),
-    "PASSWORD": env.str(
-      "POSTGRES_RUNTIME_PASSWORD",
-      default=env.str("POSTGRES_PASSWORD"),
-    )
-    if env.bool("MULTI_TENANT_ENABLED", default=False)
-    and env.str("POSTGRES_RUNTIME_USER", default=None)
-    and env.str("POSTGRES_RUNTIME_PASSWORD", default=None)
-    else env.str("POSTGRES_PASSWORD"),
+    # deployment init runs as the owner (POSTGRES_AS_OWNER), which bypasses
+    # row-level security by table ownership.
+    "USER": POSTGRES_RUNTIME_USER if _USE_RUNTIME_ROLE else env.str("POSTGRES_USER", default="cousinsmatter"),
+    "PASSWORD": POSTGRES_RUNTIME_PASSWORD if _USE_RUNTIME_ROLE else env.str("POSTGRES_PASSWORD"),
     "HOST": env.str("POSTGRES_HOST", default="postgres"),
     "PORT": env.int("POSTGRES_PORT", default=5432),
     "NAME": env.str("POSTGRES_DB", default="cousinsmatter"),

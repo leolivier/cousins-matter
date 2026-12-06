@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-18 20:05+0100\n"
+"POT-Creation-Date: 2026-12-06 18:09+0100\n"
 "PO-Revision-Date: 2025-04-06 13:05+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Spanish <LL@li.org>\n"
@@ -75,8 +75,8 @@ msgid "Change Address"
 msgstr "Modificar la Dirección"
 
 #: forms.py:105 tests/tests_register.py:139 tests/tests_register.py:233
-#: tests/tests_register.py:484 views/views_registration.py:177
-#: views/views_registration.py:289
+#: tests/tests_register.py:484 views/views_registration.py:181
+#: views/views_registration.py:293
 msgid "A member with this email already exists."
 msgstr "Un miembro con esta dirección de correo electrónico ya existe."
 
@@ -120,19 +120,19 @@ msgstr "Nombre"
 msgid "Avatar"
 msgstr "Avatar"
 
-#: forms.py:190 models.py:166 templates/members/members/member_detail.html:53
+#: forms.py:190 models.py:172 templates/members/members/member_detail.html:53
 #: templates/members/members/members.html:65
 #: templates/members/members/members_directory.html:30
 msgid "Birthdate"
 msgstr "Fecha de nacimiento"
 
-#: forms.py:191 models.py:161 services/directory.py:75
+#: forms.py:191 models.py:167 services/directory.py:75
 #: templates/members/members/member_detail.html:41
 #: templates/members/members/members_directory.html:33
 msgid "Address"
 msgstr "Dirección"
 
-#: forms.py:192 models.py:163 services/directory.py:75
+#: forms.py:192 models.py:169 services/directory.py:75
 #: templates/members/members/member_detail.html:49
 #: templates/members/members/members_directory.html:31
 msgid "Phone"
@@ -146,19 +146,19 @@ msgstr "Descripción"
 msgid "Hobbies"
 msgstr "Hobbies"
 
-#: forms.py:195 models.py:172 templates/members/members/member_detail.html:57
+#: forms.py:195 models.py:178 templates/members/members/member_detail.html:57
 msgid "Website"
 msgstr "Sitio web"
 
-#: forms.py:196 models.py:174 templates/members/members/member_detail.html:61
+#: forms.py:196 models.py:180 templates/members/members/member_detail.html:61
 msgid "Family"
 msgstr "Familia"
 
-#: forms.py:198 models.py:195
+#: forms.py:198 models.py:201
 msgid "Email frequency"
 msgstr "Frecuencia de correo electrónico"
 
-#: forms.py:203 models.py:187
+#: forms.py:203 models.py:193
 msgid "Privacy consent"
 msgstr "Consentimiento a la protección de la privacidad"
 
@@ -214,7 +214,7 @@ msgstr "Cualquier información adicional..."
 msgid "Message (Optional)"
 msgstr "Mensaje (Opcional)"
 
-#: forms.py:369 models.py:151
+#: forms.py:369 models.py:157
 msgid "Member manager"
 msgstr "Gestor de miembro"
 
@@ -230,210 +230,208 @@ msgstr "Superusuario debe tener is_staff=True."
 msgid "Superuser must have is_superuser=True."
 msgstr "Superusuario debe tener is_superuser=True."
 
-#: models.py:28
+#: models.py:29
 msgctxt "CSV Field"
 msgid "number_and_street"
 msgstr "numero_y_calle"
 
-#: models.py:29
+#: models.py:30
 msgctxt "CSV Field"
 msgid "address_complementary_info"
 msgstr "informaciones_complementarias_de_la_direccion"
 
-#: models.py:30
+#: models.py:31
 msgctxt "CSV Field"
 msgid "zip_code"
 msgstr "codigo_postal"
 
-#: models.py:31
+#: models.py:32
 msgctxt "CSV Field"
 msgid "city"
 msgstr "ciudad"
 
-#: models.py:32
+#: models.py:33
 msgctxt "CSV Field"
 msgid "country"
 msgstr "pais"
 
-#: models.py:36
+#: models.py:37
 msgctxt "CSV Field"
 msgid "username"
 msgstr "nombre_de_cuenta"
 
-#: models.py:37
+#: models.py:38
 msgctxt "CSV Field"
 msgid "email"
 msgstr "email"
 
-#: models.py:38
+#: models.py:39
 msgctxt "CSV Field"
 msgid "first_name"
 msgstr "primer_nombre"
 
-#: models.py:39
+#: models.py:40
 msgctxt "CSV Field"
 msgid "last_name"
 msgstr "apellidos"
 
-#: models.py:40
+#: models.py:41
 msgctxt "CSV Field"
 msgid "birthdate"
 msgstr "fecha_de_nacimiento"
 
-#: models.py:44
+#: models.py:45
 msgctxt "CSV Field"
 msgid "phone"
 msgstr "telefono"
 
-#: models.py:45
+#: models.py:46
 msgctxt "CSV Field"
 msgid "website"
 msgstr "sitio_web"
 
-#: models.py:46
+#: models.py:47
 msgctxt "CSV Field"
 msgid "family"
 msgstr "familia"
 
-#: models.py:47
+#: models.py:48
 msgctxt "CSV Field"
 msgid "avatar"
 msgstr "avatar"
 
-#: models.py:48
+#: models.py:49
 msgctxt "CSV Field"
 msgid "deathdate"
 msgstr "fecha_de_defuncion"
 
-#: models.py:49
+#: models.py:50
 msgctxt "CSV Field"
 msgid "managed_by"
 msgstr "gestionado_por"
 
-#: models.py:57 services/directory.py:75
+#: models.py:58 services/directory.py:75
 #: templates/members/members/members_directory.html:29
 msgid "Name"
 msgstr "Nombre"
 
-#: models.py:62 templates/members/family/family_detail.html:14
+#: models.py:63 templates/members/family/family_detail.html:14
 msgid "Parent family"
 msgstr "Familia paterna"
 
-#: models.py:69
+#: models.py:70
 msgid "family"
 msgstr "familia"
 
-#: models.py:70
+#: models.py:71
 msgid "families"
 msgstr "familias"
 
-#: models.py:84 templates/members/address/address_detail.html:8
+#: models.py:85 templates/members/address/address_detail.html:8
 msgid "Number & Street name"
 msgstr "Número y nombre de la calle"
 
-#: models.py:86
+#: models.py:87
 msgid "Complementary info"
 msgstr "Información complementaria"
 
-#: models.py:88 templates/members/address/address_detail.html:16
+#: models.py:89 templates/members/address/address_detail.html:16
 msgid "Zip code"
 msgstr "Código postal"
 
-#: models.py:90 templates/members/address/address_detail.html:20
+#: models.py:91 templates/members/address/address_detail.html:20
 msgid "City"
 msgstr "Ciudad"
 
-#: models.py:92
+#: models.py:93
 msgid "State"
 msgstr "Estado"
 
-#: models.py:94 templates/members/address/address_detail.html:24
+#: models.py:95 templates/members/address/address_detail.html:24
 msgid "Country"
 msgstr "País"
 
-#: models.py:108
+#: models.py:109
 msgid "address"
 msgstr "dirección"
 
-#: models.py:109
+#: models.py:110
 msgid "addresses"
 msgstr "direcciones"
 
-#: models.py:128
+#: models.py:134
 msgid "Never"
 msgstr "Nunca"
 
-#: models.py:129
+#: models.py:135
 msgid "Immediately"
 msgstr "Inmediatamente"
 
-#: models.py:130
+#: models.py:136
 msgid "Hourly"
 msgstr "Cada hora"
 
-#: models.py:131
+#: models.py:137
 msgid "Daily"
 msgstr "Diariamente"
 
-#: models.py:132
+#: models.py:138
 msgid "Weekly"
 msgstr "Semanalmente"
 
-#: models.py:133
+#: models.py:139
 msgid "Monthly"
 msgstr "Mensualmente"
 
-#: models.py:137
-#, fuzzy
-#| msgid "Members"
+#: models.py:143
 msgid "Member"
-msgstr "Membres"
+msgstr "Miembro"
 
-#: models.py:138
+#: models.py:144
 msgid "Tenant admin"
 msgstr "Administrador de inquilino"
 
-#: models.py:140
+#: models.py:146
 msgid "Role"
 msgstr "Función"
 
-#: models.py:143
+#: models.py:149
 msgid "Tenant"
 msgstr "Inquilino"
 
-#: models.py:166
+#: models.py:172
 msgid "Click on the month name or the year to change them quickly"
 msgstr "Clickea en el nombre del mes o del año para modificarlos rápidamente"
 
-#: models.py:169
+#: models.py:175
 msgid "Is dead"
 msgstr "Ha muerto"
 
-#: models.py:170
+#: models.py:176
 msgid "Death date"
 msgstr "Fecha de defunción"
 
-#: models.py:177 templates/members/members/member_detail.html:65
+#: models.py:183 templates/members/members/member_detail.html:65
 msgid "Who I am"
 msgstr "Qui soyé"
 
-#: models.py:181
+#: models.py:187
 msgid "Describe yourself, your likes and dislikes..."
 msgstr "Describe-te, di qué te amas o no amas..."
 
-#: models.py:184
+#: models.py:190
 msgid "My hobbies"
 msgstr "Mis pasiones"
 
-#: models.py:184
+#: models.py:190
 msgid "Provide a list of hobbies separated by commas"
 msgstr "Dá una lista de hobbies separados por comas"
 
-#: models.py:190
+#: models.py:196
 msgid "Followers"
 msgstr "Followers"
 
-#: models.py:200
+#: models.py:206
 msgid ""
 "How often you want to receive email notifications about the followed "
 "elements (members, chat messages, etc.)"
@@ -441,32 +439,29 @@ msgstr ""
 "Cómo quieres recibir notificaciones por correo electrónico sobre los "
 "elementos seguidos (miembros, mensajes de chat, etc.)"
 
-#: models.py:208
-#, fuzzy
-#| msgctxt "CSV Field"
-#| msgid "username"
+#: models.py:214
 msgid "username"
 msgstr "nombre_de_cuenta"
 
-#: models.py:211
+#: models.py:217
 msgid "Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only."
-msgstr "Obligatorio. 150 caracteres como máximo. Solo se admiten letras, números y los símbolos @/./+/-/_."
+msgstr ""
+"Obligatorio. 150 caracteres como máximo. Solo se admiten letras, números y "
+"los símbolos @/./+/-/_."
 
-#: models.py:213
-#, fuzzy
-#| msgid "A member with this email already exists."
+#: models.py:219
 msgid "A user with that username already exists."
-msgstr "Un miembro con esta dirección de correo electrónico ya existe."
+msgstr "Ya existe un usuario con ese nombre de usuario."
 
-#: models.py:224
+#: models.py:230
 msgid "member"
 msgstr "miembro"
 
-#: models.py:225
+#: models.py:231
 msgid "members"
 msgstr "miembros"
 
-#: models.py:314
+#: models.py:320
 #, python-format
 msgid "Death date %(dd)s is before birthdate %(bd)s"
 msgstr ""
@@ -499,7 +494,7 @@ msgstr ""
 "Fehlende Spalte in der CSV-Datei: \"%(fieldname)s\". Obligatorische Felder "
 "sind %(all_names)s"
 
-#: services/import_export.py:77 views/views_import_export.py:74
+#: services/import_export.py:79 views/views_import_export.py:74
 msgid "Import not found"
 msgstr "Importe no encontrado"
 
@@ -531,46 +526,46 @@ msgstr ""
 "un correo electrónico que contiene un enlace de activación, luego será "
 "redirigido/a al pantalla de restablecimiento de contraseña."
 
-#: services/members.py:122 tests/tests_death_notification.py:43
+#: services/members.py:121 tests/tests_death_notification.py:43
 #, python-format
 msgid "Death notification for %(member)s"
 msgstr "Notificación de fallecimiento para %(member)s"
 
-#: services/members.py:149
+#: services/members.py:147
 msgid "You can't follow yourself!"
 msgstr "No puedes seguir a ti mismo!"
 
-#: services/members.py:153
+#: services/members.py:151
 #, python-format
 msgid "You are no longer following %(followed_name)s"
 msgstr "No más sigues a %(followed_name)s"
 
-#: services/members.py:155
+#: services/members.py:153
 msgid "Error: You can't follow dead people"
 msgstr "Error: No puedes seguir a ti mismo!"
 
-#: services/members.py:159
+#: services/members.py:157
 msgid "You have a new follower!"
 msgstr "¡Tienes un nuevo seguidor!"
 
-#: services/members.py:160
+#: services/members.py:158
 #, python-format
 msgid "%(follower_name)s is now following you!"
 msgstr "%(follower_name)s te sigue ahora!"
 
-#: services/members.py:181
+#: services/members.py:177
 #, python-format
 msgid "You are now following %(followed_name)s"
 msgstr "You estás ahora siguiendo %(followed_name)s"
 
-#: tasks.py:132
+#: tasks.py:135
 #, python-format
 msgid "Avatar not found: %(avatar)s for username %(username)s. Ignored..."
 msgstr ""
 "Avatar no encontrado : %(avatar)s para el nombre de usuario %(username)s. "
 "Ignorado..."
 
-#: tasks.py:142
+#: tasks.py:145
 #, python-format
 msgid ""
 "Error saving avatar (%(warning)s): %(avatar)s for username %(username)s. "
@@ -579,20 +574,20 @@ msgstr ""
 "Error enregistrando el avatar (%(warning)s) : %(avatar)s para el nombre de "
 "usuario %(username)s. Ignorado..."
 
-#: tasks.py:165
+#: tasks.py:168
 msgid "Keeping current manager."
 msgstr "Mantener al gerente actual."
 
-#: tasks.py:168
+#: tasks.py:171
 msgid "Using your id..."
 msgstr "Usando tu id..."
 
-#: tasks.py:172
+#: tasks.py:175
 #, python-format
 msgid "Manager %(manager)s not found for member %(member)s."
 msgstr "No se ha encontrado el gestor %(manager)s para el miembro %(member)s."
 
-#: tasks.py:179
+#: tasks.py:182
 #, python-format
 msgid ""
 "%(manager)s is inactive and cannot be used as manager for %(member)s. "
@@ -601,13 +596,12 @@ msgstr ""
 "El gestor %(manager)s está inactivo y no puede utilizarse como gestor de "
 "%(member)s. Actívalo manualmente!"
 
-#: tasks.py:200
-#, fuzzy, python-format
-#| msgid "Error: Member without email cannot be activated"
+#: tasks.py:203
+#, python-format
 msgid "Member %(member)s has no email and cannot be activated."
-msgstr "Error: Miembro sin correo electrónico no puede ser activado"
+msgstr "El miembro %(member)s no tiene correo electrónico y no se puede activar."
 
-#: tasks.py:204
+#: tasks.py:207
 #, python-format
 msgid ""
 "No manager provided for member %(member)s although inactive. Keeping "
@@ -616,7 +610,7 @@ msgstr ""
 "No se ha proporcionado ningún gestor para los %(member)s aunque estén "
 "inactivos. Mantener uno existente (%(manager)s)..."
 
-#: tasks.py:212
+#: tasks.py:215
 #, python-format
 msgid ""
 "Inactive member %(member)s has no manager. Please provide one! Meanwhile, "
@@ -625,7 +619,7 @@ msgstr ""
 "El miembro inactivo %(member)s no tiene administrador. Por favor, "
 "¡proporcione uno! Mientras tanto, se le utilizará como gestor"
 
-#: tasks.py:233
+#: tasks.py:236
 #, python-format
 msgid ""
 "Member %(member)s was active. Adding %(manager)s as manager inactivated him/"
@@ -634,7 +628,7 @@ msgstr ""
 "El miembro %(member)s estaba activo. Al añadir %(manager)s como gestor se ha "
 "desactivado."
 
-#: tasks.py:243
+#: tasks.py:246
 msgid ""
 "You requested to activate imported members. All members with a manager in "
 "the file will be ignored and won't be activated."
@@ -922,12 +916,12 @@ msgstr ""
 "realmente lo invitó..."
 
 #: templates/members/email/registration_invite_email.html:43
-#: views/views_registration.py:33
+#: views/views_registration.py:37
 msgid "Sign up"
 msgstr "Sescribirse"
 
 #: templates/members/email/registration_request_email.html:8
-#: tests/tests_register.py:192 views/views_registration.py:314
+#: tests/tests_register.py:192 views/views_registration.py:318
 #, python-format
 msgid "Registration request for %(site_name)s"
 msgstr "Registro de solicitud para %(site_name)s"
@@ -968,7 +962,7 @@ msgid "New invitation to register on %(site_name)s"
 msgstr "Nueva invitación para registrarse en %(site_name)s"
 
 #: templates/members/email/registration_sent_email.html:15
-#: views/views_registration.py:224
+#: views/views_registration.py:228
 #, python-format
 msgid ""
 "Invitation to register on %(site_name)s sent by %(inviter)s to %(invited)s"
@@ -1290,8 +1284,6 @@ msgid "You don't manage any members yet."
 msgstr "Todavía no gestionas ningún miembro."
 
 #: templates/members/members/manager_search_results.html:13
-#, fuzzy
-#| msgid "No members found"
 msgid "No results found"
 msgstr "No miembros encontrados"
 
@@ -1473,7 +1465,8 @@ msgstr "Invitar"
 msgid ""
 "To let relatives request their invitation themselves, share your family home "
 "page: <a href=\"%(url)s\">%(url)s</a>"
-msgstr "Para que tus familiares puedan solicitar ellos mismos su invitación, "
+msgstr ""
+"Para que tus familiares puedan solicitar ellos mismos su invitación, "
 "comparte la página de inicio de tu familia: <a href=\"%(url)s\">%(url)s</a>"
 
 #: templates/members/registration/registration_request.html:3
@@ -1482,16 +1475,13 @@ msgid "Request Invitation"
 msgstr "Demande de invitación"
 
 #: templates/members/registration/registration_request.html:9
-#, fuzzy, python-format
-#| msgid ""
-#| "By completing and submitting this form, you are asking the site "
-#| "administrator to send you an invitation link."
+#, python-format
 msgid ""
 "By completing and submitting this form, you are asking the administrators of "
 "the \"%(name)s\" family site to send you an invitation link."
 msgstr ""
-"Al completar y enviando este formulario, pides al administrador del sitio "
-"que te envíe un enlace de invitación."
+"Al completar y enviar este formulario, solicitas a los administradores del "
+"sitio familiar \"%(name)s\" que te envíen un enlace de invitación."
 
 #: templates/members/registration/registration_request.html:14
 msgid "Please fill in the captcha above before clicking the invitation button"
@@ -1534,12 +1524,12 @@ msgstr "Error: No se puede activar un miembro muerto "
 msgid "Delete my account"
 msgstr "Eliminar mi cuenta?"
 
-#: tests/tests_register.py:41 views/views_registration.py:237
+#: tests/tests_register.py:41 views/views_registration.py:241
 #, python-format
 msgid "Invitation sent to %(email)s."
 msgstr "Invitación enviada a %(email)s."
 
-#: tests/tests_register.py:48 views/views_registration.py:203
+#: tests/tests_register.py:48 views/views_registration.py:207
 #, python-format
 msgid "You are invited to register on %(site_name)s"
 msgstr "Tú has sido invitado/a a crear tu cuenta en %(site_name)s"
@@ -1553,7 +1543,7 @@ msgid "Enter a valid email address."
 msgstr "Introduce una dirección de correo electrónico válida."
 
 #: tests/tests_register.py:185 tests/tests_register.py:467
-#: views/views_registration.py:292
+#: views/views_registration.py:296
 msgid "Registration request sent."
 msgstr "Demande de registro enviada."
 
@@ -1561,7 +1551,7 @@ msgstr "Demande de registro enviada."
 msgid "Invalid CAPTCHA"
 msgstr "CAPTCHA inválido"
 
-#: tests/tests_register.py:291 views/views_registration.py:130
+#: tests/tests_register.py:291 views/views_registration.py:134
 #, python-format
 msgid ""
 "Hello %(username)s, your account has been created! You will now receive an "
@@ -1572,22 +1562,22 @@ msgstr ""
 "electrónico para verificar tu dirección de correo electrónico. Haz clic en "
 "el enlace dentro del correo para completar el proceso de registro."
 
-#: tests/tests_register.py:335 views/views_registration.py:124
+#: tests/tests_register.py:335 views/views_registration.py:128
 #, python-format
 msgid "Hello %(username)s, your account is now active! You can now sign in."
 msgstr ""
 "Hola %(username)s, ¡tu cuenta ya está activa! Ya puedes iniciar sesión."
 
 #: tests/tests_register.py:373 tests/tests_register.py:417
-#: views/views_registration.py:40
+#: views/views_registration.py:44
 msgid "Invalid link. Please contact the administrator."
 msgstr "Línea inválida. Por favor, contacte al administrador."
 
-#: tests/tests_register.py:383 views/views_registration.py:44
+#: tests/tests_register.py:383 views/views_registration.py:48
 msgid "You are already logged in"
 msgstr "Tú ya estás conectado."
 
-#: tests/tests_register.py:392 views/views_registration.py:54
+#: tests/tests_register.py:392 views/views_registration.py:58
 msgid ""
 "A member with the same email address is already active. Please sign in "
 "instead"
@@ -1595,7 +1585,7 @@ msgstr ""
 "Un miembro con la misma dirección de correo electrónico está ya activo. "
 "Inicia sesión en su lugar."
 
-#: tests/tests_register.py:407 views/views_registration.py:61
+#: tests/tests_register.py:407 views/views_registration.py:65
 #, python-format
 msgid ""
 "You are already registered but not active. Please contact %(admin)s to "
@@ -1604,7 +1594,7 @@ msgstr ""
 "Estás ya registrado pero no activado. Contacta con %(admin)s para activar tu "
 "cuenta."
 
-#: tests/tests_register.py:499 views/views_registration.py:284
+#: tests/tests_register.py:499 views/views_registration.py:288
 msgid "Too many requests, please try again later."
 msgstr "Demasiadas solicitudes. Inténtalo de nuevo más tarde."
 
@@ -1654,10 +1644,8 @@ msgid "You have been logged out"
 msgstr "Has sido deslogerado(a)"
 
 #: views/views_member.py:138
-#, fuzzy
-#| msgid "Only superusers can create members"
 msgid "Only admins can create members"
-msgstr "Solo los superusuarios pueden crear miembros"
+msgstr "Solo los administradores pueden crear miembros."
 
 #: views/views_member.py:161
 msgid "Member successfully created"
@@ -1731,10 +1719,10 @@ msgstr "Se ha notificado al administrador."
 msgid "Are you sure you want to activate the account of %(name)s?"
 msgstr "¿Confirmas la activación de la cuenta de %(name)s?"
 
-#: views/views_registration.py:154
+#: views/views_registration.py:158
 msgid "Only tenant admins can invite members"
 msgstr "Solo los inquilinos administrators pueden invitar a miembros"
 
-#: views/views_registration.py:294
+#: views/views_registration.py:298
 msgid "Unable to send mail, please contact your administrator"
 msgstr "Imposible de enviar un correo. Por favor, contacte al administrador."

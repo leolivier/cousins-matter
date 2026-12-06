@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-11-21 17:46+0100\n"
+"POT-Creation-Date: 2026-12-06 18:09+0100\n"
 "PO-Revision-Date: 2025-04-06 13:05+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Italian <LL@li.org>\n"
@@ -19,77 +19,86 @@ msgstr ""
 "\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: pages/apps.py:8 pages/templates/pages/menu_pages.html:4
-#: pages/templates/pages/pages_admin_list.html:3
-#: pages/templates/pages/pages_admin_list.html:8
+#: admin.py:19
+msgid "Sync status"
+msgstr "Stato di sincronizzazione"
+
+#: apps.py:22 templates/pages/menu_pages.html:4
+#: templates/pages/pages_admin_list.html:3
+#: templates/pages/pages_admin_list.html:8
 msgid "Pages"
 msgstr "Pagine"
 
-#: pages/forms.py:35 pages/tests/tests_crud.py:49 pages/tests/tests_crud.py:122
+#: forms.py:35 tests/tests_crud.py:52 tests/tests_crud.py:133
 #, python-format
 msgid "Flatpage with url %(url)s already exists"
 msgstr "Una pagina con l'url %(url)s esiste già"
 
-#: pages/forms.py:39 pages/tests/tests_crud.py:58
+#: forms.py:39 tests/tests_crud.py:65
 msgid "A flatpage cannot be a subpage of another flatpage, check your URLs"
 msgstr ""
 "Una flatpage non può essere una sottopagina di un'altra flatpage, controlla "
 "i tuoi URL."
 
-#: pages/templates/pages/page_form.html:5
-#: pages/templates/pages/page_form.html:19
-#: pages/templates/pages/page_form.html:29
+#: forms.py:79
+#, python-format
+msgid "Flatpage with url %(url)s already exists for site %(site)s"
+msgstr "Esiste già una pagina con l'URL %(url)s per il sito %(site)s"
+
+#: templates/pages/page_form.html:5 templates/pages/page_form.html:18
+#: templates/pages/page_form.html:34
 msgid "Update Page"
 msgstr "Aggiorna pagina"
 
-#: pages/templates/pages/page_form.html:7
-#: pages/templates/pages/page_form.html:21
-#: pages/templates/pages/page_form.html:31
-#: pages/templates/pages/pages_admin_list.html:9
-#: pages/templates/pages/pages_admin_list.html:11
+#: templates/pages/page_form.html:7 templates/pages/page_form.html:20
+#: templates/pages/page_form.html:36 templates/pages/pages_admin_list.html:9
+#: templates/pages/pages_admin_list.html:11
 msgid "Create Page"
 msgstr "Crea Pagina"
 
-#: pages/templates/pages/page_form.html:35
+#: templates/pages/page_form.html:25
+msgid ""
+"Page URLs must follow specific rules (for example they must start with "
+"<code>/publish/</code> or <code>/private/</code>)."
+msgstr ""
+"Gli URL delle pagine devono seguire regole specifiche (ad esempio devono "
+"iniziare con <code>/publish/</code> o <code>/private/</code>)."
+
+#: templates/pages/page_form.html:26
+msgid "See the documentation"
+msgstr "Vedi la documentazione"
+
+#: templates/pages/page_form.html:40
 msgid "Save Page and Continue Editing"
 msgstr "Salva la pagina e continua la modifica"
 
-#: pages/templates/pages/page_form.html:38
+#: templates/pages/page_form.html:44 views.py:155
 msgid "Delete Page"
 msgstr "Elimina Pagina"
 
-#: pages/templates/pages/page_form.html:39
-#, python-format
-msgid "Are you sure you want to delete the page \"%(title)s\"?"
-msgstr "Sei sicuro di voler eliminare la pagina \"%(title)s\"?"
-
-#: pages/templates/pages/page_tree.html:3
-#: pages/templates/pages/page_tree.html:7
+#: templates/pages/page_tree.html:3 templates/pages/page_tree.html:7
 msgid "Pages Tree"
 msgstr "Albero delle Pagine"
 
-#: pages/templatetags/pages_tags.py:83 pages/tests/tests_tree.py:66
+#: templatetags/pages_tags.py:113 tests/tests_tree.py:72
 msgid "Public"
 msgstr "Pubblico"
 
-#: pages/templatetags/pages_tags.py:83 pages/tests/tests_tree.py:68
+#: templatetags/pages_tags.py:113 tests/tests_tree.py:74
 msgid "Private"
 msgstr "Privato"
 
-#: pages/tests/test_base.py:34 pages/views.py:32 pages/views.py:55
+#: tests/test_base.py:36 views.py:94 views.py:120
 #, python-format
 msgid "Page \"%(title)s\" saved"
 msgstr "Pagina \"%(title)s\" salvata"
 
-#: pages/views.py:78
+#: views.py:150
 #, python-format
 msgid "Page \"%(title)s\" deleted"
 msgstr "Pagina \"%(title)s\" eliminata"
 
-#: pages/templates/pages/page_form.html:22
-msgid "Page URLs must follow specific rules (for example they must start with <code>/publish/</code> or <code>/private/</code>)."
-msgstr "Gli URL delle pagine devono seguire regole specifiche (ad esempio devono iniziare con <code>/publish/</code> o <code>/private/</code>)."
-
-#: pages/templates/pages/page_form.html:24
-msgid "See the documentation"
-msgstr "Vedi la documentazione"
+#: views.py:156
+#, python-format
+msgid "Are you sure you want to delete the page \"%(title)s\"?"
+msgstr "Sei sicuro di voler eliminare la pagina \"%(title)s\"?"

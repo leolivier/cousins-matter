@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-26 16:34+0100\n"
+"POT-Creation-Date: 2026-12-06 18:08+0100\n"
 "PO-Revision-Date: 2025-04-06 13:05+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: French <LL@li.org>\n"
@@ -18,309 +18,309 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: categories.py:5
+#: categories.py:18
 msgid "Real estate"
 msgstr "Immobilier"
 
-#: categories.py:7
+#: categories.py:20
 msgid "Rental"
 msgstr "Locations"
 
-#: categories.py:8
+#: categories.py:21
 msgid "Sale"
 msgstr "Ventes"
 
-#: categories.py:9
+#: categories.py:22
 msgid "House"
 msgstr "Maison"
 
-#: categories.py:10
+#: categories.py:23
 msgid "Apartment"
 msgstr "Appartement"
 
-#: categories.py:11
+#: categories.py:24
 msgid "Land"
 msgstr "Terrain"
 
-#: categories.py:12
+#: categories.py:25
 msgid "Commercial"
 msgstr "Commerces"
 
-#: categories.py:13
+#: categories.py:26
 msgid "Collective Housing"
 msgstr "Colocations"
 
-#: categories.py:14 categories.py:27 categories.py:34 categories.py:47
-#: categories.py:55 categories.py:65 categories.py:78 categories.py:93
-#: categories.py:108 categories.py:124 categories.py:128 categories.py:133
+#: categories.py:27 categories.py:40 categories.py:47 categories.py:60
+#: categories.py:68 categories.py:78 categories.py:91 categories.py:106
+#: categories.py:121 categories.py:137 categories.py:141 categories.py:146
 msgid "Other"
 msgstr "Autres"
 
-#: categories.py:18
+#: categories.py:31
 msgid "Vehicles"
 msgstr "Véhicules"
 
-#: categories.py:20
+#: categories.py:33
 msgid "Cars"
 msgstr "Voitures"
 
-#: categories.py:21
+#: categories.py:34
 msgid "Motorcycles"
 msgstr "Motos"
 
-#: categories.py:22
+#: categories.py:35
 msgid "Bicycles"
 msgstr "Vélos"
 
-#: categories.py:23
+#: categories.py:36
 msgid "Boats"
 msgstr "Bateaux"
 
-#: categories.py:24
+#: categories.py:37
 msgid "Trucks"
 msgstr "Camions"
 
-#: categories.py:25
+#: categories.py:38
 msgid "Scooters"
 msgstr "Scooters"
 
-#: categories.py:26
+#: categories.py:39
 msgid "Caravan"
 msgstr "Caravanes"
 
-#: categories.py:31
+#: categories.py:44
 msgid "Holidays"
 msgstr "Vacances"
 
-#: categories.py:33
+#: categories.py:46
 msgid "Seasonal Rental"
 msgstr "Locations saisonnières"
 
-#: categories.py:38
+#: categories.py:51
 msgid "Job offers"
 msgstr "Offres d'emploi"
 
-#: categories.py:40
+#: categories.py:53
 msgid "Temporary Job"
 msgstr "Intérim"
 
-#: categories.py:41
+#: categories.py:54
 msgid "Open Ended Job"
 msgstr "CDI"
 
-#: categories.py:42
+#: categories.py:55
 msgid "Fixed-term contract job offers"
 msgstr "CDD"
 
-#: categories.py:43
+#: categories.py:56
 msgid "Internship"
 msgstr "Stages"
 
-#: categories.py:44
+#: categories.py:57
 msgid "Freelance"
 msgstr "Freelance"
 
-#: categories.py:45
+#: categories.py:58
 msgid "Professional Training"
 msgstr "Formation professionnelle"
 
-#: categories.py:46
+#: categories.py:59
 msgid "Volunteering"
 msgstr "Bénévolat"
 
-#: categories.py:51
+#: categories.py:64
 msgid "Services"
 msgstr "Services"
 
-#: categories.py:53
+#: categories.py:66
 msgid "Home Services"
 msgstr "Services domestiques"
 
-#: categories.py:54
+#: categories.py:67
 msgid "Professional Services"
 msgstr "Services professionnels"
 
-#: categories.py:59
+#: categories.py:72
 msgid "Mode"
 msgstr "Mode"
 
-#: categories.py:61
+#: categories.py:74
 msgid "Clothes"
 msgstr "Vêtements"
 
-#: categories.py:62
+#: categories.py:75
 msgid "Shoes"
 msgstr "Chaussures"
 
-#: categories.py:63 categories.py:105
+#: categories.py:76 categories.py:118
 msgid "Accessories"
 msgstr "Accessoires"
 
-#: categories.py:64
+#: categories.py:77
 msgid "Jewelry"
 msgstr "Bijoux"
 
-#: categories.py:69
+#: categories.py:82
 msgid "Home"
 msgstr "Maison"
 
-#: categories.py:71
+#: categories.py:84
 msgid "Furniture"
 msgstr "Mobilier"
 
-#: categories.py:72
+#: categories.py:85
 msgid "Decor"
 msgstr "Décoration"
 
-#: categories.py:73
+#: categories.py:86
 msgid "Household Appliances"
 msgstr "Appareils électroménager"
 
-#: categories.py:74
+#: categories.py:87
 msgid "Tableware"
 msgstr "Arts de la table"
 
-#: categories.py:75
+#: categories.py:88
 msgid "Household linen"
 msgstr "Linge de maison"
 
-#: categories.py:76
+#: categories.py:89
 msgid "DIY tools and equipment"
 msgstr "Bricolage et outillage"
 
-#: categories.py:77
+#: categories.py:90
 msgid "Garden tools and equipment, plants and seeds"
 msgstr "Outillage jardin et jardinage, plantes et semences"
 
-#: categories.py:82
+#: categories.py:95
 msgid "Family"
 msgstr "Famille"
 
-#: categories.py:84
+#: categories.py:97
 msgid "Baby equipment"
 msgstr "Equipement pour bébés"
 
-#: categories.py:85
+#: categories.py:98
 msgid "Baby clothes"
 msgstr "Vêtements pour bébés"
 
-#: categories.py:86
+#: categories.py:99
 msgid "Children's furniture"
 msgstr "Mobilier pour enfants"
 
-#: categories.py:87
+#: categories.py:100
 msgid "Children's clothes"
 msgstr "Vêtements pour enfants"
 
-#: categories.py:88
+#: categories.py:101
 msgid "Maternity clothes"
 msgstr "Vêtements de maternité"
 
-#: categories.py:89
+#: categories.py:102
 msgid "Children's shoes"
 msgstr "Chaussures pour enfants"
 
-#: categories.py:90
+#: categories.py:103
 msgid "Children's accessories"
 msgstr "Accessoires pour enfants"
 
-#: categories.py:91
+#: categories.py:104
 msgid "Toys"
 msgstr "Jouets"
 
-#: categories.py:92
+#: categories.py:105
 msgid "Baby sitting"
 msgstr "Baby Sitting"
 
-#: categories.py:97
+#: categories.py:110
 msgid "Electronics"
 msgstr "Electronique"
 
-#: categories.py:99
+#: categories.py:112
 msgid "Computers"
 msgstr "Ordinateurs"
 
-#: categories.py:100
+#: categories.py:113
 msgid "Cameras"
 msgstr "Photo/Vidéo"
 
-#: categories.py:101
+#: categories.py:114
 msgid "Televisions"
 msgstr "Télévisions"
 
-#: categories.py:102
+#: categories.py:115
 msgid "Audio"
 msgstr "Audio"
 
-#: categories.py:103
+#: categories.py:116
 msgid "Phones"
 msgstr "Smartphones"
 
-#: categories.py:104
+#: categories.py:117
 msgid "Game Consoles"
 msgstr "Consoles de jeux"
 
-#: categories.py:106
+#: categories.py:119
 msgid "eBook Readers & Tablets"
 msgstr "Liseuses et tablettes"
 
-#: categories.py:107
+#: categories.py:120
 msgid "Video Games"
 msgstr "Jeux vidéos"
 
-#: categories.py:112
+#: categories.py:125
 msgid "Leisure"
 msgstr "Loisirs"
 
-#: categories.py:114
+#: categories.py:127
 msgid "Books"
 msgstr "Livres"
 
-#: categories.py:115
+#: categories.py:128
 msgid "Movies"
 msgstr "Films"
 
-#: categories.py:116
+#: categories.py:129
 msgid "Music"
 msgstr "Musique"
 
-#: categories.py:117
+#: categories.py:130
 msgid "Sport"
 msgstr "Sport"
 
-#: categories.py:118
+#: categories.py:131
 msgid "Games"
 msgstr "Jeux"
 
-#: categories.py:119
+#: categories.py:132
 msgid "Collectibles"
 msgstr "Collections"
 
-#: categories.py:120
+#: categories.py:133
 msgid "Tickets"
 msgstr "Billets"
 
-#: categories.py:121
+#: categories.py:134
 msgid "Musical Instruments"
 msgstr "Instruments de musique"
 
-#: categories.py:122
+#: categories.py:135
 msgid "Models"
 msgstr "Modèles réduits"
 
-#: categories.py:123
+#: categories.py:136
 msgid "Antiques"
 msgstr "Antiquités"
 
-#: categories.py:130
+#: categories.py:143
 msgid "Professional equipment"
 msgstr "Equipement professionnel"
 
-#: categories.py:131
+#: categories.py:144
 msgid "Pets"
 msgstr "Animaux de compagnie"
 
-#: categories.py:132
+#: categories.py:145
 msgid "Donations"
 msgstr "Dons"
 
@@ -328,78 +328,108 @@ msgstr "Dons"
 msgid "Select a category"
 msgstr "Sélectionner une catégorie"
 
-#: forms.py:26 views.py:198
+#: forms.py:26 views.py:159
 msgid "Select a subcategory"
 msgstr "Sélectionner une sous-catégorie"
 
-#: models.py:51
+#: models.py:53
 msgid "New"
 msgstr "Neuf"
 
-#: models.py:52
+#: models.py:54
 msgid "Like New"
 msgstr "Comme neuf"
 
-#: models.py:53
+#: models.py:55
 msgid "Very Good"
 msgstr "Très bon état"
 
-#: models.py:54
+#: models.py:56
 msgid "Good"
 msgstr "Bon état"
 
-#: models.py:55
+#: models.py:57
 msgid "Fair"
 msgstr "Assez Bon état"
 
-#: models.py:56
+#: models.py:58
 msgid "Poor"
 msgstr "Mauvais état"
 
-#: models.py:57
+#: models.py:59
 msgid "For Parts/Not Working"
 msgstr "Pour pièces/Non fonctionnel"
 
-#: models.py:63
+#: models.py:65
 msgid "For Sale"
 msgstr "A vendre"
 
-#: models.py:64
+#: models.py:66
 msgid "Sold"
 msgstr "Vendu"
 
-#: models.py:65
+#: models.py:67
 msgid "Closed"
 msgstr "Clos"
 
-#: models.py:68
+#: models.py:70
 msgid "Pickup only"
 msgstr "Sur place seulement"
 
-#: models.py:69
+#: models.py:71
 msgid "Shipping only"
 msgstr "Livraison seulement"
 
-#: models.py:70
+#: models.py:72
 msgid "Pickup or Shipping"
 msgstr "Sur place ou livraison"
 
-#: models.py:87
+#: models.py:89
 msgid "Classified Ad"
 msgstr "Petite annonce"
 
-#: models.py:88 templates/classified_ads/list.html:3
+#: models.py:90 templates/classified_ads/list.html:3
 #: templates/classified_ads/list.html:8
 msgid "Classified Ads"
 msgstr "Petites annonces"
 
-#: models.py:132
+#: models.py:134
 msgid "Ad Photo"
 msgstr "Photo d'annonce"
 
-#: models.py:133
+#: models.py:135
 msgid "Ad Photos"
 msgstr "Photos d'annonces"
+
+#: services.py:34 tests/tests.py:344
+#, python-format
+msgid "Message from %(username)s about ad %(title)s"
+msgstr "Message de %(username)s sur l'annonce %(title)s"
+
+#: services.py:38 tests/tests.py:348
+#, python-format
+msgid ""
+"Hello %(recipient)s,\n"
+"%(username)s sent you the following message about ad %(title)s:\n"
+"==========\n"
+"%(message)s\n"
+"==========\n"
+"You can reply to him/her directly at this address: %(email)s.\n"
+"Best,\n"
+"The %(site_name)s admin team\n"
+"\n"
+"%(site_url)s\n"
+msgstr ""
+"Bonjour %(recipient)s,\n"
+"%(username)s a envoyé le message suivant sur l'annonce %(title)s:\n"
+"==========\n"
+"%(message)s\n"
+"==========\n"
+"Vous pouvez répondre directement à cette adresse: %(email)s.\n"
+"Cordialement,\n"
+"L'équipe d'administration du site %(site_name)s\n"
+"\n"
+"%(site_url)s\n"
 
 #: templates/classified_ads/detail.html:3
 msgid "Classified Ad Detail"
@@ -487,75 +517,45 @@ msgstr "Nouvelle photo"
 msgid "Send"
 msgstr "Envoyer"
 
-#: tests/tests.py:344 views.py:167
-#, python-format
-msgid "Message from %(username)s about ad %(title)s"
-msgstr "Message de %(username)s sur l'annonce %(title)s"
-
-#: tests/tests.py:348 views.py:171
-#, python-format
-msgid ""
-"Hello %(recipient)s,\n"
-"%(username)s sent you the following message about ad %(title)s:\n"
-"==========\n"
-"%(message)s\n"
-"==========\n"
-"You can reply to him/her directly at this address: %(email)s.\n"
-"Best,\n"
-"The %(site_name)s admin team\n"
-"\n"
-"%(site_url)s\n"
-msgstr ""
-"Bonjour %(recipient)s,\n"
-"%(username)s a envoyé le message suivant sur l'annonce %(title)s:\n"
-"==========\n"
-"%(message)s\n"
-"==========\n"
-"Vous pouvez répondre directement à cette adresse: %(email)s.\n"
-"Cordialement,\n"
-"L'équipe d'administration du site %(site_name)s\n"
-"\n"
-"%(site_url)s\n"
-
-#: views.py:23
+#: views.py:22
 msgid "Classified ad created successfully"
 msgstr "Petite annonce créee avec succés"
 
-#: views.py:51
+#: views.py:50
 msgid "Classified ad updated successfully"
 msgstr "Petite annonce mise à jour avec succés"
 
-#: views.py:62
+#: views.py:61
 msgid "Classified ads deletion"
 msgstr "Suppression de petite annonce"
 
-#: views.py:63
+#: views.py:62
 #, python-format
 msgid "Are you sure you want to delete the classified ad \"%(title)s\"?"
 msgstr "Es-tu sûr(e) de vouloir supprimer la petite annonce \"%(title)s\""
 
-#: views.py:71
+#: views.py:70
 #, python-format
 msgid "Ad \"%(title)s\" deleted"
 msgstr "Annonce \"%(title)s\" supprimée"
 
-#: views.py:103
+#: views.py:107
 #, python-format
 msgid "Photo not added: %(errors)s"
 msgstr "Photo non ajoutée: %(errors)s"
 
-#: views.py:130
+#: views.py:116
 msgid "Photo not found"
 msgstr "Photo non trouvée"
 
-#: views.py:156
+#: views.py:142
 msgid "Photo deletion"
 msgstr "Suppression de photo"
 
-#: views.py:157
+#: views.py:143
 msgid "Are you sure you want to delete this photo?"
 msgstr "Es-tu sûr(e) de vouloir supprimer cette photo?"
 
-#: views.py:191
+#: views.py:152
 msgid "Message sent successfully"
 msgstr "Message envoyé avec succés"

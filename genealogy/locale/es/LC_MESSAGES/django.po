@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: genealogy 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-11 10:09+0200\n"
+"POT-Creation-Date: 2026-12-06 18:08+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: Olivier Levillain <olivier@levillain.eu>\n"
 "Language-Team: Español <LL@li.org>\n"
@@ -27,120 +27,130 @@ msgstr "Archivo GEDCOM"
 msgid "Upload a .ged file to import your genealogy data."
 msgstr "Sube un archivo .ged para importar tus datos genealógicos."
 
-#: models.py:11 templates/genealogy/family_chart.html:81
-#: templates/genealogy/statistics.html:46
+#: models.py:13 templates/genealogy/family_chart.html:81
+#: templates/genealogy/statistics.html:48
 msgid "Male"
 msgstr "Hombre"
 
-#: models.py:12 templates/genealogy/family_chart.html:82
-#: templates/genealogy/statistics.html:47
+#: models.py:14 templates/genealogy/family_chart.html:82
+#: templates/genealogy/statistics.html:49
 msgid "Female"
 msgstr "Mujer"
 
-#: models.py:13 models.py:96 templates/genealogy/family_chart.html:83
-#: templates/genealogy/statistics.html:48
+#: models.py:15 models.py:108 templates/genealogy/family_chart.html:83
+#: templates/genealogy/statistics.html:50
 msgid "Other"
 msgstr "Otros"
 
-#: models.py:22
+#: models.py:24
 msgid "Linked Member"
 msgstr "Miembro vinculado"
 
-#: models.py:25 templates/genealogy/family_chart.html:92
+#: models.py:27 templates/genealogy/family_chart.html:92
 msgid "First Name"
 msgstr "Nombre"
 
-#: models.py:26 templates/genealogy/family_chart.html:93
+#: models.py:28 templates/genealogy/family_chart.html:93
 msgid "Last Name"
 msgstr "Apellido"
 
-#: models.py:27
+#: models.py:29
 msgid "Gender"
 msgstr "Género"
 
-#: models.py:29 templates/genealogy/family_chart.html:94
+#: models.py:31 templates/genealogy/family_chart.html:94
 #: templates/genealogy/person_list.html:46
 msgid "Birth Date"
 msgstr "Fecha de nacimiento"
 
-#: models.py:30 templates/genealogy/family_chart.html:96
+#: models.py:32 templates/genealogy/family_chart.html:96
 #: templates/genealogy/person_list.html:47
 msgid "Birth Place"
 msgstr "Lugar de nacimiento"
 
-#: models.py:32 templates/genealogy/family_chart.html:95
+#: models.py:34 templates/genealogy/family_chart.html:95
 msgid "Death Date"
 msgstr "Fecha de muerte"
 
-#: models.py:33 templates/genealogy/family_chart.html:97
+#: models.py:35 templates/genealogy/family_chart.html:97
 msgid "Death Place"
 msgstr "Lugar de muerte"
 
-#: models.py:35
+#: models.py:37
 msgid "Notes"
 msgstr "Notas"
 
-#: models.py:37
+#: models.py:40
 msgid "GedCom UUID"
 msgstr "UUID de GEDCOM"
 
-#: models.py:45
+#: models.py:48
 msgid "Child of Family"
 msgstr "Hijo de familia"
 
-#: models.py:49
+#: models.py:52
 msgid "Person"
 msgstr "Persona"
 
-#: models.py:50 templates/genealogy/base_genealogy.html:21
+#: models.py:53 templates/genealogy/base_genealogy.html:21
 #: templates/genealogy/person_list.html:10
 msgid "People"
 msgstr "Gente"
 
-#: models.py:93 templates/genealogy/family_chart.html:88
+#: models.py:105 templates/genealogy/family_chart.html:88
 msgid "Marriage"
 msgstr "Matrimonio"
 
-#: models.py:94
+#: models.py:106
 msgid "Civil union"
 msgstr "Unión civil"
 
-#: models.py:95
+#: models.py:107
 msgid "Cohabitation"
 msgstr "Convivencia"
 
-#: models.py:103 templates/genealogy/family_list.html:45
+#: models.py:115 templates/genealogy/family_list.html:45
 msgid "Partner 1"
 msgstr "Socio 1"
 
-#: models.py:111 templates/genealogy/family_list.html:46
+#: models.py:123 templates/genealogy/family_list.html:46
 msgid "Partner 2"
 msgstr "Socio 2"
 
-#: models.py:116
+#: models.py:128
 msgid "Union Type"
 msgstr "Tipo de unión"
 
-#: models.py:117
+#: models.py:129
 msgid "Union Date"
 msgstr "Fecha de unión"
 
-#: models.py:118
+#: models.py:130
 msgid "Union Place"
 msgstr "Lugar de unión"
 
-#: models.py:120
+#: models.py:132
 msgid "Separation Date"
 msgstr "Fecha de divorcio"
 
-#: models.py:123 templates/genealogy/person_detail.html:62
+#: models.py:135 templates/genealogy/person_detail.html:62
 msgid "Family"
 msgstr "Familia"
 
-#: models.py:124 templates/genealogy/base_genealogy.html:27
+#: models.py:136 templates/genealogy/base_genealogy.html:27
 #: templates/genealogy/family_list.html:10
 msgid "Families"
 msgstr "Familias"
+
+#: services.py:299 tests/tests_views_gedcom.py:32
+#: tests/tests_views_gedcom.py:49
+msgid "GEDCOM imported successfully."
+msgstr "GEDCOM importado correctamente."
+
+#: services.py:301 tests/tests_views_gedcom.py:72
+#, python-format
+msgid "Error importing GEDCOM: %(error)s"
+msgstr "Error al importar GEDCOM: %(error)s"
 
 #: templates/genealogy/base_genealogy.html:4
 #: templates/genealogy/base_genealogy.html:8
@@ -251,7 +261,7 @@ msgstr "Guardar"
 msgid "Search"
 msgstr "Buscar"
 
-#: templates/genealogy/family_list.html:33 views/views_family.py:61
+#: templates/genealogy/family_list.html:33 views/views_family.py:48
 msgid "Add Family"
 msgstr "Añadir familia"
 
@@ -264,7 +274,7 @@ msgid "Date"
 msgstr "Fecha"
 
 #: templates/genealogy/family_list.html:49
-#: templates/genealogy/person_list.html:48
+#: templates/genealogy/person_list.html:51
 msgid "Actions"
 msgstr "Acciones"
 
@@ -302,7 +312,7 @@ msgid "Delete"
 msgstr "Eliminar"
 
 #: templates/genealogy/person_detail.html:55
-#: templates/genealogy/person_list.html:64
+#: templates/genealogy/person_list.html:67
 msgid "View family tree"
 msgstr "Ver árbol genealógico"
 
@@ -319,12 +329,10 @@ msgid "No partners recorded"
 msgstr "No se han registrado socios."
 
 #: templates/genealogy/person_list.html:17
-#, fuzzy
-#| msgid "Search"
 msgid "Search..."
 msgstr "Buscar"
 
-#: templates/genealogy/person_list.html:33 views/views_person.py:59
+#: templates/genealogy/person_list.html:33 views/views_person.py:68
 msgid "Add Person"
 msgstr "Añadir persona"
 
@@ -332,7 +340,7 @@ msgstr "Añadir persona"
 msgid "Name"
 msgstr "Nombre"
 
-#: templates/genealogy/person_list.html:78
+#: templates/genealogy/person_list.html:81
 msgid "No people found."
 msgstr "No se ha encontrado a nadie."
 
@@ -352,66 +360,56 @@ msgstr "Los nombres más populares"
 msgid "Top Last Names"
 msgstr "Apellidos más comunes"
 
-#: templates/genealogy/statistics.html:70
+#: templates/genealogy/statistics.html:72
 msgid "Births"
 msgstr "Nacimientos"
 
-#: templates/genealogy/statistics.html:86
-#: templates/genealogy/statistics.html:102
+#: templates/genealogy/statistics.html:88
+#: templates/genealogy/statistics.html:104
 msgid "Unknown"
 msgstr "Desconocido"
 
-#: templates/genealogy/statistics.html:88
-#: templates/genealogy/statistics.html:104
+#: templates/genealogy/statistics.html:90
+#: templates/genealogy/statistics.html:106
 msgid "Count"
 msgstr "Contar"
 
-#: tests/tests_views_dashboard_stats.py:83 views/views_dashboard_stats.py:53
+#: tests/tests_views_dashboard_stats.py:83 views/views_dashboard_stats.py:29
 msgid "Genealogy data refreshed successfully."
 msgstr "Datos de genealogía actualizados correctamente."
-
-#: tests/tests_views_gedcom.py:32 tests/tests_views_gedcom.py:49
-#: views/views_gedcom.py:22
-msgid "GEDCOM imported successfully."
-msgstr "GEDCOM importado correctamente."
 
 #: tests/tests_views_gedcom.py:57
 msgid "This field is required."
 msgstr "Este campo es obligatorio."
 
-#: tests/tests_views_gedcom.py:72 views/views_gedcom.py:25
-#, python-format
-msgid "Error importing GEDCOM: %(error)s"
-msgstr "Error al importar GEDCOM: %(error)s"
-
-#: views/views_family.py:56
+#: views/views_family.py:43
 msgid "Family created successfully."
 msgstr "Familia creada correctamente."
 
-#: views/views_family.py:70
+#: views/views_family.py:57
 msgid "Family updated successfully."
 msgstr "Familia actualizada correctamente."
 
-#: views/views_family.py:75
+#: views/views_family.py:62
 msgid "Edit Family"
 msgstr "Editar familia"
 
-#: views/views_family.py:82
+#: views/views_family.py:69
 msgid "Family deleted successfully."
 msgstr "Familia eliminada correctamente."
 
-#: views/views_person.py:54
+#: views/views_person.py:63
 msgid "Person created successfully."
 msgstr "Persona creada correctamente."
 
-#: views/views_person.py:68
+#: views/views_person.py:77
 msgid "Person updated successfully."
 msgstr "Persona actualizada correctamente."
 
-#: views/views_person.py:73
+#: views/views_person.py:82
 msgid "Edit Person"
 msgstr "Editar persona"
 
-#: views/views_person.py:80
+#: views/views_person.py:89
 msgid "Person deleted successfully."
 msgstr "Persona eliminada correctamente."

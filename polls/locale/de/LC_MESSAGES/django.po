@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Polls 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2025-09-06 14:19+0200\n"
+"POT-Creation-Date: 2026-12-06 18:09+0100\n"
 "PO-Revision-Date: 2025-04-16 13:29+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: German <LL@li.org>\n"
@@ -20,471 +20,469 @@ msgstr ""
 "\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: polls/apps.py:8 polls/templates/polls/polls_list.html:25
+#: admin.py:69
+msgid "Poll"
+msgstr "Umfrage"
+
+#: admin.py:73
+msgid "Member"
+msgstr "Mitglied"
+
+#: apps.py:8 templates/polls/polls_list.html:25
 msgid "Polls"
 msgstr "Umfragen"
 
-#: polls/forms/answer_forms.py:51
+#: forms/answer_forms.py:51
 msgid "Check the box if Yes"
 msgstr "Kreuzen Sie das Kästchen an, wenn Ja"
 
-#: polls/forms/answer_forms.py:55 polls/forms/answer_forms.py:94
-#: polls/models.py:277
+#: forms/answer_forms.py:55 forms/answer_forms.py:94 models.py:314
 msgid "choice"
 msgstr "Auswahl"
 
-#: polls/forms/answer_forms.py:55
+#: forms/answer_forms.py:55
 msgid "Select one choice"
 msgstr "Wählt eine Auswahl aus"
 
-#: polls/forms/answer_forms.py:95
+#: forms/answer_forms.py:95
 msgid "Select your choices"
 msgstr "Wähle deine Auswahlen"
 
-#: polls/forms/upsert_forms.py:14 polls/forms/upsert_forms.py:31
+#: forms/upsert_forms.py:22 forms/upsert_forms.py:50
 msgid "Title"
 msgstr "Titel"
 
-#: polls/forms/upsert_forms.py:14 polls/forms/upsert_forms.py:31
+#: forms/upsert_forms.py:23 forms/upsert_forms.py:51
 msgid "To be published on"
 msgstr "Zu veröffentlichen am"
 
-#: polls/forms/upsert_forms.py:14 polls/forms/upsert_forms.py:31
+#: forms/upsert_forms.py:24 forms/upsert_forms.py:52
 msgid "To be closed on"
 msgstr "Abgeschlossen werden soll am"
 
-#: polls/forms/upsert_forms.py:15 polls/forms/upsert_forms.py:33
+#: forms/upsert_forms.py:25 forms/upsert_forms.py:55
 msgid "Open to all"
 msgstr "Offen für alle"
 
-#: polls/forms/upsert_forms.py:15 polls/forms/upsert_forms.py:33
+#: forms/upsert_forms.py:26 forms/upsert_forms.py:56
 msgid "Open to active members"
 msgstr "Aktive Mitglieder"
 
-#: polls/forms/upsert_forms.py:16 polls/forms/upsert_forms.py:34
-#: polls/models.py:17
+#: forms/upsert_forms.py:27 forms/upsert_forms.py:57 models.py:23
 msgid "Closed list"
 msgstr "Geschlossene Liste"
 
-#: polls/forms/upsert_forms.py:21
+#: forms/upsert_forms.py:32
 msgid "Allow choosing multiple dates in the answer"
 msgstr "Die Auswahl von mehreren Daten erlauben"
 
-#: polls/forms/upsert_forms.py:32 polls/templates/polls/poll_info.html:23
+#: forms/upsert_forms.py:53 templates/polls/poll_info.html:23
 msgid "Location"
 msgstr "Standort"
 
-#: polls/forms/upsert_forms.py:32 polls/templates/polls/poll_info.html:24
+#: forms/upsert_forms.py:54 templates/polls/poll_info.html:24
 msgid "Chosen date"
 msgstr "Gewähltes Datum"
 
-#: polls/forms/upsert_forms.py:39
+#: forms/upsert_forms.py:63
 msgid ""
 "Provide the possible dates and times, one per line. Allowed formats are: "
 msgstr ""
 "Gibt die möglichen Daten und Uhrzeiten an, eine pro Zeile. Erlaubte Formate "
 "sind:"
 
-#: polls/forms/upsert_forms.py:52
+#: forms/upsert_forms.py:76
 msgid "You must provide at least two possible dates!"
 msgstr "Du musst mindestens zwei Daten angeben!"
 
-#: polls/forms/upsert_forms.py:57
+#: forms/upsert_forms.py:81
 msgid "All dates must be in the future!"
 msgstr "Alle Daten mussen in der Zukunft liegen!"
 
-#: polls/forms/upsert_forms.py:64
+#: forms/upsert_forms.py:88
 msgid "Provide the possible choices, one per line"
 msgstr "Zeigt die Auswahlmöglichkeiten, eine pro Zeile"
 
-#: polls/forms/upsert_forms.py:84
+#: forms/upsert_forms.py:111
 msgid "You must provide at least two possible choices!"
 msgstr "Du musst mindestens zwei Auswahlmöglichkeiten angeben!"
 
-#: polls/models.py:15
+#: models.py:21
 msgid "All members"
 msgstr "Alle Mitglieder"
 
-#: polls/models.py:16
+#: models.py:22
 msgid "Active members only"
 msgstr "Nur aktive Mitglieder"
 
-#: polls/models.py:30
+#: models.py:36
 msgid "poll"
 msgstr "Umfrage"
 
-#: polls/models.py:31
+#: models.py:37
 msgid "polls"
 msgstr "Umfragen"
 
-#: polls/models.py:80
+#: models.py:103
 msgid "Yes/No"
 msgstr "Ja/Nein"
 
-#: polls/models.py:81
+#: models.py:104
 msgid "Single Choice"
 msgstr "Einzige Auswahl"
 
-#: polls/models.py:82
+#: models.py:105
 msgid "Multiple Choices"
 msgstr "Mehrere Auswahlen"
 
-#: polls/models.py:83
+#: models.py:106
 msgid "Open Text"
 msgstr "Offenes Textfeld"
 
-#: polls/models.py:84
+#: models.py:107
 msgid "Date"
 msgstr "Datum"
 
-#: polls/models.py:94 polls/templates/polls/poll_detail.html:52
+#: models.py:117 templates/polls/poll_detail.html:52
 msgid "Question"
 msgstr "Frage"
 
-#: polls/models.py:95
+#: models.py:118
 msgid "Question Type"
 msgstr "Frage Typ"
 
-#: polls/models.py:97
+#: models.py:120
 msgid "Possible choices"
 msgstr "Möglichkeiten"
 
-#: polls/models.py:100
+#: models.py:123
 msgid "question"
 msgstr "Frage"
 
-#: polls/models.py:101
+#: models.py:124
 msgid "questions"
 msgstr "Fragen"
 
-#: polls/models.py:114
+#: models.py:138
 msgid "poll answer"
 msgstr "Umfrage Antwort"
 
-#: polls/models.py:115
+#: models.py:139
 msgid "poll answers"
 msgstr "Umfrage Antworten"
 
-#: polls/models.py:129 polls/models.py:223 polls/models.py:241
-#: polls/models.py:259
+#: models.py:154 models.py:257 models.py:277 models.py:296
 msgid "answer"
 msgstr "Antwort"
 
-#: polls/models.py:130
+#: models.py:155
 msgid "answers"
 msgstr "Antworten"
 
-#: polls/models.py:226
+#: models.py:260
 msgid "yes/no answer"
 msgstr "Ja/Nein Antwort"
 
-#: polls/models.py:227
+#: models.py:261
 msgid "yes/no answers"
 msgstr "Ja/Nein Antworten"
 
-#: polls/models.py:230
+#: models.py:264
 msgid "Yes"
 msgstr "Ja"
 
-#: polls/models.py:230
+#: models.py:264
 msgid "No"
 msgstr "Nein"
 
-#: polls/models.py:244
+#: models.py:280
 msgid "text answer"
 msgstr "Text Antwort"
 
-#: polls/models.py:245
+#: models.py:281
 msgid "text answers"
 msgstr "Text Antworten"
 
-#: polls/models.py:262
+#: models.py:299
 msgid "date answer"
 msgstr "Datum Antwort"
 
-#: polls/models.py:263
+#: models.py:300
 msgid "date answers"
 msgstr "Datum Antworten"
 
-#: polls/models.py:280
+#: models.py:317
 msgid "choice answer"
 msgstr "Auswahl Antwort"
 
-#: polls/models.py:281
+#: models.py:318
 msgid "choice answers"
 msgstr "Auswahl Antworten"
 
-#: polls/models.py:305
+#: models.py:348
 msgid "single event answer"
 msgstr "Antwort auf ein einziges Ereignis"
 
-#: polls/models.py:306
+#: models.py:349
 msgid "single event answers"
 msgstr "Antworten auf ein einziges Ereignis"
 
-#: polls/models.py:312
+#: models.py:355
 msgid "choices"
 msgstr "Auswahlen"
 
-#: polls/models.py:315
+#: models.py:358
 msgid "multiple choice answer"
 msgstr "Mehrere Auswahlen Antwort"
 
-#: polls/models.py:316
+#: models.py:359
 msgid "multiple choice answers"
 msgstr "Mehrere Auswahlen Antworten"
 
-#: polls/models.py:342
+#: models.py:388
 msgid "multiple event answer"
 msgstr "Antwort auf mehrere Ereignisse"
 
-#: polls/models.py:343
+#: models.py:389
 msgid "multiple event answers"
 msgstr "Antworten auf mehrere Ereignisse"
 
-#: polls/models.py:348
+#: models.py:398
 msgid "location"
 msgstr "Standort"
 
-#: polls/models.py:355
+#: models.py:405
 msgid "event planner"
 msgstr "Veranstaltungsplaner"
 
-#: polls/models.py:356
+#: models.py:406
 msgid "event planners"
 msgstr "Veranstaltungsplaner"
 
-#: polls/templates/polls/planner_upsert_form.html:5
-#: polls/templates/polls/planner_upsert_form.html:19
-#: polls/templates/polls/planner_upsert_form.html:30
+#: services.py:62 services.py:96 services.py:97 services.py:101
+msgid "Choose dates"
+msgstr "Daten auswählen"
+
+#: services.py:62 services.py:95 services.py:98 services.py:101
+msgid "Choose one date"
+msgstr "Wählt ein Datum"
+
+#: services.py:84
+msgid ""
+"This question has already been answered. You can't change its type anymore."
+msgstr ""
+"Diese Frage wurde bereits beantwortet. Du kannst ihren Typ nicht mehr "
+"anpassen."
+
+#: services.py:89
+msgid ""
+"This question has already been answered. Previous answers might be ignored."
+msgstr ""
+"Diese Frage wurde bereits beantwortet. Vorhandene Antworten mogen ignoriert "
+"werden."
+
+#: templates/polls/planner_upsert_form.html:5
+#: templates/polls/planner_upsert_form.html:19
+#: templates/polls/planner_upsert_form.html:30
 msgid "Update Event Planner"
 msgstr "Veranstaltungsplaner aktualisieren"
 
-#: polls/templates/polls/planner_upsert_form.html:7
-#: polls/templates/polls/planner_upsert_form.html:21
-#: polls/templates/polls/planner_upsert_form.html:32
-#: polls/templates/polls/polls_list.html:7
+#: templates/polls/planner_upsert_form.html:7
+#: templates/polls/planner_upsert_form.html:21
+#: templates/polls/planner_upsert_form.html:32
+#: templates/polls/polls_list.html:7
 msgid "Create Event Planner"
 msgstr "Veranstaltungsplaner erstellen"
 
-#: polls/templates/polls/planner_upsert_form.html:37
+#: templates/polls/planner_upsert_form.html:37 views/event_upsert_views.py:96
 msgid "Delete Event Planner"
 msgstr "Veranstaltungsplaner löschen"
 
-#: polls/templates/polls/planner_upsert_form.html:38
-#, python-format
-msgid "Are you sure you want to delete the event planner \"%(title)s\"?"
-msgstr ""
-"Bist du sicher, dass du den Veranstaltungsplaner \"%(title)s\" löschen "
-"willst?"
-
-#: polls/templates/polls/planner_upsert_form.html:46
+#: templates/polls/planner_upsert_form.html:43
 msgid "Event Planner Questions"
 msgstr "Veranstaltungsplaner Fragen"
 
-#: polls/templates/polls/planner_upsert_form.html:58
-#: polls/templates/polls/poll_upsert_form.html:58
+#: templates/polls/planner_upsert_form.html:54
+#: templates/polls/poll_upsert_form.html:54
+#: templates/polls/questions/question_form.html:6
 msgid "Update Question"
 msgstr "Frage aktualisieren"
 
-#: polls/templates/polls/planner_upsert_form.html:69
-#: polls/templates/polls/poll_upsert_form.html:69
-msgid "Delete Question"
-msgstr "Frage löschen"
-
-#: polls/templates/polls/planner_upsert_form.html:70
-#: polls/templates/polls/poll_upsert_form.html:70
-#, python-format
-msgid "Are you sure you want to delete the question \"%(title)s\"?"
-msgstr "Bist du sicher, dass du die Frage \"%(title)s\" löschen willst?"
-
-#: polls/templates/polls/planner_upsert_form.html:89
-#: polls/templates/polls/poll_upsert_form.html:89
-msgid "New Question"
-msgstr "Neue Frage"
-
-#: polls/templates/polls/planner_upsert_form.html:95
-#: polls/templates/polls/poll_upsert_form.html:95
+#: templates/polls/planner_upsert_form.html:69
+#: templates/polls/planner_upsert_form.html:71
+#: templates/polls/poll_upsert_form.html:69
+#: templates/polls/poll_upsert_form.html:71
 msgid "Add Question"
 msgstr "Frage hinzufügen"
 
-#: polls/templates/polls/planner_upsert_form.html:101
+#: templates/polls/planner_upsert_form.html:75
 msgid "Save the event planner to add questions."
 msgstr "Den Veranstaltungsplaner Speichern, um Fragen hinzuzufügen."
 
-#: polls/templates/polls/poll_detail.html:5
-#: polls/templates/polls/poll_detail.html:16
+#: templates/polls/poll_detail.html:5 templates/polls/poll_detail.html:16
 msgid "Poll Detail"
 msgstr "Umfrage Details"
 
-#: polls/templates/polls/poll_detail.html:7
-#: polls/templates/polls/poll_detail.html:18
+#: templates/polls/poll_detail.html:7 templates/polls/poll_detail.html:18
 msgid "Event Planner Detail"
 msgstr "Veranstaltungsplaner Details"
 
-#: polls/templates/polls/poll_detail.html:21
+#: templates/polls/poll_detail.html:21
 msgid "Back to Polls"
 msgstr "Zurück zu den Umfragen"
 
-#: polls/templates/polls/poll_detail.html:34
+#: templates/polls/poll_detail.html:34
 msgid "Questions"
 msgstr "Fragen"
 
-#: polls/templates/polls/poll_detail.html:45
+#: templates/polls/poll_detail.html:45
 msgid "Final results"
 msgstr "Endgültige Ergebnisse"
 
-#: polls/templates/polls/poll_detail.html:47
+#: templates/polls/poll_detail.html:47
 msgid "Temporary results"
 msgstr "Vorläufige Ergebnisse"
 
-#: polls/templates/polls/poll_detail.html:53
+#: templates/polls/poll_detail.html:53
 msgid "Total answers"
 msgstr "Antworten insgesamt"
 
-#: polls/templates/polls/poll_detail.html:54
+#: templates/polls/poll_detail.html:54
 msgid "My vote"
 msgstr "Meine Stimme"
 
-#: polls/templates/polls/poll_detail.html:55
+#: templates/polls/poll_detail.html:55
 msgid "Results"
 msgstr "Ergebnisse"
 
-#: polls/templates/polls/poll_detail.html:87
-#: polls/templates/polls/polls_list.html:58
-#: polls/templates/polls/polls_list.html:59
-#: polls/templates/polls/polls_list.html:60
+#: templates/polls/poll_detail.html:84 templates/polls/polls_list.html:58
+#: templates/polls/polls_list.html:59 templates/polls/polls_list.html:60
 msgid "Vote"
 msgstr "Stimme abgeben"
 
-#: polls/templates/polls/poll_detail.html:98
-#: polls/templates/polls/polls_list.html:68
-#: polls/templates/polls/polls_list.html:70
-#: polls/templates/polls/polls_list.html:71
+#: templates/polls/poll_detail.html:95 templates/polls/polls_list.html:68
+#: templates/polls/polls_list.html:70 templates/polls/polls_list.html:71
+#: templates/polls/questions/question_form.html:23
 msgid "Update"
 msgstr "Aktualisieren"
 
-#: polls/templates/polls/poll_info.html:4
+#: templates/polls/poll_info.html:4
 msgid "Owner"
 msgstr "Eigentümer"
 
-#: polls/templates/polls/poll_info.html:7
-#: polls/templates/polls/polls_list.html:49
+#: templates/polls/poll_info.html:7 templates/polls/polls_list.html:49
 msgid "Created at"
 msgstr "Erstellt am"
 
-#: polls/templates/polls/poll_info.html:8
-#: polls/templates/polls/polls_list.html:50
+#: templates/polls/poll_info.html:8 templates/polls/polls_list.html:50
 msgid "Published at"
 msgstr "Veröffentlicht am"
 
-#: polls/templates/polls/poll_info.html:9
-#: polls/templates/polls/polls_list.html:51
+#: templates/polls/poll_info.html:9 templates/polls/polls_list.html:51
 msgid "Closed at"
 msgstr "Geschlossen am"
 
-#: polls/templates/polls/poll_info.html:14
+#: templates/polls/poll_info.html:14
 msgid "Open to"
 msgstr "Geöffnet für"
 
-#: polls/templates/polls/poll_upsert_form.html:5
-#: polls/templates/polls/poll_upsert_form.html:19
-#: polls/templates/polls/poll_upsert_form.html:30
+#: templates/polls/poll_upsert_form.html:5
+#: templates/polls/poll_upsert_form.html:19
+#: templates/polls/poll_upsert_form.html:30
 msgid "Update Poll"
 msgstr "Umfrage aktualisieren"
 
-#: polls/templates/polls/poll_upsert_form.html:7
-#: polls/templates/polls/poll_upsert_form.html:21
-#: polls/templates/polls/poll_upsert_form.html:32
+#: templates/polls/poll_upsert_form.html:7
+#: templates/polls/poll_upsert_form.html:21
+#: templates/polls/poll_upsert_form.html:32
 msgid "Create Poll"
 msgstr "Umfrage erstellen"
 
-#: polls/templates/polls/poll_upsert_form.html:37
+#: templates/polls/poll_upsert_form.html:37 views/upsert_views.py:93
 msgid "Delete Poll"
 msgstr "Umfrage löschen"
 
-#: polls/templates/polls/poll_upsert_form.html:38
-#, python-format
-msgid "Are you sure you want to delete the poll \"%(title)s\"?"
-msgstr "Bist du sicher, dass du die Umfrage \"%(title)s\" löschen willst?"
-
-#: polls/templates/polls/poll_upsert_form.html:46
+#: templates/polls/poll_upsert_form.html:43
 msgid "Poll Questions"
 msgstr "Umfrage Fragen"
 
-#: polls/templates/polls/poll_upsert_form.html:101
+#: templates/polls/poll_upsert_form.html:75
 msgid "Save the poll to add questions."
 msgstr "Speichern, um Fragen hinzuzufügen."
 
-#: polls/templates/polls/poll_vote.html:16
-#: polls/templates/polls/poll_vote.html:23
+#: templates/polls/poll_vote.html:16 templates/polls/poll_vote.html:23
 msgid "Vote on : "
 msgstr "Stimme abgeben auf: "
 
-#: polls/templates/polls/poll_vote.html:48
+#: templates/polls/poll_vote.html:48
 msgid "Submit"
 msgstr "Absenden"
 
-#: polls/templates/polls/poll_vote.html:52
+#: templates/polls/poll_vote.html:52
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: polls/templates/polls/polls_list.html:6
+#: templates/polls/polls_list.html:6
 msgid "Create poll"
 msgstr "Umfrage erstellen"
 
-#: polls/templates/polls/polls_list.html:26
+#: templates/polls/polls_list.html:26
 msgid "Event planners"
 msgstr "Veranstaltungsplaner"
 
-#: polls/templates/polls/polls_list.html:31
-#: polls/templates/polls/polls_list.html:35
+#: templates/polls/polls_list.html:31 templates/polls/polls_list.html:35
 msgid "Open"
 msgstr "Geöffnet"
 
-#: polls/templates/polls/polls_list.html:32
-#: polls/templates/polls/polls_list.html:36
+#: templates/polls/polls_list.html:32 templates/polls/polls_list.html:36
 msgid "All"
 msgstr "Alle"
 
-#: polls/templates/polls/polls_list.html:33
-#: polls/templates/polls/polls_list.html:37
+#: templates/polls/polls_list.html:33 templates/polls/polls_list.html:37
 msgid "Closed"
 msgstr "Geschlossen"
 
-#: polls/templates/polls/polls_list.html:77
+#: templates/polls/polls_list.html:77
 msgid "Sorry, there are currently no polls available."
 msgstr "Leider sind derzeit keine Umfragen verfügbar."
 
-#: polls/views/answer_views.py:75
+#: templates/polls/questions/question_form.html:8
+msgid "New Question"
+msgstr "Neue Frage"
+
+#: templates/polls/questions/question_form.html:25
+msgid "Create"
+msgstr "Erstellen"
+
+#: views/answer_views.py:104
 msgid "Your answers have been saved"
 msgstr "Deine Antworten wurden gespeichert"
 
-#: polls/views/display_views.py:24
+#: views/display_views.py:19
 msgid "Open Polls"
 msgstr "Offene Umfragen"
 
-#: polls/views/display_views.py:61
+#: views/display_views.py:50
 msgid "Open Event Planners"
 msgstr "Geoeffnete Veranstaltungsplaner"
 
-#: polls/views/display_views.py:70
+#: views/display_views.py:60
 msgid "All Polls"
 msgstr "Alle Umfragen"
 
-#: polls/views/display_views.py:77
+#: views/display_views.py:68
 msgid "All Event Planners"
 msgstr "Alle Veranstaltungsplaner"
 
-#: polls/views/display_views.py:88
+#: views/display_views.py:80
 msgid "Closed Polls"
 msgstr "Geschlossene Umfragen"
 
-#: polls/views/display_views.py:95
+#: views/display_views.py:88
 msgid "Closed Event Planners"
 msgstr "Geschlossene Veranstaltungsplaner"
 
-#: polls/views/event_upsert_views.py:17
+#: views/event_upsert_views.py:28
 msgid ""
 "Event planner created successfully. You can now add other questions if "
 "needed."
@@ -492,43 +490,40 @@ msgstr ""
 "Veranstaltungsplaner erfolgreich erstellt. Du kannst jetzt Fragen hinzufügen "
 "falls erforderlich."
 
-#: polls/views/event_upsert_views.py:29 polls/views/event_upsert_views.py:74
-#: polls/views/event_upsert_views.py:75 polls/views/event_upsert_views.py:79
-msgid "Choose dates"
-msgstr "Daten auswählen"
-
-#: polls/views/event_upsert_views.py:29 polls/views/event_upsert_views.py:73
-#: polls/views/event_upsert_views.py:76 polls/views/event_upsert_views.py:79
-msgid "Choose one date"
-msgstr "Wählt ein Datum"
-
-#: polls/views/event_upsert_views.py:47
+#: views/event_upsert_views.py:59
 msgid "Event planner updated successfully."
 msgstr "Veranstaltungsplaner erfolgreich aktualisiert."
 
-#: polls/views/event_upsert_views.py:66
-msgid ""
-"This question has already been answered. You can't change its type anymore."
+#: views/event_upsert_views.py:97
+#, python-format
+msgid "Are you sure you want to delete the event planner \"%(title)s\"?"
 msgstr ""
-"Diese Frage wurde bereits beantwortet. Du kannst ihren Typ nicht mehr "
-"anpassen."
+"Bist du sicher, dass du den Veranstaltungsplaner \"%(title)s\" löschen "
+"willst?"
 
-#: polls/views/event_upsert_views.py:69
-msgid ""
-"This question has already been answered. Previous answers might be ignored."
-msgstr ""
-"Diese Frage wurde bereits beantwortet. Vorhandene Antworten mogen ignoriert "
-"werden."
-
-#: polls/views/upsert_views.py:24
+#: views/upsert_views.py:21
 msgid "Poll created successfully. You can now add questions."
 msgstr "Umfrage erfolgreich erstellt. Du kannst jetzt Fragen hinzufügen."
 
-#: polls/views/upsert_views.py:49
+#: views/upsert_views.py:55
 msgid "Poll updated successfully."
 msgstr "Umfrage erfolgreich aktualisiert."
 
-#: polls/views/upsert_views.py:100 polls/views/upsert_views.py:118
+#: views/upsert_views.py:94
+#, python-format
+msgid "Are you sure you want to delete the poll \"%(title)s\"?"
+msgstr "Bist du sicher, dass du die Umfrage \"%(title)s\" löschen willst?"
+
+#: views/upsert_views.py:126 views/upsert_views.py:148
 #, python-format
 msgid "Error creating question:%s"
 msgstr "Fehler beim Erstellen der Frage:%s"
+
+#: views/upsert_views.py:159
+msgid "Delete Question"
+msgstr "Frage löschen"
+
+#: views/upsert_views.py:160
+#, python-format
+msgid "Are you sure you want to delete the question \"%(title)s\"?"
+msgstr "Bist du sicher, dass du die Frage \"%(title)s\" löschen willst?"

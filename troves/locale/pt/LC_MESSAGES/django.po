@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: 0.1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-09 13:26+0100\n"
+"POT-Creation-Date: 2026-12-06 18:09+0100\n"
 "PO-Revision-Date: 2025-01-01 09:13+0100\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Portuguese <LL@li.org>\n"
@@ -22,59 +22,63 @@ msgid "preview"
 msgstr "antevisão"
 
 #: migrations/0003_trove_title_alter_trove_description.py:33
-#: migrations/0004_alter_trove_title.py:18 models.py:25
+#: migrations/0004_alter_trove_title.py:18 models.py:49
 msgid "Title of the treasure (this will appear in the list)"
 msgstr "Título do tesouro (isto vai aparecer na lista)"
 
-#: migrations/0003_trove_title_alter_trove_description.py:44 models.py:31
+#: migrations/0003_trove_title_alter_trove_description.py:44 models.py:55
 msgid "Description of the treasure (this will appear in the details)"
 msgstr "Descrição do tesouro (isto vai aparecer nos detalhes)"
 
-#: models.py:16 tests/tests.py:179
+#: models.py:40 tests/tests.py:203
 msgid "History & Stories"
 msgstr "História e histórias"
 
-#: models.py:17
+#: models.py:41
 msgid "Recipes"
 msgstr "Ricette"
 
-#: models.py:18
+#: models.py:42
 msgid "Family meetings"
 msgstr "Reuniões familiares"
 
-#: models.py:19
+#: models.py:43
 msgid "Recollections"
 msgstr "Recolhas"
 
-#: models.py:20
+#: models.py:44
 msgid "Arts"
 msgstr "Artes"
 
-#: models.py:21
+#: models.py:45
 msgid "Miscellaneous"
 msgstr "Diversos"
 
-#: models.py:37
+#: models.py:61
 msgid "Treasure photo"
 msgstr "Foto do tesouro"
 
-#: models.py:44
+#: models.py:69
 msgid "Treasure file"
 msgstr "Ficheiro do tesouro"
 
-#: models.py:48
+#: models.py:75
+msgid "External URL of the treasure (e.g. a YouTube video)"
+msgstr "URL externa do tesouro (por exemplo, um vídeo do YouTube)"
+
+#: models.py:80
 msgid "Category"
 msgstr "Categoria"
 
-#: models.py:52
+#: models.py:84
 msgid "trove"
 msgstr "tesouro"
 
-#: models.py:53
+#: models.py:85
 msgid "troves"
 msgstr "tesouro"
 
-#: models.py:72
+#: models.py:124
 msgid "A treasure must have an owner."
 msgstr "tesouros"
 
@@ -82,7 +86,11 @@ msgstr "tesouros"
 msgid "Treasure"
 msgstr "Tesouro"
 
-#: templates/troves/treasure_detail.html:41
+#: templates/troves/treasure_detail.html:46
+msgid "See the external treasure"
+msgstr "Ver o tesouro externo"
+
+#: templates/troves/treasure_detail.html:53
 msgid "Look at the file contents"
 msgstr "Ver o conteúdo do ficheiro"
 
@@ -118,11 +126,3 @@ msgstr "Tudo"
 #: templates/troves/trove_cave.html:64
 msgid "Are you sure you want to delete this treasure?"
 msgstr "Tens a certeza de que queres apagar este tesouro?"
-
-#: models.py:49
-msgid "External URL of the treasure (e.g. a YouTube video)"
-msgstr "URL externa do tesouro (por exemplo, um vídeo do YouTube)"
-
-#: templates/troves/treasure_detail.html:49
-msgid "See the external treasure"
-msgstr "Ver o tesouro externo"

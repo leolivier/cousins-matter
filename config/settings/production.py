@@ -16,7 +16,15 @@ if SENTRY_DSN:
     environment=env.str("SENTRY_ENVIRONMENT", default="production"),
     release=env.str("SENTRY_RELEASE", default=None),
     traces_sample_rate=env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0),
-    send_default_pii=False,  # family data is personal data: keep it out of Sentry
+    # Family data is personal data: keep it out of Sentry. sentry-sdk 3.x
+    # replaced `send_default_pii=False` with per-category `data_collection`.
+    data_collection={
+      "user_info": False,
+      "cookies": {"mode": "off"},
+      "http_headers": {"request": {"mode": "off"}},
+      "http_bodies": [],
+      "url_query_params": {"mode": "off"},
+    },
   )
 
 SECRET_KEY = env.str("SECRET_KEY")

@@ -4,7 +4,7 @@ title: Multi-Tenancy
 description: Design rationale and invariants of shared-schema multi-tenancy — isolation layers (ORM scoping, RLS backstop), the default/system tenants, per-tenant settings, and the known gaps
 tags: ["spec", "multi-tenancy"]
 status: draft
-stale_after: 2027-11-23
+stale_after: 2028-06-06
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -41,15 +41,21 @@ Neither layer alone is trusted: ORM scoping is bypassable by a forgotten
 ## RLS enforcement points (invariants)
 
 - Policies are created by migration `tenants/migrations/0003_rls.py`, which is
-  idempotent, elidable, and a no-op on non-PostgreSQL. It creates the runtime
-  role (`NOSUPERUSER`, DML-only grants) only when
-  `POSTGRES_RUNTIME_USER`/`POSTGRES_RUNTIME_PASSWORD` are configured;
+  idempotent, elidable, and a no-op on non-PostgreSQL. The runtime role
+  (`NOSUPERUSER`, DML-only grants) is built once by
+  `tenants/rls.py: runtime_role_sql()` and created only when
+  `POSTGRES_RUNTIME_USER`/`POSTGRES_RUNTIME_PASSWORD` are configured. The
+  `post_migrate` hook `ensure_runtime_role()` re-ensures it on every `migrate`,
+  so enabling RLS on an already-migrated database still creates the role;
   otherwise the `ENABLE ROW LEVEL SECURITY` statements still run — inert,
   because the app connects as the table owner.
 - The owner always bypasses RLS, so policies are never `FORCE`d. That is why
-  migrations keep running as `POSTGRES_USER` while web + qcluster switch to
-  the runtime role (`DATABASES["default"]["USER"]` in config/settings/base.py,
-  and scripts/entrypoint.py which initializes as owner).
+  deployment init (`scripts/entrypoint.py`, `make mig`) sets
+  `POSTGRES_AS_OWNER` and runs migrations as `POSTGRES_USER`, while web +
+  qcluster switch to the runtime role (`DATABASES["default"]["USER"]` in
+  config/settings/base.py). `POSTGRES_RUNTIME_USER`/`..._PASSWORD` are real
+  Django settings (read by `tenants/rls.py` and the migrations), not just
+  env vars read inline by `DATABASES`.
 - Two policy shapes: `TENANT_RLS_STRICT_TABLES` (`galleries_gallery`,
   `galleries_photo`, `chat_chatroom`, `chat_chatmessage`) get a strict
   `FOR ALL` policy — foreign rows invisible *and* unwritable;

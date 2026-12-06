@@ -93,6 +93,70 @@ def qi(identifier: str) -> str:
   return f'"{identifier}"'
 
 
+def ql(value: str) -> str:
+  """Quote a literal for embedding in DDL (no bind parameters there)."""
+  return "'" + value.replace("'", "''") + "'"
+
+
+def runtime_role_sql() -> list[tuple[str, str | None]]:
+  """Return ``(forward, reverse)`` DDL that (re)creates the runtime role.
+
+  Must run on an owner connection: it creates the role and its DML grants.
+  Returns nothing when the role is not fully configured (without a password it
+  cannot log in, so the app keeps connecting as the owner). Shared by migration
+  ``tenants.0003_rls`` and :func:`ensure_runtime_role`.
+  """
+  runtime_user = getattr(settings, "POSTGRES_RUNTIME_USER", None) or ""
+  runtime_password = getattr(settings, "POSTGRES_RUNTIME_PASSWORD", None) or ""
+  if not (runtime_user and runtime_password):
+    return []
+  user_ident = qi(runtime_user)
+  owner_ident = qi(settings.DATABASES["default"].get("USER", "cousinsmatter"))
+  grants = f"""
+      GRANT USAGE ON SCHEMA public TO {user_ident};
+      GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {user_ident};
+      GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO {user_ident};
+      ALTER DEFAULT PRIVILEGES IN SCHEMA public FOR ROLE {owner_ident}
+        GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO {user_ident};
+      ALTER DEFAULT PRIVILEGES IN SCHEMA public FOR ROLE {owner_ident}
+        GRANT USAGE, SELECT ON SEQUENCES TO {user_ident};
+  """
+  return [
+    (
+      f"""
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = {ql(runtime_user)}) THEN
+          CREATE ROLE {user_ident} LOGIN PASSWORD {ql(runtime_password)} NOSUPERUSER NOCREATEDB NOCREATEROLE;
+        ELSE
+          ALTER ROLE {user_ident} LOGIN PASSWORD {ql(runtime_password)} NOSUPERUSER NOCREATEDB NOCREATEROLE;
+        END IF;
+      END
+      $$;
+      """,  # nosec B608 -- identifiers validated by qi(), literals escaped by ql()
+      f"DROP ROLE IF EXISTS {user_ident};",
+    ),
+    (grants, f"REVOKE ALL ON SCHEMA public FROM {user_ident};"),
+  ]
+
+
+def ensure_runtime_role(*, using: str = "default") -> None:
+  """Create/refresh the runtime role and its DML grants (idempotent).
+
+  Runs on every ``migrate`` through the post_migrate hook, so enabling RLS on
+  a database whose migration ``0003_rls`` is already applied still creates the
+  role. The connection must be the owner's (init runs with POSTGRES_AS_OWNER).
+  """
+  from django.db import connections
+
+  connection = connections[using]
+  if connection.vendor != "postgresql":
+    return
+  for forward, _reverse in runtime_role_sql():
+    with connection.cursor() as cursor:
+      cursor.execute(forward)
+
+
 def strict_policy_sql(table: str) -> tuple[str, str]:
   """Return ``(forward, reverse)`` DDL for the strict ``FOR ALL`` tenant policy.
 
@@ -120,6 +184,7 @@ def rls_enabled() -> bool:
   return bool(
     getattr(settings, "MULTI_TENANT_ENABLED", False)
     and getattr(settings, "POSTGRES_RUNTIME_USER", None)
+    and getattr(settings, "POSTGRES_RUNTIME_PASSWORD", None)
     and settings.DATABASES.get("default", {}).get("ENGINE", "").endswith("postgresql")
   )
 

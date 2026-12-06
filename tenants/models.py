@@ -261,3 +261,20 @@ def _seed_tenants_post_migrate(**kwargs):
 
 
 post_migrate.connect(_seed_tenants_post_migrate, dispatch_uid="tenants.seed_post_migrate")
+
+
+def _ensure_runtime_role_post_migrate(**kwargs):
+  """Create the RLS runtime role on every migrate (idempotent).
+
+  Migration 0003 only creates it when it runs with the role configured; on a
+  database where it is already applied (RLS enabled later), nothing would.
+  Runs as the owner: entrypoint/`make mig` set POSTGRES_AS_OWNER. Unlike the
+  seed hook above there is no ``apps`` guard: ``migrate`` passes ``apps=`` to
+  every post_migrate receiver, and that is precisely when this must run.
+  """
+  from tenants.rls import ensure_runtime_role
+
+  ensure_runtime_role(using=kwargs.get("using") or "default")
+
+
+post_migrate.connect(_ensure_runtime_role_post_migrate, dispatch_uid="tenants.rls_role.post_migrate")

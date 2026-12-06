@@ -29,6 +29,10 @@ if "allauth.socialaccount.providers.google" not in INSTALLED_APPS:
   INSTALLED_APPS.append("allauth.socialaccount.providers.google")
 SOCIALACCOUNT_PROVIDERS.setdefault("google", {"APPS": [{"client_id": "dummy", "secret": "dummy", "key": ""}]})  # nosec B105 - dummy test credentials
 # Database
+# The test runner creates and migrates its throwaway database; the DML-only
+# runtime role cannot do that. Tests connect as the owner (RLS bypassed).
+DATABASES["default"]["USER"] = env.str("POSTGRES_USER", default="cousinsmatter")
+DATABASES["default"]["PASSWORD"] = env.str("POSTGRES_PASSWORD")
 DATABASES["default"]["HOST"] = env.str("POSTGRES_HOST", default="postgres")
 DATABASES["default"]["OPTIONS"].pop("pool", None)
 DATABASES["default"]["TEST"] = {

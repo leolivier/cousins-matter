@@ -44,6 +44,10 @@ SOCIALACCOUNT_PROVIDERS.setdefault("google", {"APPS": [{"client_id": "dummy", "s
 # MIDDLEWARE.append("core.htmlvalidator.HtmlValidatorMiddleware")
 
 # Database
+# The test runner creates and migrates its throwaway database; the DML-only
+# runtime role cannot do that. Tests connect as the owner (RLS bypassed).
+DATABASES["default"]["USER"] = env.str("POSTGRES_USER", default="cousinsmatter")
+DATABASES["default"]["PASSWORD"] = env.str("POSTGRES_PASSWORD")
 # allow 20 test runs in parallel
 _test_db_num = random.randint(0, 20)  # nosec B311
 DATABASES["default"]["TEST"] = {

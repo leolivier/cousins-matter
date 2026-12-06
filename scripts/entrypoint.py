@@ -308,17 +308,15 @@ def main():
     os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
     # settings.configure(default_settings=cousinsmatter_defaults, DEBUG=True)
     # RLS hardening: initialization (migrate, collectstatic, create superuser)
-    # must run as the table OWNER — it bypasses row-level security and may
-    # create policies. The runtime (non-owner) role only applies to the
-    # long-running server process exec'd at the end.
-    _runtime_db = os.environ.pop("POSTGRES_RUNTIME_USER", None)
-    _runtime_pw = os.environ.pop("POSTGRES_RUNTIME_PASSWORD", None)
+    # must run as the table OWNER — it bypasses row-level security and creates
+    # the runtime role. Set before django.setup() so `.env` (read by
+    # config/settings/base.py) cannot override it; the exec'd server starts a
+    # fresh process without the flag and connects as the runtime role.
+    os.environ["POSTGRES_AS_OWNER"] = "1"
     django.setup()
     check_environment()
     initialize_environment()
-    if _runtime_db:
-      os.environ["POSTGRES_RUNTIME_USER"] = _runtime_db
-      os.environ["POSTGRES_RUNTIME_PASSWORD"] = _runtime_pw or ""
+    os.environ.pop("POSTGRES_AS_OWNER", None)
     exec_docker_cmd()
   except InitException as e:
     logger.error(f"Error during initialization: {e.message}")

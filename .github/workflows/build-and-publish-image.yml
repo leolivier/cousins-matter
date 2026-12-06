@@ -87,7 +87,9 @@ jobs:
       - name: Test v2 -> v3 upgrade
         env:
           COUSINS_MATTER_IMAGE: ghcr.io/${{ github.repository }}:test-${{ github.sha }}
-          V2_IMAGE: ghcr.io/${{ github.repository }}:${{ env.V2_TAG }}
+          # v2 images are published by the cousins-matter package: pin the repo
+          # so forks (e.g. the private cmm fork) can run the upgrade test too.
+          V2_IMAGE: ghcr.io/leolivier/cousins-matter:${{ env.V2_TAG }}
           ENVIRONMENT: docker-test
         run: |
           docker compose down -v

@@ -4,7 +4,7 @@ import shutil
 from unittest.mock import MagicMock
 
 from django.conf import settings
-from django.core.files.storage import FileSystemStorage
+from django.core.files.storage import FileSystemStorage, default_storage
 from django.forms import ValidationError
 from django.test import TestCase
 from django.utils import translation
@@ -13,6 +13,7 @@ from core.utils import (
   parse_locale_date,
   storage_rmtree,
   temporary_log_level,
+  test_media_root_decorator,
   translate_date_format,
   _fs_rmtree,
   _recursive_rmtree,
@@ -91,6 +92,13 @@ class TestVersionedThumbnailName(TestCase):
 
   def test_different_content_different_name(self):
     self.assertNotEqual(versioned_thumbnail_name("photo", b"one"), versioned_thumbnail_name("photo", b"two"))
+
+
+@test_media_root_decorator(__file__)
+class TestMediaRootIsolation(TestCase):
+  def test_storage_location_follows_the_test_media_root(self):
+    """The decorator must isolate the storage, including on remote backends."""
+    self.assertEqual(default_storage.location, settings.MEDIA_ROOT)
 
 
 class TestStorageRmtree(TestCase):

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cousins Matter 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-18 13:14+0100\n"
+"POT-Creation-Date: 2026-12-06 18:08+0100\n"
 "PO-Revision-Date: 2024-10-21 10:41+00:00\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Portuguese <LL@li.org>\n"
@@ -19,23 +19,31 @@ msgstr ""
 "\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: models.py:14
+#: admin.py:22
+msgid "created"
+msgstr "Criado em"
+
+#: admin.py:35 admin.py:48
+msgid "content"
+msgstr "Conteúdo"
+
+#: models.py:15
 msgid "Content"
 msgstr "Conteúdo"
 
-#: models.py:28
+#: models.py:29
 msgid "Title"
 msgstr "Título"
 
-#: models.py:38
+#: models.py:39
 msgid "posts"
 msgstr "postagens"
 
-#: models.py:56
+#: models.py:58
 msgid "Comment"
 msgstr "Como"
 
-#: models.py:59 templates/forum/comment_list.html:5
+#: models.py:61 templates/forum/comment_list.html:5
 msgid "comments"
 msgstr "Comentários"
 
@@ -63,7 +71,7 @@ msgstr "Editar"
 msgid "Are you sure you want to delete this comment?"
 msgstr "Você está seguro de querer apagar este comentário?"
 
-#: templates/forum/comment_list.html:108
+#: templates/forum/comment_list.html:106
 msgid "Add"
 msgstr "Adicionar"
 
@@ -112,16 +120,7 @@ msgstr "Cancelar"
 msgid "Latest Posts"
 msgstr "Últimas publicações"
 
-#: views/views_comment.py:25 views/views_comment.py:55 views/views_post.py:92
-#: views/views_post.py:142
-msgid "The size of the message exceeds the authorised limit."
-msgstr "O tamanho do mensagem ultrapassa o limite autorizado."
-
-#: views/views_post.py:189
-msgid "Delete post"
-msgstr "Apagar publicação"
-
-#: views/views_post.py:190
+#: tests/tests_post.py:107 views/views_post.py:175
 #, python-format
 msgid ""
 "Are you sure you want to delete \"%(post)s\" and all associated replies and "
@@ -130,10 +129,19 @@ msgstr ""
 "Você está seguro de querer apagar '%(post)s' e todos os comentários e "
 "respostas relacionados?"
 
-#: views/views_post.py:210 views/views_post.py:225
+#: views/views_comment.py:25 views/views_comment.py:54 views/views_post.py:84
+#: views/views_post.py:128
+msgid "The size of the message exceeds the authorised limit."
+msgstr "O tamanho do mensagem ultrapassa o limite autorizado."
+
+#: views/views_post.py:174
+msgid "Delete post"
+msgstr "Apagar publicação"
+
+#: views/views_reply.py:28 views/views_reply.py:42
 msgid "Errors: "
 msgstr "Erros: "
 
-#: views/views_post.py:241
+#: views/views_reply.py:59
 msgid "Can't delete the first message of a thread!"
 msgstr "Não é possível apagar o primeiro mensagem de uma thread!"

@@ -74,8 +74,6 @@ msgid "tenants"
 msgstr "tenants"
 
 #: models.py:139
-#, fuzzy
-#| msgid "This family name is reserved, please choose another one."
 msgid "This slug is reserved, please choose another one."
 msgstr "Ce slug est réservé, merci d'en choisir un autre."
 

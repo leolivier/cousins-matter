@@ -76,8 +76,6 @@ msgid "tenants"
 msgstr "Tenants"
 
 #: models.py:139
-#, fuzzy
-#| msgid "This family name is reserved, please choose another one."
 msgid "This slug is reserved, please choose another one."
 msgstr "Dieser Slug ist reserviert, bitte wähle einen anderen."
 
@@ -95,27 +93,27 @@ msgstr "Einstellungen der Tenant"
 
 #: models.py:200
 msgid "Pending"
-msgstr ""
+msgstr "Ausstehend"
 
 #: models.py:201
 msgid "Running"
-msgstr ""
+msgstr "Läuft"
 
 #: models.py:202
 msgid "Ready"
-msgstr ""
+msgstr "Bereit"
 
 #: models.py:203
 msgid "Failed"
-msgstr ""
+msgstr "Fehlgeschlagen"
 
 #: models.py:211
 msgid "Requested by"
-msgstr ""
+msgstr "Angefordert von"
 
 #: models.py:213
 msgid "Token"
-msgstr ""
+msgstr "Token"
 
 #: models.py:214 templates/tenants/tenant_list.html:21
 #: templates/tenants/tenant_settings.html:32
@@ -124,27 +122,23 @@ msgstr "Status"
 
 #: models.py:215
 msgid "File"
-msgstr ""
+msgstr "Datei"
 
 #: models.py:216
 msgid "Error"
-msgstr ""
+msgstr "Fehler"
 
 #: models.py:218
 msgid "Expires at"
-msgstr ""
+msgstr "Läuft ab am"
 
 #: models.py:221
-#, fuzzy
-#| msgid "tenant settings"
 msgid "tenant export"
-msgstr "Einstellungen der Tenant"
+msgstr "Tenant-Export"
 
 #: models.py:222
-#, fuzzy
-#| msgid "tenant settings"
 msgid "tenant exports"
-msgstr "Einstellungen der Tenant"
+msgstr "Tenant-Exporte"
 
 #: services.py:25
 msgid "The system tenant cannot be deleted."
@@ -156,7 +150,7 @@ msgstr "Diese Familie ist noch aktiv. Deaktiviere sie, bevor du sie löschst."
 
 #: tasks.py:220
 msgid "Your family data export is ready"
-msgstr ""
+msgstr "Dein Familien-Datenexport ist bereit"
 
 #: tasks.py:221
 #, python-format
@@ -167,6 +161,8 @@ msgid ""
 "\n"
 "This link expires on %(date)s."
 msgstr ""
+"Dein Familien-Datenexport ist bereit.\n\nLade ihn hier herunter: "
+"%(url)s\n\nDieser Link läuft am %(date)s ab."
 
 #: templates/tenants/email/tenant_admin_invitation.html:2
 #, python-format
@@ -312,10 +308,8 @@ msgid "Save"
 msgstr "Speichern"
 
 #: templates/tenants/tenant_settings.html:21
-#, fuzzy
-#| msgid "Your family"
 msgid "Export family data"
-msgstr "Deine Familie"
+msgstr "Familiendaten exportieren"
 
 #: templates/tenants/tenant_settings.html:22
 msgid ""
@@ -323,23 +317,26 @@ msgid ""
 "and its media files. You will receive an email with a download link once it "
 "is ready."
 msgstr ""
+"Lade ein ZIP-Archiv herunter, das eine Tabelle mit allen Daten deiner "
+"Familie und deren Mediendateien enthält. Du erhältst eine E-Mail mit einem "
+"Download-Link, sobald es bereit ist."
 
 #: templates/tenants/tenant_settings.html:25
 msgid "Export data"
-msgstr ""
+msgstr "Daten exportieren"
 
 #: templates/tenants/tenant_settings.html:31
 msgid "Requested on"
-msgstr ""
+msgstr "Angefordert am"
 
 #: templates/tenants/tenant_settings.html:43
 msgid "Download"
-msgstr ""
+msgstr "Herunterladen"
 
 #: templates/tenants/tenant_settings.html:45
 #, python-format
 msgid "Expires on %(date)s"
-msgstr ""
+msgstr "Läuft am %(date)s ab"
 
 #: tests/tests_onboarding_e2e.py:189 views/views_signup.py:94
 msgid ""
@@ -383,37 +380,32 @@ msgid "Invalid link. Please contact the administrator."
 msgstr "Ungültiger Link. Bitte wenden Sie sich an den Administrator."
 
 #: views/views_export.py:50
-#, fuzzy
-#| msgid "Only family administrators can edit family settings."
 msgid "Only family administrators can export family data."
-msgstr ""
-"Nur Familien-Administratoren können die Familieneinstellungen bearbeiten."
+msgstr "Nur Familien-Administratoren können Familiendaten exportieren."
 
 #: views/views_export.py:60
 msgid ""
 "Export requested. You will receive an email with a download link once it is "
 "ready."
 msgstr ""
+"Export angefordert. Du erhältst eine E-Mail mit einem Download-Link, sobald "
+"er bereit ist."
 
 #: views/views_export.py:81
 msgid "Export not found."
-msgstr ""
+msgstr "Export nicht gefunden."
 
 #: views/views_export.py:88
-#, fuzzy
-#| msgid "This field is required."
 msgid "This export has expired."
-msgstr "Dieses Feld ist erforderlich."
+msgstr "Dieser Export ist abgelaufen."
 
 #: views/views_export.py:90
 msgid "This export is not ready yet."
-msgstr ""
+msgstr "Dieser Export ist noch nicht bereit."
 
 #: views/views_export.py:92
-#, fuzzy
-#| msgid "This field is required."
 msgid "This export is no longer available."
-msgstr "Dieses Feld ist erforderlich."
+msgstr "Dieser Export ist nicht mehr verfügbar."
 
 #: views/views_manage.py:39
 msgid "Only platform administrators can manage families."

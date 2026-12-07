@@ -19,6 +19,8 @@ backup/
 .playwright-mcp/
 node_modules/
 bandit.out
+.coverage
+.coverage.*
 .tokensave/
 
 /user-manual/site/

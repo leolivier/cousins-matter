@@ -570,7 +570,7 @@ requires-dist = [
     { name = "django-email-validation", specifier = "~=2.1.1" },
     { name = "django-environ", specifier = "~=0.14.0" },
     { name = "django-htmx", specifier = ">=1.27" },
-    { name = "django-ipware", specifier = ">=7.0.1,<8.1.0" },
+    { name = "django-ipware", specifier = ">=7.0.1,<9.1.0" },
     { name = "django-q2", specifier = ">=1.10,<1.12" },
     { name = "django-simple-captcha", specifier = ">=0.8.0,<0.9.0" },
     { name = "django-storages", extras = ["dropbox", "s3"], specifier = "~=1.14.6" },

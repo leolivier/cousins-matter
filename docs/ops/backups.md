@@ -66,9 +66,9 @@ needs the absolute path. It keeps its log next to the dumps.
 
 ## Configuration
 
-Each option falls back to an **environment** variable (the cron line, or a
-wrapper script), not to `.env`: the command runs on the host, outside any
-container.
+Each option falls back to an **environment** variable, or to the project
+`.env` (the process environment wins). The command runs on the host, outside
+any container.
 
 | Option | Variable | Default | Role |
 |---|---|---|---|
@@ -76,7 +76,10 @@ container.
 | `--s3-bucket` | `BACKUP_S3_BUCKET` | `""` | empty = local only |
 | `--s3-endpoint-url` | `BACKUP_S3_ENDPOINT_URL` | `""` | e.g. `https://<account>.r2.cloudflarestorage.com` |
 | `--s3-prefix` | `BACKUP_S3_PREFIX` | `db-backups` | object prefix |
-| — | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `""` | R2 API token, read by `boto3` |
+| — | `BACKUP_S3_ACCESS_KEY_ID` / `BACKUP_S3_SECRET_ACCESS_KEY` | `""` | provider credentials for `boto3` |
+
+When the credential variables are unset, `boto3` falls back to its default
+chain (`AWS_*` variables, `~/.aws/*`), so existing setups keep working.
 
 ## Manual run
 

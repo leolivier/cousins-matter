@@ -145,6 +145,21 @@ def write_env(content: str) -> None:
     error(1, f"Failed to write {ENV_PATH}: {ex}")
 
 
+ENV_LINE_PATTERN = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*('[^']*'|\"[^\"]*\"|[^\s#]*)\s*(?:#.*)?$")
+
+
+def load_env_file() -> None:
+  """Load .env into the environment, keeping variables already set."""
+  try:
+    content = ENV_PATH.read_text(encoding="utf-8")
+  except FileNotFoundError:
+    return
+  for line in content.splitlines():
+    match = ENV_LINE_PATTERN.match(line)
+    if match:
+      os.environ.setdefault(match.group(1), strip_quotes(match.group(2)))
+
+
 def docker_logs(container: str) -> str:
   """Will return the logs of the given container"""
   try:
@@ -442,6 +457,12 @@ def backup(args: argparse.Namespace) -> int:
   """
   # Run from the compose project root whatever the caller's directory.
   os.chdir(Path(__file__).resolve().parents[1])
+  # Options may also live in .env; the process environment still wins.
+  load_env_file()
+  keep_days = args.keep_days if args.keep_days is not None else int(os.getenv("BACKUP_KEEP_DAYS", "14"))
+  s3_bucket = args.s3_bucket if args.s3_bucket is not None else os.getenv("BACKUP_S3_BUCKET", "")
+  s3_endpoint_url = args.s3_endpoint_url if args.s3_endpoint_url is not None else os.getenv("BACKUP_S3_ENDPOINT_URL", "")
+  s3_prefix = args.s3_prefix if args.s3_prefix is not None else os.getenv("BACKUP_S3_PREFIX", "db-backups")
   os.umask(0o022)  # dumps must stay readable by the container's postgres user
   backup_dir = Path("backup")
   backup_dir.mkdir(exist_ok=True)
@@ -473,13 +494,13 @@ def backup(args: argparse.Namespace) -> int:
       out.unlink(missing_ok=True)
       error(1, f"dump verification FAILED, removed {out}")
 
-  cutoff = time.time() - args.keep_days * 86400
+  cutoff = time.time() - keep_days * 86400
   for old in backup_dir.glob("cmm-*.dump"):
     if old.stat().st_mtime < cutoff:
       old.unlink()
-  verbose(f"Backup written: {out} ({out.stat().st_size // 1024} KiB), keeping {args.keep_days} days")
+  verbose(f"Backup written: {out} ({out.stat().st_size // 1024} KiB), keeping {keep_days} days")
 
-  if not args.s3_bucket:
+  if not s3_bucket:
     return 0
   try:
     import boto3  # lazy: only the S3 upload needs it
@@ -487,10 +508,17 @@ def backup(args: argparse.Namespace) -> int:
     error(1, "BACKUP_S3_BUCKET is set but boto3 is missing; dump stays local")
 
   # Same library as the application's media storage (django-storages[s3]).
-  # Credentials come from the standard AWS_* environment variables.
-  key = f"{args.s3_prefix}/{name}".lstrip("/")
-  boto3.client("s3", endpoint_url=args.s3_endpoint_url or None).upload_file(str(out), args.s3_bucket, key)
-  verbose(f"Uploaded to s3://{args.s3_bucket}/{key}")
+  # Explicit BACKUP_S3_* credentials keep this provider-neutral; when they are
+  # unset, boto3 falls back to its own credential chain (AWS_* env, ~/.aws).
+  key = f"{s3_prefix}/{name}".lstrip("/")
+  client = boto3.client(
+    "s3",
+    endpoint_url=s3_endpoint_url or None,
+    aws_access_key_id=os.getenv("BACKUP_S3_ACCESS_KEY_ID") or None,
+    aws_secret_access_key=os.getenv("BACKUP_S3_SECRET_ACCESS_KEY") or None,
+  )
+  client.upload_file(str(out), s3_bucket, key)
+  verbose(f"Uploaded to s3://{s3_bucket}/{key}")
   return 0
 
 
@@ -987,25 +1015,25 @@ Dump, verify and prune the database from the host, then upload it when an S3 buc
     "--keep-days",
     dest="keep_days",
     type=int,
-    default=int(os.getenv("BACKUP_KEEP_DAYS", "14")),
+    default=None,
     help="local retention in days (default: BACKUP_KEEP_DAYS or 14)",
   )
   p_backup.add_argument(
     "--s3-bucket",
     dest="s3_bucket",
-    default=os.getenv("BACKUP_S3_BUCKET", ""),
+    default=None,
     help="upload to this bucket when set (default: BACKUP_S3_BUCKET)",
   )
   p_backup.add_argument(
     "--s3-endpoint-url",
     dest="s3_endpoint_url",
-    default=os.getenv("BACKUP_S3_ENDPOINT_URL", ""),
+    default=None,
     help="endpoint for the S3 upload (default: BACKUP_S3_ENDPOINT_URL)",
   )
   p_backup.add_argument(
     "--s3-prefix",
     dest="s3_prefix",
-    default=os.getenv("BACKUP_S3_PREFIX", "db-backups"),
+    default=None,
     help="object prefix (default: BACKUP_S3_PREFIX or db-backups)",
   )
   p_backup.set_defaults(func=backup)

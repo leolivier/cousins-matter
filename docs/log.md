@@ -2,7 +2,7 @@
 
 ## 2026-12-07
 
-- The `backup` command now uploads with `boto3` (the same S3 library as the application's media storage, `django-storages[s3]`) instead of the `aws` CLI. `install` installs `boto3` for the host Python when it is missing; `backup` imports it lazily and every other command stays standard-library only. S3-compatible endpoints and `AWS_*` credentials are unchanged. See [Database Backups](/ops/backups.md).
+- The `backup` command now uploads with `boto3` (the same S3 library as the application's media storage, `django-storages[s3]`) instead of the `aws` CLI. `install` installs `boto3` for the host Python when it is missing; `backup` imports it lazily and every other command stays standard-library only. S3-compatible endpoints are unchanged; credentials come from `BACKUP_S3_ACCESS_KEY_ID` / `BACKUP_S3_SECRET_ACCESS_KEY` (falling back to boto3's default chain), and `backup` reads its options from the project `.env` without overriding the process environment. See [Database Backups](/ops/backups.md).
 
 ## 2026-12-03
 

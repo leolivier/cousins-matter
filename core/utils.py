@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from hashlib import blake2b
 from io import BytesIO
+from pathlib import Path
 from PIL import Image, ImageOps, ImageFile
 import nh3
 
@@ -532,7 +533,7 @@ def sanitize_rich_html(html: str) -> str:
 
 def _fs_rmtree(storage, prefix):
   if isinstance(storage, FileSystemStorage):  # special case for FileSystemstorage1
-    path = settings.MEDIA_ROOT / prefix
+    path = Path(settings.MEDIA_ROOT) / prefix
     if os.path.isdir(path):
       shutil.rmtree(path)
     return True

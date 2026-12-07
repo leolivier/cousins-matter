@@ -153,4 +153,4 @@ boundary photos by `gallery_id`; `GalleryAdmin`/`PhotoAdmin` use `list_select_re
 - [Tenants](/apps/tenants.md) — tenant scoping of galleries/photos, `tenant_context` in Q workers
 - [Protected media](/modules/protected-media.md) — why gallery files are never public
 - [Notifications](/modules/notifications.md) — not used here (galleries do not notify followers)
-- `user-manual/media-storage.md` — where media live and how they are served
+- [Media storage](https://cousinsmatter.com/en/media-storage/) — where media live and how they are served

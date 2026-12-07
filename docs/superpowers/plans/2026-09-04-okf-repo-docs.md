@@ -27,7 +27,7 @@ generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T12:00:00Z }
 ```
 
 - `stale_after` = writing date + 6 months (fiches written 2026-09-04 → `2027-03-04`; fiches written later use their real writing date + 6 months). `status: draft` everywhere (no human review yet). Per design §7, `generated.at` carries the REAL generation timestamp — the `2026-09-04T12:00:00Z` in the template is the format exemplar, not a frozen value.
-- **Fiche body rules:** English; every factual claim derived from code actually read in the listed sources; cite real paths (`members/models.py`, `<app>/services.py`) inline; end with a `# See also` section of bundle-root-relative links + user-manual page links where one exists; never duplicate user-manual content (link to it).
+- **Fiche body rules:** English; every factual claim derived from code actually read in the listed sources; cite real paths (`members/models.py`, `<app>/services.py`) inline; end with a `# See also` section of bundle-root-relative links + manual page links where one exists; never duplicate manual content (link to it).
 - **Type vocabulary:** `Architecture`, `Conventions`, `Setup`, `Testing`, `App Reference`, `Module Reference`, `Flow`, `Feature Spec`, `Plan`, `Directory`.
 - **Local apps** (`config/settings/base.py` `LOCAL_APPS`): core, tenants, members, chat, galleries, classified_ads, cousinsmatter, forum, genealogy, pages, polls, troves. `cousinsmatter` is the project module (settings/ASGI) — covered by `architecture.md`, no app fiche.
 - **Commits:** conventional-commit messages ending with `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
@@ -252,7 +252,7 @@ Fiche frontmatter values (copy the template, then):
 - `setup-dev.md`: `uv sync --dev` + `.venv/bin/activate`; `make up4run` (postgres/redis/qcluster), `make run` (port 8000), `make mkmig`/`make mig`, `make mkmsg a=<app>`/`make cpmsg a=<app>`; `ENVIRONMENT` values and when to use each; OAuth/local test settings.
 - `testing.md`: `make test t=<module>` (excludes `--tag=ui`), `make test-ui t=<module>`; base class `members/tests/tests_member_base.py::MemberTestCase`; coverage `make cover`, 80% minimum enforced; `make check` = ruff format + ruff check + mypy + bandit + uv audit + `check-docs`; UI tests live in `<app>/tests/ui/` (Playwright).
 
-Each fiche ends with `# See also` linking to the others and to relevant user-manual pages (`user-manual/installation.md`, `user-manual/settings.md`, `user-manual/translations.md` on readthedocs).
+Each fiche ends with `# See also` linking to the others and to relevant manual pages (installation, settings, translations on cousinsmatter.com).
 
 - [ ] **Step 1: Read the sources listed above**
 - [ ] **Step 2: Write the four fiches** (frontmatter from the table, body per must-cover)
@@ -285,7 +285,7 @@ Fiche frontmatter values: all `type: App Reference`, titles `Members`, `Core`, `
 **Sources to read:** `members/models.py`, `members/managers.py`, `members/views/`, `members/services/`, `members/registration_link_manager.py`, `members/tasks.py`, `members/adapter.py`, `members/urls.py`; `core/models.py`, `core/views/`, `core/services.py`, `core/followers.py` (verify actual filename with `ls core/`), `core/tasks_schedules.py`, `core/context_processors.py`, `core/middleware.py`; `tenants/models.py`, `tenants/middleware.py`, `tenants/services.py`, `tenants/views.py` (verify with `ls tenants/`).
 
 **Must cover:**
-- `members.md`: `Member` (AbstractUser, AUTH_USER_MODEL), managed members, invitations, registration links, bulk import, following; per-family role/permissions; user-manual cross-link.
+- `members.md`: `Member` (AbstractUser, AUTH_USER_MODEL), managed members, invitations, registration links, bulk import, following; per-family role/permissions; manual cross-link.
 - `core.md`: site-wide models (pages of general utility, contact form, featured, stats), followers, notification batching, protected media views, context processors, management commands (`generate_test_data`, `import_test_data`).
 - `tenants.md`: `Family` model, shared-schema isolation, `TenantMiddleware`, RLS hardening, `MULTI_TENANT_ENABLED` setting; pointer to `/specs/multi-tenancy.md`.
 
@@ -400,7 +400,7 @@ Fiche frontmatter values: all `type: Module Reference`, titles `Followers`, `Not
 - `notifications.md`: Django-Q2 async tasks, batching, `Q_SYNC` behaviour in dev, per-app notification kinds.
 - `protected-media.md`: URL prefix, access-control view, settings; public media contrast.
 - `feature-flags.md`: `FEATURES_FLAGS` keys, per-family/per-site surfacing, how to add a flag.
-- `themes.md`: admin customization and theming, CSS assets, user-manual cross-link (`customizing` page).
+- `themes.md`: admin customization and theming, CSS assets, manual cross-link (`customizing` page).
 - `management-commands.md`: inventory of every command in `*/management/commands/` with one-line purpose (including `check_okf` from Task 1 and `scripts/manage_cousins_matter.py` operations).
 
 - [ ] **Step 1: Read the sources (verify every path you cite)**
@@ -449,9 +449,9 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>"
 
 Fiche frontmatter values: all `type: Feature Spec`, titles `Multi-Tenancy`, `OAuth Authentication`, `Media Storage`, tags `["spec", "<topic>"]`.
 
-**Sources to read:** `tenants/` (all), migration files under `tenants/migrations/` for the RLS/isolation story, `config/settings/base.py` tenancy + allauth + media settings, `user-manual/multi-tenancy.md`, `user-manual/oauth-authentication.md`, `user-manual/media-storage.md`, `user-manual/media-storage-with-dropbox.md`.
+**Sources to read:** `tenants/` (all), migration files under `tenants/migrations/` for the RLS/isolation story, `config/settings/base.py` tenancy + allauth + media settings, the cmm-site manual pages for multi-tenancy, OAuth, media storage and Dropbox.
 
-**Must cover:** dev-level behaviour and invariants (what the user-manual pages don't say): schema/isolation model, RLS enforcement points, Dropbox option, per-tenant settings; explicitly link the corresponding user-manual pages instead of restating them.
+**Must cover:** dev-level behaviour and invariants (what the manual pages don't say): schema/isolation model, RLS enforcement points, Dropbox option, per-tenant settings; explicitly link the corresponding manual pages instead of restating them.
 
 - [ ] **Step 1: Read the sources**
 - [ ] **Step 2: Write the three fiches**
@@ -505,7 +505,7 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>"
 
 - [ ] **Step 1: Write `docs/index.md`**
 
-Frontmatter: `type: Directory`, `title: Cousins Matter Knowledge Bundle`, `description: OKF bundle documenting the repo for developers and AI agents`, `tags: [index]`. Body: one section per subdirectory (`Architecture & conventions`, `Apps`, `Modules`, `Flows`, `Specs`, `Plans`) each a bulleted list of `[Title](/<path>.md)` links to **every** fiche created in Tasks 2–10, plus links to `log.md` and to the user-manual (readthedocs URL from `mkdocs.yml`). Start the body with a 3-line bundle orientation: what this bundle is, OKF v0.2, status all `draft`.
+Frontmatter: `type: Directory`, `title: Cousins Matter Knowledge Bundle`, `description: OKF bundle documenting the repo for developers and AI agents`, `tags: [index]`. Body: one section per subdirectory (`Architecture & conventions`, `Apps`, `Modules`, `Flows`, `Specs`, `Plans`) each a bulleted list of `[Title](/<path>.md)` links to **every** fiche created in Tasks 2–10, plus links to `log.md` and to the manual (cmm-site URL). Start the body with a 3-line bundle orientation: what this bundle is, OKF v0.2, status all `draft`.
 
 - [ ] **Step 2: Write `docs/log.md`** (no frontmatter — reserved file, newest first)
 

@@ -156,6 +156,6 @@ container command.
 - [Development Setup](/setup-dev.md) — running the stack locally
 - [Testing](/testing.md) — test commands and environments
 - [Multi-Tenancy spec](/specs/multi-tenancy.md)
-- User manual: [settings](https://cousins-matter.readthedocs.io/settings/),
-  [installation](https://cousins-matter.readthedocs.io/installation/),
-  [reverse proxying](https://cousins-matter.readthedocs.io/reverse-proxying/)
+- User manual: [settings](https://cousinsmatter.com/en/settings/),
+  [installation](https://cousinsmatter.com/en/installation/),
+  [reverse proxying](https://cousinsmatter.com/en/reverse-proxying/)

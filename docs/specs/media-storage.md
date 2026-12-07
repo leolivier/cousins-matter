@@ -15,7 +15,7 @@ URL prefixes are Django routes, so the default storage backend can be swapped
 for a remote one (S3, Dropbox, …) without changing a single URL or view. The
 mechanics of the two prefixes and the download views are in
 [Protected Media](/modules/protected-media.md); operator setup recipes are in
-user-manual/media-storage.md and user-manual/media-storage-with-dropbox.md.
+[Media storage](https://cousinsmatter.com/en/media-storage/) and [Media storage with Dropbox](https://cousinsmatter.com/en/media-storage-with-dropbox/).
 This fiche is the contract and the invariants.
 
 ## The two roots, one backend switch (config/settings/base.py)
@@ -121,7 +121,7 @@ MEDIA_STORAGE=storages.backends.dropbox.DropboxStorage
 MEDIA_STORAGE_OPTIONS='{"app_key":…, "app_secret":…, "oauth2_refresh_token":…}'
 ```
 
-Status caveat, worth knowing before recommending it: the user-manual page
+Status caveat, worth knowing before recommending it: the [media storage page](https://cousinsmatter.com/en/media-storage/)
 banner currently states **only S3-based storage works and Dropbox is broken**
 (attributed to a django-storages issue), even though the Dropbox recipe and
 the dependency are maintained. Cloudflare R2 (S3-compatible) is the tested
@@ -132,4 +132,4 @@ non-default backend.
 - [Protected Media](/modules/protected-media.md) — URL prefixes, download views, ETag
 - [Multi-Tenancy](/specs/multi-tenancy.md) — tenant scoping and flags
 - [Architecture](/architecture.md#static-and-media) — static files are a separate story (WhiteNoise)
-- user-manual/media-storage.md, user-manual/media-storage-with-dropbox.md — setup and migration recipes
+- [Media storage](https://cousinsmatter.com/en/media-storage/), [Media storage with Dropbox](https://cousinsmatter.com/en/media-storage-with-dropbox/) — setup and migration recipes

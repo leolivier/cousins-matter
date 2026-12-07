@@ -23,6 +23,5 @@ bandit.out
 .coverage.*
 .tokensave/
 
-/user-manual/site/
 graphify-out/
 /latest

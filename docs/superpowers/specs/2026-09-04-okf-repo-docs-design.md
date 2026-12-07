@@ -11,8 +11,8 @@ Create, in `docs/`, an OKF v0.2 bundle documenting the Cousins Matter repository
 where the only field required by the spec is `type`. A single bundle
 (approach A selected; alternatives B “multi-bundles” and C “flat” rejected).
 
-The bundle does not duplicate the existing user manual (`user-manual/`, MkDocs
-on ReadTheDocs): it references it.
+The bundle does not duplicate the existing user manual (cmm-site, Astro/Starlight
+at cousinsmatter.com): it references it.
 
 ## 2. Directory Structure (~34 files)
 
@@ -108,4 +108,4 @@ order) in the implementation plan written by the `writing-plans` skill.
 
 - Bundle translation (i18n)—the bundle is in English, as are the code and user manual.
 - Automatic generation of documentation files via CI or a periodic task.
-- Migration of `user-manual/` content (these remain the user reference).
+- Migration of the cmm-site manual content (this remains the user reference).

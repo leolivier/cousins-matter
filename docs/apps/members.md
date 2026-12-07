@@ -272,5 +272,5 @@ members/views/views_member.py.
 - [Followers](/modules/followers.md) — generic follow/notification machinery
 - [Core](/apps/core.md) — batched notification emails, protected media
 - [Architecture](/architecture.md) — middleware order (TenantMiddleware, login required)
-- user-manual/features.md — member-facing feature tour
-- user-manual/settings.md — `ALLOW_MEMBERS_TO_*` settings
+- [Features](https://cousinsmatter.com/en/features/) — member-facing feature tour
+- [Settings](https://cousinsmatter.com/en/settings/) — `ALLOW_MEMBERS_TO_*` settings

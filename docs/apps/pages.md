@@ -104,8 +104,8 @@ Two URL namespaces, one app (`app_name = "pages-edit"`):
     page) or `save-and-continue`. `page_form.html` shows an info
     notification linking to the user manual's Pages/CMS section
     via the `user_manual_url` template tag, which localizes the URL
-    (and anchor — `#pages-cms` in en/fr but `#paginas-cms` in es/pt,
-    following the translated heading in user-manual/docs/<lang>/features.md)
+    (and anchor — `#pages--cms` in en/fr but `#páginas--cms` in es/pt,
+    following the translated heading in cmm-site's `src/content/docs/<lang>/features.md`)
     so the URL conventions are explained on the editing screen.
   - `<pk>/delete` — HTMX confirm modal, then redirect to the list.
 

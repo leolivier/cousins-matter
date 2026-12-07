@@ -80,4 +80,4 @@ Galleries, polls, classified ads, pages, troves and genealogy do not call
 - [Conventions](/conventions.md#async-via-django-q2),
   [Architecture](/architecture.md#async-tasks).
 - User manual: notification preferences at
-  <https://cousins-matter.readthedocs.io/customizing/>.
+  <https://cousinsmatter.com/en/customizing/>.

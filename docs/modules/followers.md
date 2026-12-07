@@ -90,4 +90,4 @@ beyond the call sites.
   [Forum](/apps/forum.md#notifications-on-new-content-forumviewsviews_followpy).
 - [Conventions](/conventions.md#followers-drive-notifications).
 - User manual: notification preferences at
-  <https://cousins-matter.readthedocs.io/customizing/>.
+  <https://cousinsmatter.com/en/customizing/>.

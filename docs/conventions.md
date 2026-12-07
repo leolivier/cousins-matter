@@ -66,7 +66,7 @@ it, pt. Workflow per app:
 - `make cpmsg a=<app>` — `compilemessages` inside the app
 
 `LANGUAGE_CODE` defaults to `en`. The user-facing workflow is documented in the
-[user manual translations page](https://cousins-matter.readthedocs.io/translations/).
+[user manual translations page](https://cousinsmatter.com/en/translations/).
 
 ## Templates, settings exposure and theming
 
@@ -75,7 +75,7 @@ templates, with per-tenant overrides applied on top (`tenants/settings_overrides
 must use `core.context_processors.override_settings`, which also recomputes the exposed dict.
 Theming/customization (logo, footer, `theme.css`) is covered in
 [/modules/themes.md](/modules/themes.md) and the
-[user manual customizing page](https://cousins-matter.readthedocs.io/customizing/).
+[user manual customizing page](https://cousinsmatter.com/en/customizing/).
 
 # See also
 
@@ -84,5 +84,5 @@ Theming/customization (logo, footer, `theme.css`) is covered in
 - [Testing](/testing.md)
 - Modules: [followers](/modules/followers.md), [notifications](/modules/notifications.md),
   [feature flags](/modules/feature-flags.md), [themes](/modules/themes.md)
-- User manual: [translations](https://cousins-matter.readthedocs.io/translations/),
-  [customizing](https://cousins-matter.readthedocs.io/customizing/)
+- User manual: [translations](https://cousinsmatter.com/en/translations/),
+  [customizing](https://cousinsmatter.com/en/customizing/)

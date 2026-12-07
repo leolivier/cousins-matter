@@ -10,7 +10,7 @@ generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T12:31:39Z }
 
 # Cousins Matter Knowledge Bundle
 
-This is the OKF v0.2 documentation bundle for the Cousins Matter repository: one fiche per app, module, flow, spec or plan, read by developers and AI agents before touching the code. All fiches are `status: draft` until reviewed. Start with [Architecture](/architecture.md) and [Conventions](/conventions.md), then jump to the relevant section below. Change history lives in the [Log](/log.md); the end-user manual is hosted at [cousins-matter.readthedocs.io](https://cousins-matter.readthedocs.io/).
+This is the OKF v0.2 documentation bundle for the Cousins Matter repository: one fiche per app, module, flow, spec or plan, read by developers and AI agents before touching the code. All fiches are `status: draft` until reviewed. Start with [Architecture](/architecture.md) and [Conventions](/conventions.md), then jump to the relevant section below. Change history lives in the [Log](/log.md); the end-user manual is hosted at [cousinsmatter.com](https://cousinsmatter.com/en/).
 
 ## Architecture & conventions
 

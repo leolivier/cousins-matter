@@ -107,4 +107,4 @@ see core/tests/test_site_logo.py for the pattern.
 - [Architecture](/architecture.md#static-and-media) — proxies and static
   assets.
 - User manual: media storage at
-  <https://cousins-matter.readthedocs.io/media-storage/>.
+  <https://cousinsmatter.com/en/media-storage/>.

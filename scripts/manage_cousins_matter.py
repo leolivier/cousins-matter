@@ -12,7 +12,7 @@ import stat
 import sys
 import time
 from datetime import datetime, timezone
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from pathlib import Path
 
 
@@ -169,10 +169,34 @@ def docker_logs(container: str) -> str:
     return str(ex)
 
 
+def github_token() -> str | None:
+  """Token used for the GitHub API and raw content (required for private repos).
+
+  Reads GITHUB_TOKEN first, then GH_TOKEN (the name used by the gh CLI).
+  """
+  for var in ("GITHUB_TOKEN", "GH_TOKEN"):
+    if token := os.environ.get(var):
+      return token
+  return None
+
+
+def github_auth_hint() -> str:
+  """Hint shown when a GitHub request fails and no token was provided."""
+  return "" if github_token() else " (private repository? set GITHUB_TOKEN)"
+
+
+def github_request(url: str) -> Request:
+  """Request to GitHub API/raw with the token, if any."""
+  headers = {"User-Agent": "manage-cousins-matter"}
+  if token := github_token():
+    headers["Authorization"] = f"Bearer {token}"
+  return Request(url, headers=headers)
+
+
 def github_latest_release(repo: str) -> str:
   """Will return the latest release tag of the given repo from GitHub API"""
   url = f"https://api.github.com/repos/{repo}/releases/latest"
-  with urlopen(url) as resp:  # nosec
+  with urlopen(github_request(url)) as resp:  # nosec
     data = json.load(resp)
   tag = data.get("tag_name")
   if not tag:
@@ -191,7 +215,7 @@ def get_github_base_url(repo: str, branch: str | None, release: str | None) -> s
       try:
         release = github_latest_release(repo)
       except Exception as ex:
-        error(1, f"Failed to obtain latest release from GitHub: {ex}")
+        error(1, f"Failed to obtain latest release from GitHub: {ex}{github_auth_hint()}")
     return f"https://raw.githubusercontent.com/{repo}/refs/tags/{release}"
 
 
@@ -207,10 +231,10 @@ def download_github_file(file: str, dest: Path, base_url: str):
   try:
     dest.parent.mkdir(parents=True, exist_ok=True)
     # download url to dest file
-    with urlopen(url) as resp, open(dest, "wb") as f:  # nosec
+    with urlopen(github_request(url)) as resp, open(dest, "wb") as f:  # nosec
       shutil.copyfileobj(resp, f)
   except Exception as ex:
-    error(1, f"Downloading {file} failed: {ex}")
+    error(1, f"Downloading {file} failed: {ex}{github_auth_hint()}")
 
 
 def local_checkout_file(rel_path: str, branch: str | None) -> Path | None:

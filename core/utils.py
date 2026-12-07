@@ -3,6 +3,7 @@ import logging
 import math
 import os
 import shutil
+import uuid
 from contextlib import contextmanager
 from datetime import datetime
 from hashlib import blake2b
@@ -192,19 +193,25 @@ def set_test_media_root(test_file):
   test_file = os.path.relpath(test_file, settings.BASE_DIR)
   # test_media_root = os.path.join(os.path.dirname(test_file), "media")
   # os.makedirs(test_media_root, exist_ok=True)
-  submedia_reltestdir = "test_cfyguihjknmlnjbhg"
+  # Unique per test context: on a remote backend (S3/R2, CI) this value is the
+  # storage location prefix, and concurrent CI runs share one bucket. With a
+  # fixed prefix, one run could delete objects another run was still using.
+  # Remote objects are left behind; clean the CI bucket occasionally.
+  submedia_reltestdir = f"test_{uuid.uuid4().hex}"
   test_media_root = os.path.join(settings.MEDIA_REL, submedia_reltestdir)
   dst = default_storage
-  if "location" in dst.__dict__:
-    old_storage_location = dst.location
+  # default_storage is a lazy proxy: "location" lives on the wrapped backend,
+  # not in the proxy's __dict__. hasattr covers both, so remote backends are
+  # isolated under the unique test prefix too.
+  has_location = hasattr(dst, "location")
+  old_storage_location = dst.location if has_location else None
   try:
     with override_settings(MEDIA_ROOT=test_media_root):
-      if "location" in dst.__dict__:
+      if has_location:
         dst.location = test_media_root
       yield
   finally:
-    # storage_rmtree(dst, submedia_reltestdir)
-    if "location" in dst.__dict__:
+    if has_location:
       dst.location = old_storage_location
     if os.path.isdir(test_media_root):
       shutil.rmtree(test_media_root)

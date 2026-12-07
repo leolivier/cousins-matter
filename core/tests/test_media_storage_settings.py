@@ -2,9 +2,21 @@ import importlib
 import os
 from unittest import mock
 
+from django.core.files.storage import FileSystemStorage
 from django.test import SimpleTestCase
+from django.utils.module_loading import import_string
+from storages.backends.s3 import S3Storage
 
 from config.settings import base
+
+
+def default_backend():
+  """Resolve the configured media backend class.
+
+  Asserting on the class (rather than the exact BACKEND string) lets a
+  deployment wrap the backend without breaking the settings regression test.
+  """
+  return import_string(base.STORAGES["default"]["BACKEND"])
 
 
 class MediaStorageSettingsTest(SimpleTestCase):
@@ -22,10 +34,7 @@ class MediaStorageSettingsTest(SimpleTestCase):
       os.environ.pop("MEDIA_STORAGE_OPTIONS", None)
       try:
         importlib.reload(base)
-        self.assertEqual(
-          base.STORAGES["default"]["BACKEND"],
-          "django.core.files.storage.FileSystemStorage",
-        )
+        self.assertTrue(issubclass(default_backend(), FileSystemStorage))
         self.assertEqual(base.STORAGES["default"]["OPTIONS"]["location"], base.MEDIA_ROOT)
       finally:
         importlib.reload(base)
@@ -38,7 +47,7 @@ class MediaStorageSettingsTest(SimpleTestCase):
     with mock.patch.dict(os.environ, env), mock.patch.object(base.environ.Env, "read_env"):
       importlib.reload(base)
       try:
-        self.assertEqual(base.STORAGES["default"]["BACKEND"], "storages.backends.s3.S3Storage")
+        self.assertTrue(issubclass(default_backend(), S3Storage))
         self.assertEqual(base.STORAGES["default"]["OPTIONS"], {"bucket_name": "test-bucket"})
       finally:
         importlib.reload(base)

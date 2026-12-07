@@ -31,7 +31,6 @@ Questo comando:
 * scaricherà i file necessari per Cousins Matter;
 * creerà le directory necessarie;
 * creerà il file .env di base a partire da un esempio;
-* installerà `boto3`, necessario al comando `backup`;
 * aprirà un editor sul file .env per adattarlo alle tue esigenze (vedi la pagina [Impostazioni](settings.md)). In particolare, __non dimenticare di aggiungere le informazioni per creare il superuser__.
 
 Questo script può anche aiutarti a [migrare dalla v1 alla v2 di Cousins Matter](migrate-from-v1-to-v2.md) e a [ruotare la chiave segreta di tanto in tanto](other-management-operations.md#ruotare-la-tua-chiave-segreta).

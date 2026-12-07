@@ -31,7 +31,6 @@ Dieser Befehl wird:
 * die für Cousins Matter benötigten Dateien herunterladen;
 * die erforderlichen Verzeichnisse anlegen;
 * die Basis-.env-Datei aus einem Beispiel erstellen;
-* `boto3` installieren, das der `backup`-Befehl benötigt;
 * einen Editor auf der .env-Datei öffnen, damit Sie sie an Ihre Bedürfnisse anpassen können (siehe Seite [Einstellungen](settings.md)). __Vergessen Sie insbesondere nicht, die Informationen zum Anlegen des Superusers einzutragen__.
 
 Dieses Skript kann Ihnen auch bei der [Migration von Cousins Matter von v1 auf v2](migrate-from-v1-to-v2.md) und beim [gelegentlichen Rotieren Ihres Secret Keys](other-management-operations.md#ihren-secret-key-rotieren) helfen.

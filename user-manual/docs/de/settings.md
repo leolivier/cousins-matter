@@ -225,13 +225,13 @@ Siehe [OAuth-Authentifizierung](oauth-authentication.md) für detaillierte Konfi
 
 ## Datensicherungen
 
-Die Datenbank wird täglich auf dem Host durch `scripts/manage_cousins_matter.py backup` (auch `make backup`) gesichert; das Skript führt `pg_dump` im PostgreSQL-Container aus. Die Sicherungen werden in `./backup` geschrieben, mit `pg_restore` überprüft, optional mit `boto3` hochgeladen und nach `BACKUP_KEEP_DAYS` gelöscht. Diese Variablen gehören zur Umgebung des Skripts (Host-Cron oder Shell), nicht zur Django-Anwendung.
+Die Datenbank wird täglich auf dem Host durch `scripts/manage_cousins_matter.py backup` (auch `make backup`) gesichert; das Skript führt `pg_dump` im PostgreSQL-Container aus. Die Sicherungen werden in `./backup` geschrieben, mit `pg_restore` überprüft, optional mit der `aws`-CLI hochgeladen und nach `BACKUP_KEEP_DAYS` gelöscht. Diese Variablen gehören zur Umgebung des Skripts (Host-Cron oder Shell), nicht zur Django-Anwendung.
 
 * `BACKUP_KEEP_DAYS`: Anzahl der Tage, die lokale Sicherungen aufbewahrt werden. Der Standardwert ist 14.
 * `BACKUP_S3_BUCKET`: S3-kompatibler Bucket (Cloudflare R2, MinIO, ...) für die Sicherungen. Leer (Standard) bedeutet, dass die Sicherungen nur lokal bleiben.
 * `BACKUP_S3_ENDPOINT_URL`: Endpunkt des S3-kompatiblen Dienstes, z. B. `https://<konto>.r2.cloudflarestorage.com`.
 * `BACKUP_S3_PREFIX`: Objektpräfix der Sicherungen im Bucket. Der Standardwert ist `db-backups`.
-* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: Von `boto3` für den Upload gelesene Zugangsdaten.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: Von der `aws`-CLI für den Upload gelesene Zugangsdaten.
 
 ## Fehlerverfolgung
 

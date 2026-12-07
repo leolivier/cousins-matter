@@ -225,13 +225,13 @@ Consulta [Autenticación OAuth](oauth-authentication.md) para ver las instruccio
 
 ## Copias de seguridad
 
-La base de datos se copia a diario en el host mediante `scripts/manage_cousins_matter.py backup` (también `make backup`), que ejecuta `pg_dump` dentro del contenedor PostgreSQL. Las copias se escriben en `./backup`, se verifican con `pg_restore`, opcionalmente se suben con la CLI `aws` y se eliminan tras `BACKUP_KEEP_DAYS`. Estas variables pertenecen al entorno del script (cron del host o shell), no a la aplicación Django.
+La base de datos se copia a diario en el host mediante `scripts/manage_cousins_matter.py backup` (también `make backup`), que ejecuta `pg_dump` dentro del contenedor PostgreSQL. Las copias se escriben en `./backup`, se verifican con `pg_restore`, opcionalmente se suben con `boto3` y se eliminan tras `BACKUP_KEEP_DAYS`. Estas variables pertenecen al entorno del script (cron del host o shell), no a la aplicación Django.
 
 * `BACKUP_KEEP_DAYS`: número de días que se conservan las copias locales. Por defecto es 14.
 * `BACKUP_S3_BUCKET`: cubo compatible con S3 (Cloudflare R2, MinIO, ...) que recibe las copias. Vacío (valor por defecto) mantiene las copias solo en local.
 * `BACKUP_S3_ENDPOINT_URL`: URL del servicio compatible con S3, por ejemplo `https://<cuenta>.r2.cloudflarestorage.com`.
 * `BACKUP_S3_PREFIX`: prefijo de los objetos de copia en el cubo. Por defecto es `db-backups`.
-* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: credenciales leídas por la CLI `aws` para la subida.
+* `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`: credenciales leídas por `boto3` para la subida.
 
 ## Seguimiento de errores
 

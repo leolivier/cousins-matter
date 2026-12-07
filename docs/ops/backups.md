@@ -4,8 +4,8 @@ title: Database Backups
 description: Host-scheduled pg_dump inside the postgres container, verified archive, optional R2 upload, retention, and the restore drill
 tags: ["ops", "backup", "postgres", "r2"]
 status: draft
-stale_after: 2028-12-03
-generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-03T00:00:00Z }
+stale_after: 2028-12-07
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-07T00:00:00Z }
 ---
 
 # Database Backups
@@ -31,7 +31,7 @@ no PostgreSQL client. The command:
 2. verifies the archive with `pg_restore --list`; the dump is piped in on
    stdin, so the container never needs read access to the host file;
 3. deletes local dumps older than `BACKUP_KEEP_DAYS` (14 by default);
-4. uploads the new dump with the `aws` CLI to
+4. uploads the new dump with `boto3` to
    `s3://$BACKUP_S3_BUCKET/$BACKUP_S3_PREFIX/` when a bucket is configured
    (Cloudflare R2 or any S3-compatible endpoint).
 
@@ -46,6 +46,11 @@ Because the dump runs as the owner inside the container, row-level security
 for the dump role, unlike the old `BACKUP_DB_*` variables.
 
 ## Install
+
+`manage_cousins_matter.py install` installs `boto3` for the host Python when
+it is missing, so the optional S3 upload works without extra setup. The
+`backup` command imports it lazily; every other command stays standard-library
+only.
 
 ```bash
 # once: the host directory the dumps land in
@@ -71,7 +76,7 @@ container.
 | `--s3-bucket` | `BACKUP_S3_BUCKET` | `""` | empty = local only |
 | `--s3-endpoint-url` | `BACKUP_S3_ENDPOINT_URL` | `""` | e.g. `https://<account>.r2.cloudflarestorage.com` |
 | `--s3-prefix` | `BACKUP_S3_PREFIX` | `db-backups` | object prefix |
-| — | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `""` | R2 API token, read by the `aws` CLI |
+| — | `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | `""` | R2 API token, read by `boto3` |
 
 ## Manual run
 
@@ -108,7 +113,8 @@ To restore from R2 (when the VPS itself is gone), download the object first:
 
 ```bash
 rclone copy r2:<bucket>/db-backups/cmm-20261127T030000Z.dump ./backup/
-# or: aws s3 cp s3://<bucket>/db-backups/<file> ./backup/ --endpoint-url https://<account>.r2.cloudflarestorage.com
+# or, with boto3:
+python -c "import boto3; boto3.client('s3', endpoint_url='https://<account>.r2.cloudflarestorage.com').download_file('<bucket>', 'db-backups/<file>', './backup/<file>')"
 ```
 
 Then follow the same `pg_restore` steps on a fresh stack. Restore into a

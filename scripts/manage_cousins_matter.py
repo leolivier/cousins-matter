@@ -354,6 +354,31 @@ def create_redis_password():
   return create_password("REDIS_PASSWORD", string.ascii_letters + string.digits, "redis")
 
 
+def ensure_boto3() -> None:
+  """Install boto3 for this interpreter so the backup command can upload to S3.
+
+  boto3 is only imported by the backup command; it is installed here so that
+  the script does not depend on the host having it beforehand.
+  """
+  try:
+    import boto3  # noqa: F401
+
+    return
+  except ImportError:
+    pass
+
+  verbose("Installing boto3 (required by the backup command)...")
+  pip = [sys.executable, "-m", "pip", "install"]
+  if sys.prefix == sys.base_prefix:  # not a virtualenv
+    pip.append("--user")
+  result = run([*pip, "boto3"], check=False)
+  if result.returncode != 0:
+    # Debian/Ubuntu system Pythons also refuse --user (PEP 668).
+    result = run([*pip, "--break-system-packages", "boto3"], check=False)
+  if result.returncode != 0:
+    warning("boto3 could not be installed; the backup command will not be able to upload to S3 until it is.")
+
+
 #######################################
 #  ROTATE SECRETS
 #######################################
@@ -458,15 +483,16 @@ def backup(args: argparse.Namespace) -> int:
 
   if not args.s3_bucket:
     return 0
-  if not shutil.which("aws"):
-    error(1, "BACKUP_S3_BUCKET is set but the aws CLI is missing; dump stays local")
+  try:
+    import boto3  # lazy: only the S3 upload needs it
+  except ImportError:
+    error(1, "BACKUP_S3_BUCKET is set but boto3 is missing; dump stays local")
 
-  cmd = ["aws"]
-  if args.s3_endpoint_url:
-    cmd += ["--endpoint-url", args.s3_endpoint_url]
-  cmd += ["s3", "cp", str(out), f"s3://{args.s3_bucket}/{args.s3_prefix}/{name}"]
-  run(cmd)
-  verbose(f"Uploaded to s3://{args.s3_bucket}/{args.s3_prefix}/{name}")
+  # Same library as the application's media storage (django-storages[s3]).
+  # Credentials come from the standard AWS_* environment variables.
+  key = f"{args.s3_prefix}/{name}".lstrip("/")
+  boto3.client("s3", endpoint_url=args.s3_endpoint_url or None).upload_file(str(out), args.s3_bucket, key)
+  verbose(f"Uploaded to s3://{args.s3_bucket}/{key}")
   return 0
 
 
@@ -767,6 +793,7 @@ def install_cousins_matter(args):
 
   create_pg_password()
   create_redis_password()
+  ensure_boto3()
 
   if args.review_environment:
     print(framed("Review of cousins-matter env done"))
@@ -975,7 +1002,7 @@ Dump, verify and prune the database from the host, then upload it when an S3 buc
     "--s3-endpoint-url",
     dest="s3_endpoint_url",
     default=os.getenv("BACKUP_S3_ENDPOINT_URL", ""),
-    help="endpoint for the aws CLI (default: BACKUP_S3_ENDPOINT_URL)",
+    help="endpoint for the S3 upload (default: BACKUP_S3_ENDPOINT_URL)",
   )
   p_backup.add_argument(
     "--s3-prefix",

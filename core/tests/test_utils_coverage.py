@@ -1,12 +1,13 @@
 import logging
 import os
 import shutil
+from pathlib import Path
 from unittest.mock import MagicMock
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage, default_storage
 from django.forms import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import translation
 
 from core.utils import (
@@ -123,6 +124,19 @@ class TestStorageRmtree(TestCase):
     try:
       storage = FileSystemStorage()
       result = _fs_rmtree(storage, "test_coverage_rmtree")
+      self.assertTrue(result)
+      self.assertFalse(os.path.isdir(test_dir))
+    finally:
+      if os.path.isdir(test_dir):
+        shutil.rmtree(test_dir)
+
+  def test_fs_rmtree_accepts_a_string_media_root(self):
+    """MEDIA_ROOT can be a string, as the test media decorator sets it."""
+    test_dir = Path(settings.MEDIA_ROOT) / "test_coverage_str_root"
+    os.makedirs(test_dir, exist_ok=True)
+    try:
+      with override_settings(MEDIA_ROOT=str(settings.MEDIA_ROOT)):
+        result = _fs_rmtree(FileSystemStorage(), "test_coverage_str_root")
       self.assertTrue(result)
       self.assertFalse(os.path.isdir(test_dir))
     finally:

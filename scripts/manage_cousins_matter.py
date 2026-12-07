@@ -360,12 +360,10 @@ def ensure_boto3() -> None:
   boto3 is only imported by the backup command; it is installed here so that
   the script does not depend on the host having it beforehand.
   """
-  try:
-    import boto3  # noqa: F401
+  import importlib.util
 
+  if importlib.util.find_spec("boto3"):
     return
-  except ImportError:
-    pass
 
   verbose("Installing boto3 (required by the backup command)...")
   pip = [sys.executable, "-m", "pip", "install"]

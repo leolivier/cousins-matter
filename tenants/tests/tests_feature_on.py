@@ -10,7 +10,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase, override_settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from core.utils import test_media_root_decorator, test_resource_full_path
@@ -231,6 +231,29 @@ class TenantSettingsTests(MemberTestCase):
     self.assertEqual(row.overrides.get("site_name"), "Ma Famille")
     self.assertNotIn("birthday_days", row.overrides)
     self.assertNotIn("pdf_size", row.overrides)
+
+  def test_theme_css_override_is_stored_and_exposed(self):
+    from core.context_processors import settings as template_settings
+
+    css = ":root { --bulma-primary-h: 210; }"
+    self.client.force_login(self.admin)
+    self.client.post(reverse("tenants:settings"), {**self._base_data(), "theme_css": css})
+    row = TenantSettings.objects.get(tenant=self.family)
+    self.assertEqual(row.overrides.get("theme_css"), css)
+
+    request = RequestFactory().get("/")
+    request.tenant = self.family
+    self.assertEqual(template_settings(request)["settings"]["THEME_CSS"], css)
+
+  def test_theme_css_rejects_style_breakout(self):
+    self.client.force_login(self.admin)
+    resp = self.client.post(
+      reverse("tenants:settings"),
+      {**self._base_data(), "theme_css": "body{} </style><script>alert(1)</script>"},
+    )
+    self.assertEqual(resp.status_code, 200)
+    self.assertFormError(resp.context["form"], "theme_css", "The theme CSS cannot contain a </style> tag.")
+    self.assertFalse(TenantSettings.objects.filter(tenant=self.family).exists())
 
   def test_tenant_setting_reads_override_then_global(self):
     from django.conf import settings as dj_settings

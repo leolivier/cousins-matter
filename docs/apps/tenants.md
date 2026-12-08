@@ -201,9 +201,11 @@ tenants through the shared cache.
   `PUBLIC_MEDIA_URL` string, so the navbar, context processor and the
   directory PDF (`members/services/directory.py`) all resolve it; the clear
   checkbox drops the override and file, falling back to the global
-  `SITE_LOGO`. POST is multipart; only delta overrides are persisted by
-  `save()` (an untouched logo field returns the effective value, never
-  `None`).
+  `SITE_LOGO`. `theme_css` is a textarea stored in the same overrides dict
+  (64 KB max, `</style>` rejected because it is inlined unescaped in every
+  page through the `settings` context processor). POST is multipart; only
+  delta overrides are persisted by `save()` (an untouched logo field returns
+  the effective value, never `None`).
 - list / `create/` / `<slug>/toggle-active/` / `<slug>/delete/` —
   `TenantListView`, `TenantCreateView`, `TenantToggleActiveView`,
   `TenantDeleteView` (tenants/views/views_manage.py): platform-superuser only

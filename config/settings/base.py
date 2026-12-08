@@ -101,6 +101,13 @@ _CSP_POLICY: dict[str, list[str]] = {
   "object-src": [CSP.NONE],
 }
 
+# Deployments that embed external widgets (Turnstile, analytics, …) extend the
+# policy without editing it: CSP_EXTRA_<DIRECTIVE>=<sources>, comma-separated,
+# e.g. CSP_EXTRA_SCRIPT_SRC=https://widget.example
+for _directive in _CSP_POLICY:
+  _csp_env = f"CSP_EXTRA_{_directive.upper().replace('-', '_')}"
+  _CSP_POLICY[_directive].extend(env.list(_csp_env, default=[]))
+
 # Enforced policy: violations are blocked by the browser.
 SECURE_CSP: dict[str, list[str]] = _CSP_POLICY
 

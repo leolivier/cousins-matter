@@ -4,7 +4,7 @@ title: Multi-Tenancy
 description: Design rationale and invariants of shared-schema multi-tenancy — isolation layers (ORM scoping, RLS backstop), the default/system tenants, per-tenant settings, and the known gaps
 tags: ["spec", "multi-tenancy"]
 status: draft
-stale_after: 2028-06-06
+stale_after: 2028-12-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -66,6 +66,16 @@ Neither layer alone is trusted: ORM scoping is bypassable by a forgotten
   to `TENANT_RLS_TABLES`/`TENANT_RLS_STRICT_TABLES` (`tenants/rls.py`, which
   also hosts the shared `strict_policy_sql()` builder) and ships its own
   idempotent RLS migration (`tenants.0004_rls_chat` was the first).
+- **Writes outside a request tenant must scope themselves.** Anonymous flows
+  (login, password reset, email verification, allauth signup/social), Django-Q
+  workers (member import, gallery zip import, chat writes, tenant export),
+  Channels consumers and management commands (`delete_tenant`,
+  `migrate_media_to_tenant_dirs`) run with no middleware. `Member.save()`
+  scopes the session to the member's own tenant when no tenant is active; the
+  other paths enter `tenant_context()` (or `set_rls_bypass()` for a platform
+  admin) explicitly. Skipping it fails closed at the DB, except for
+  `QuerySet.update()`/`delete()`, which affect zero rows silently — hence the
+  explicit scopes in those commands.
 
 ## Identity invariants
 

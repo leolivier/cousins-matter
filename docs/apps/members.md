@@ -72,6 +72,13 @@ Model behaviour worth knowing:
   `createsuperuser`, allauth signup), `Tenant.get_default()` — then runs
   `clean()`, then regenerates avatar thumbnails only when the avatar file
   actually changed (a login touching `last_login` must not rewrite files).
+  When no tenant is active it also scopes the PostgreSQL RLS session to the
+  member's own tenant (`set_rls_tenant`), so the anonymous writes — login's
+  `last_login` (`/members/login/`, allauth and admin), password reset (Django
+  and allauth), `verify_email` activation, allauth signup/social and
+  `createsuperuser` — pass the `members_member` policies. A tenant-scoped
+  request keeps the session `TenantMiddleware` set, so its RLS backstop still
+  rejects cross-tenant writes.
 - Avatar storage: `avatar_path` puts files at
   `MEDIA_ROOT/[<tenant slug>/]avatars/<file>` (tenant segment only in
   multi-tenant mode, via `tenants.storage.tenant_path`); the mini avatar is
@@ -232,7 +239,10 @@ its `tenant-join` URL.
   dispatches **one Django-Q task per row** —
   `async_task("members.tasks.import_row", ...)`, grouped under a UUID. The
   `ImportContext` carries the importer's `tenant_id` into the worker, which has
-  no request/middleware. Progress is polled through
+  no request/middleware; `import_row` activates it with
+  `tenant_context(Tenant(pk=context.tenant_id))` so the tenant manager and the
+  RLS backstop resolve the importer's tenant (otherwise imported members fall
+  back to the default tenant and RLS rejects the write). Progress is polled through
   `get_import_progress` (`count_group` / `result_group`) via the
   `import_progress` view.
 - Row handling helpers live in members/tasks.py: `manage_avatar`,

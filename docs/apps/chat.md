@@ -4,7 +4,7 @@ title: Chat
 description: Real-time chat rooms over Django Channels — public and private rooms, websocket consumer, read receipts, follower notifications
 tags: ["app", "chat"]
 status: draft
-stale_after: 2027-03-20
+stale_after: 2028-12-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:23:24Z }
 ---
 
@@ -66,7 +66,10 @@ to every member of the tenant.
 - The request-bound thread-local tenant does **not** survive into the
   threads async ORM uses, so every consumer DB access re-enters
   `tenant_context(self._tenant())` inside a `sync_to_async` helper
-  (`_aget_room`, `_aget_message`, previous-message lookup).
+  (reads: `_aget_room`, `_aget_message`, previous-message lookup; writes:
+  the message create and update helpers). The read helper exits before the
+  write, so `acreate`/`asave` cannot reuse its context: each write helper
+  holds the context itself, otherwise the RLS backstop rejects it.
 
 ### `ChatConsumer` (chat/consumers.py)
 

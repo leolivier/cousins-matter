@@ -15,6 +15,7 @@ from django.core.management.base import BaseCommand, CommandError
 from classified_ads.models import AdPhoto
 from galleries.models import Photo
 from members.models import Member
+from tenants.scoping import tenant_context
 from tenants.storage import move_file
 from troves.models import Trove
 
@@ -105,4 +106,7 @@ class Command(BaseCommand):
     # one UPDATE per row: no save(), so no thumbnail regeneration and no signals
     updates = {field: new for field, (old, new) in planned.items() if (old, new) in moved}
     if updates:
-      type(obj).unscoped.filter(pk=obj.pk).update(**updates)
+      # the command runs unscoped: activate each object's tenant so the RLS
+      # tenant_update policy accepts the rewrite
+      with tenant_context(obj.tenant):
+        type(obj).unscoped.filter(pk=obj.pk).update(**updates)

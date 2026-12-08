@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2028-12-08
+stale_after: 2027-12-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -83,6 +83,10 @@ Model behaviour worth knowing:
   `MEDIA_ROOT/[<tenant slug>/]avatars/<file>` (tenant segment only in
   multi-tenant mode, via `tenants.storage.tenant_path`); the mini avatar is
   written next to it as `mini_<file>` by the same `save()`.
+- `avatar_url` / `avatar_mini_url` go through
+  `core.utils.protected_media_url` (`/protected_media/…`), never the storage
+  backend's own URL: a remote backend would answer a presigned URL that
+  bypasses the login/tenant checks (and presigning mangles the mini key).
 - `clean()` derives `is_dead`/`is_active` from `deathdate`, clears
   `member_manager` on active members, and assigns one to inactive members
   without one: the first active tenant admin of the member's tenant, falling

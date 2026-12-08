@@ -4,7 +4,7 @@ Django basic settings for cousinsmatter project.
 
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import environ
 from django.utils.csp import CSP
@@ -40,6 +40,30 @@ MEDIA_URL = f"/protected_{MEDIA_REL}/"
 
 PUBLIC_MEDIA_ROOT = MEDIA_ROOT / "public"
 PUBLIC_MEDIA_URL = f"/public_{MEDIA_REL}/"
+
+_MEDIA_STORAGE = env.str("MEDIA_STORAGE", default=None)
+_MEDIA_STORAGE_OPTIONS = env.json("MEDIA_STORAGE_OPTIONS", default={})
+if _MEDIA_STORAGE and "s3" in _MEDIA_STORAGE.lower():
+  # Cloudflare R2 (and other S3-compatible stores) only accept SigV4. Without
+  # a region, botocore signs *presigned* URLs with SigV2 even though uploads
+  # use SigV4, so media reads fail with "SigV2 authorization is not supported".
+  _MEDIA_STORAGE_OPTIONS.setdefault("signature_version", "s3v4")
+
+# Origins the browser loads media from: /protected_media/ redirects to the
+# backend's own URL (presigned for S3/R2), so the CSP below must allow the
+# storage origin in img-src/media-src or the redirected image/video is blocked.
+_MEDIA_ORIGINS: list[str] = []
+for _media_key in ("custom_domain", "endpoint_url"):
+  _media_value = str(_MEDIA_STORAGE_OPTIONS.get(_media_key) or "")
+  if not _media_value:
+    continue
+  if _media_key == "custom_domain":
+    _origin = _media_value if "://" in _media_value else f"https://{_media_value}"
+  else:
+    _endpoint = urlsplit(_media_value)
+    _origin = f"{_endpoint.scheme}://{_endpoint.netloc}" if _endpoint.scheme and _endpoint.netloc else ""
+  if _origin and _origin not in _MEDIA_ORIGINS:
+    _MEDIA_ORIGINS.append(_origin)
 
 SITE_NAME = env.str("SITE_NAME", default="Cousins Matter")
 SITE_DOMAIN = env.str("SITE_DOMAIN", None)
@@ -89,8 +113,11 @@ _CSP_POLICY: dict[str, list[str]] = {
   # External sheets are still restricted to 'self'. The nonce="{{csp_nonce}}"
   # attributes left on <style> tags become no-ops but are harmless.
   "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
-  "img-src": [CSP.SELF, "data:"],
+  "img-src": [CSP.SELF, "data:", *_MEDIA_ORIGINS],
   "font-src": [CSP.SELF],
+  # <video>/<audio> (galleries, troves) redirect to the same storage origin;
+  # without this directive they fall back to default-src and are blocked.
+  "media-src": [CSP.SELF, *_MEDIA_ORIGINS],
   # ws/wss for the chat WebSocket (chat/consumers.py); htmx requests are same-origin
   "connect-src": [CSP.SELF, "ws:", "wss:"],
   "frame-ancestors": [CSP.NONE],
@@ -139,14 +166,6 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="cousinsmatter@localh
 # Default log levels
 DJANGO_LOG_LEVEL = env.str("DJANGO_LOG_LEVEL", default="INFO")
 CM_LOG_LEVEL = env.str("CM_LOG_LEVEL", default="INFO")
-
-_MEDIA_STORAGE = env.str("MEDIA_STORAGE", default=None)
-_MEDIA_STORAGE_OPTIONS = env.json("MEDIA_STORAGE_OPTIONS", default={})
-if _MEDIA_STORAGE and "s3" in _MEDIA_STORAGE.lower():
-  # Cloudflare R2 (and other S3-compatible stores) only accept SigV4. Without
-  # a region, botocore signs *presigned* URLs with SigV2 even though uploads
-  # use SigV4, so media reads fail with "SigV2 authorization is not supported".
-  _MEDIA_STORAGE_OPTIONS.setdefault("signature_version", "s3v4")
 
 STORAGES: dict[str, Any] = {
   "staticfiles": {

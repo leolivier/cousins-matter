@@ -21,6 +21,11 @@ class CspExtraSourcesTest(SimpleTestCase):
       mock.patch.dict(os.environ, {"SECRET_KEY": "test-secret-key", **env_extra}),
       mock.patch.object(base.environ.Env, "read_env"),
     ):
+      # The S3 CI image exports MEDIA_STORAGE*: drop them unless this test sets
+      # them, or the "no remote storage" assertions would see the R2 origin.
+      for key in ("MEDIA_STORAGE", "MEDIA_STORAGE_OPTIONS"):
+        if key not in env_extra:
+          os.environ.pop(key, None)
       return importlib.reload(base)
 
   def test_env_variables_extend_the_matching_directive(self):

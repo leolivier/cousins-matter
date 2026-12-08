@@ -49,9 +49,10 @@ if _MEDIA_STORAGE and "s3" in _MEDIA_STORAGE.lower():
   # use SigV4, so media reads fail with "SigV2 authorization is not supported".
   _MEDIA_STORAGE_OPTIONS.setdefault("signature_version", "s3v4")
 
-# Origins the browser loads media from: /protected_media/ redirects to the
-# backend's own URL (presigned for S3/R2), so the CSP below must allow the
-# storage origin in img-src/media-src or the redirected image/video is blocked.
+# Origins the browser loads media from: /protected_media/ and /public_media/
+# redirect to the backend's own URL (presigned for S3/R2), so the CSP below
+# must allow the storage origin in img-src/media-src/style-src or the
+# redirected image, video or stylesheet is blocked.
 _MEDIA_ORIGINS: list[str] = []
 for _media_key in ("custom_domain", "endpoint_url"):
   _media_value = str(_MEDIA_STORAGE_OPTIONS.get(_media_key) or "")
@@ -110,9 +111,11 @@ _CSP_POLICY: dict[str, list[str]] = {
   # nonce is present, so we must choose one. We need 'unsafe-inline' because
   # jQuery plugins (summernote, bulma-calendar) inject style="" attrs at
   # runtime via .html()/.innerHTML — not coverable by a nonce or static hashes.
-  # External sheets are still restricted to 'self'. The nonce="{{csp_nonce}}"
-  # attributes left on <style> tags become no-ops but are harmless.
-  "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
+  # External sheets are restricted to 'self' plus the media origins: the public
+  # theme.css is a /public_media/ redirect to the storage. The
+  # nonce="{{csp_nonce}}" attributes left on <style> tags become no-ops but are
+  # harmless.
+  "style-src": [CSP.SELF, CSP.UNSAFE_INLINE, *_MEDIA_ORIGINS],
   "img-src": [CSP.SELF, "data:", *_MEDIA_ORIGINS],
   "font-src": [CSP.SELF],
   # <video>/<audio> (galleries, troves) redirect to the same storage origin;

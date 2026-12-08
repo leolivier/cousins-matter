@@ -45,6 +45,7 @@ class CspExtraSourcesTest(SimpleTestCase):
     self.assertNotIn("https://widget.example", base.SECURE_CSP["script-src"])
     self.assertEqual(base.SECURE_CSP["default-src"], ["'self'"])
     self.assertEqual(base.SECURE_CSP["media-src"], ["'self'"])
+    self.assertEqual(base.SECURE_CSP["style-src"], ["'self'", "'unsafe-inline'"])
 
   def test_remote_media_endpoint_is_allowed(self):
     base = self._policy(
@@ -54,6 +55,7 @@ class CspExtraSourcesTest(SimpleTestCase):
 
     self.assertIn("https://acct.r2.cloudflarestorage.com", base.SECURE_CSP["img-src"])
     self.assertIn("https://acct.r2.cloudflarestorage.com", base.SECURE_CSP["media-src"])
+    self.assertIn("https://acct.r2.cloudflarestorage.com", base.SECURE_CSP["style-src"])
     # the enforced and report-only policies share the same mapping
     self.assertIn("https://acct.r2.cloudflarestorage.com", base.SECURE_CSP_REPORT_ONLY["img-src"])
 
@@ -65,6 +67,7 @@ class CspExtraSourcesTest(SimpleTestCase):
 
     self.assertIn("https://cdn.example.com", base.SECURE_CSP["img-src"])
     self.assertIn("https://cdn.example.com", base.SECURE_CSP["media-src"])
+    self.assertIn("https://cdn.example.com", base.SECURE_CSP["style-src"])
 
   def test_media_src_can_be_extended(self):
     base = self._policy(CSP_EXTRA_MEDIA_SRC="https://media.example")

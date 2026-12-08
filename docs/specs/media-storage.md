@@ -39,9 +39,10 @@ This fiche is the contract and the invariants.
   authorization is not supported* (uploads still succeed). For R2, also set
   `"region_name": "auto"` in the options (or `AWS_S3_REGION_NAME`). The
   `custom_domain` or `endpoint_url` origin is automatically allowed in the CSP
-  `img-src`/`media-src`, because the browser checks the redirect target; a
-  backend whose URLs use neither (plain AWS S3) needs
-  `CSP_EXTRA_IMG_SRC` / `CSP_EXTRA_MEDIA_SRC` set by the deployment.
+  `img-src`/`media-src`/`style-src`, because the browser checks the redirect
+  target (images, video/audio, and the public `theme.css`); a backend whose
+  URLs use neither (plain AWS S3) needs `CSP_EXTRA_IMG_SRC`,
+  `CSP_EXTRA_MEDIA_SRC` and `CSP_EXTRA_STYLE_SRC` set by the deployment.
 - **Do not IP-restrict the R2 API token.** A presigned URL is fetched by the
   end user's browser, so R2 evaluates the token's "Client IP address filtering"
   against that user's IP, not the server's. A token allowed only for the

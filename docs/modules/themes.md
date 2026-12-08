@@ -43,7 +43,9 @@ page; only the operator changes the global file.
   `{{ settings.PUBLIC_MEDIA_URL }}theme.css`, i.e.
   `/public_media/theme.css`, served anonymously from the public storage
   ([Protected Media](/modules/protected-media.md)). The file must therefore
-  live in `media/public/`.
+  live in `media/public/`. With a remote media backend (`MEDIA_STORAGE`, e.g.
+  S3/R2), upload it at the storage-root key `public/theme.css`: public media is
+  global, unlike protected uploads which live under `<tenant slug>/…`.
 - Family admins can paste extra CSS in the family settings page (`theme_css`,
   up to 64 KB). It is rendered as an inline `<style>` right after `theme.css`,
   so it overrides the global file without editing it; the form rejects a
@@ -51,9 +53,7 @@ page; only the operator changes the global file.
 - `theme.css` is the customization hook: set Bulma CSS variables there (the
   shipped `media/public/theme.css` stub shows a `:root` example overriding
   `--bulma-primary-*`). In Docker the `./media:/app/media` volume
-  (docker-compose.yml) keeps it editable from the host, and the container
-  entrypoint (scripts/entrypoint.py) documents creating the media tree and
-  `theme.css` on first run.
+  (docker-compose.yml) keeps it editable from the host.
 - Static assets themselves (Bulma, app CSS/JS) are WhiteNoise-served and not
   meant to be edited per deployment
   ([Architecture](/architecture.md#static-and-media)).

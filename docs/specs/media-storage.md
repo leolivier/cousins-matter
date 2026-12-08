@@ -4,7 +4,7 @@ title: Media Storage
 description: Design of the storage layer — the two media roots and their URL prefixes, the STORAGES alias switch driven by MEDIA_STORAGE, the pluggable backend contract, and the Dropbox option
 tags: ["spec", "media"]
 status: draft
-stale_after: 2027-11-26
+stale_after: 2027-12-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -37,7 +37,18 @@ This fiche is the contract and the invariants.
   `"signature_version"` to `"s3v4"`. Without it botocore presigns URLs with
   SigV2 when no region is configured, and R2 rejects them with *SigV2
   authorization is not supported* (uploads still succeed). For R2, also set
-  `"region_name": "auto"` in the options (or `AWS_S3_REGION_NAME`).
+  `"region_name": "auto"` in the options (or `AWS_S3_REGION_NAME`). The
+  `custom_domain` or `endpoint_url` origin is automatically allowed in the CSP
+  `img-src`/`media-src`, because the browser checks the redirect target; a
+  backend whose URLs use neither (plain AWS S3) needs
+  `CSP_EXTRA_IMG_SRC` / `CSP_EXTRA_MEDIA_SRC` set by the deployment.
+- **Do not IP-restrict the R2 API token.** A presigned URL is fetched by the
+  end user's browser, so R2 evaluates the token's "Client IP address filtering"
+  against that user's IP, not the server's. A token allowed only for the
+  server IP signs URLs the server can use but every external client gets
+  `403 AccessDenied` — same URL, 200 from inside the host and 403 everywhere
+  else. Scope the token to the bucket and `Object Read` instead; the
+  short-lived signature is the access control.
 
 The "public" subset is not a separate alias: it is the `public/` directory
 prefix inside the same backend, read through `default_storage`

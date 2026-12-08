@@ -32,6 +32,12 @@ This fiche is the contract and the invariants.
 - **`MEDIA_STORAGE` set:** `"default"` becomes the remote backend given by
   `MEDIA_STORAGE` / `MEDIA_STORAGE_OPTIONS` (regression test:
   core/tests/test_media_storage_settings.py, issue #465).
+- **S3-compatible backends** (S3, Cloudflare R2, MinIO): when `MEDIA_STORAGE`
+  names an S3 backend and the options do not set one, the app defaults
+  `"signature_version"` to `"s3v4"`. Without it botocore presigns URLs with
+  SigV2 when no region is configured, and R2 rejects them with *SigV2
+  authorization is not supported* (uploads still succeed). For R2, also set
+  `"region_name": "auto"` in the options (or `AWS_S3_REGION_NAME`).
 
 The "public" subset is not a separate alias: it is the `public/` directory
 prefix inside the same backend, read through `default_storage`

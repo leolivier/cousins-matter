@@ -140,6 +140,14 @@ DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", default="cousinsmatter@localh
 DJANGO_LOG_LEVEL = env.str("DJANGO_LOG_LEVEL", default="INFO")
 CM_LOG_LEVEL = env.str("CM_LOG_LEVEL", default="INFO")
 
+_MEDIA_STORAGE = env.str("MEDIA_STORAGE", default=None)
+_MEDIA_STORAGE_OPTIONS = env.json("MEDIA_STORAGE_OPTIONS", default={})
+if _MEDIA_STORAGE and "s3" in _MEDIA_STORAGE.lower():
+  # Cloudflare R2 (and other S3-compatible stores) only accept SigV4. Without
+  # a region, botocore signs *presigned* URLs with SigV2 even though uploads
+  # use SigV4, so media reads fail with "SigV2 authorization is not supported".
+  _MEDIA_STORAGE_OPTIONS.setdefault("signature_version", "s3v4")
+
 STORAGES: dict[str, Any] = {
   "staticfiles": {
     "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
@@ -154,10 +162,10 @@ STORAGES: dict[str, Any] = {
       "base_url": MEDIA_URL,
     },
   }
-  if env.str("MEDIA_STORAGE", default=None) is None
+  if _MEDIA_STORAGE is None
   else {
-    "BACKEND": env.str("MEDIA_STORAGE"),
-    "OPTIONS": env.json("MEDIA_STORAGE_OPTIONS", default={}),
+    "BACKEND": _MEDIA_STORAGE,
+    "OPTIONS": _MEDIA_STORAGE_OPTIONS,
   },
 }
 

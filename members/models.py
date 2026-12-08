@@ -14,7 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from typing import ClassVar
 
-from core.utils import create_thumbnail
+from core.utils import create_thumbnail, protected_media_url
 
 from tenants.models import Tenant
 from tenants.scoping import TenantModel, get_current_tenant
@@ -250,16 +250,14 @@ class Member(AbstractUser):
 
   @property
   def avatar_url(self):
-    return self.avatar.url if self.avatar else settings.DEFAULT_AVATAR_URL
+    # Route through /protected_media/ (login + tenant check) instead of the
+    # storage's own URL: a remote backend answers a presigned URL that would
+    # bypass the ACL, and presigning mangles the mini-avatar key below.
+    return protected_media_url(self.avatar.name) if self.avatar else settings.DEFAULT_AVATAR_URL
 
   @property
   def avatar_mini_url(self):
-    if self.avatar:
-      components = self.avatar.url.split("/")
-      components[-1] = "mini_" + components[-1]
-      return "/".join(components)
-    else:
-      return settings.DEFAULT_MINI_AVATAR_URL
+    return protected_media_url(self.avatar_mini_name) if self.avatar else settings.DEFAULT_MINI_AVATAR_URL
 
   @property
   def avatar_mini_name(self):

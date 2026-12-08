@@ -17,6 +17,7 @@ from typing import ClassVar
 from core.utils import create_thumbnail
 
 from tenants.models import Tenant
+from tenants.rls import set_rls_tenant
 from tenants.scoping import TenantModel, get_current_tenant
 from tenants.storage import tenant_path
 
@@ -368,6 +369,13 @@ class Member(AbstractUser):
     if avatar_changed and self.avatar:
       # resize avatar itself
       self.avatar = create_thumbnail(self.avatar, settings.AVATARS_SIZE)
+    # Anonymous flows (login's last_login, password reset, email verification,
+    # allauth signup/social, createsuperuser) save with no tenant active: the RLS
+    # session is unset and the members_member policies would reject or silently
+    # drop the write. Scope it to the member's own tenant. A tenant-scoped
+    # request already has the session set, so its RLS backstop is unchanged.
+    if get_current_tenant() is None:
+      set_rls_tenant(self.tenant_id)
     super().save(*args, **kwargs)
 
     if avatar_changed and self.avatar:

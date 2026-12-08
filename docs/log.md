@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-08
+
+- RLS scoping for writes that run without a request tenant. `Member.save()` now scopes the PostgreSQL session to the member's own tenant when no tenant is active, covering login's `last_login` (Django, allauth and admin), password reset (Django and allauth), `verify_email` activation, allauth signup/social and `createsuperuser`; a tenant-scoped request keeps the session `TenantMiddleware` set. The CSV import worker activates `ImportContext.tenant_id` (imported members no longer fall back to the default tenant), the chat consumer holds `tenant_context` around its message create/update writes, and `delete_tenant` plus `migrate_media_to_tenant_dirs` scope their deletes/updates. Previously these failed closed at the DB — and `QuerySet.update()`/`delete()` affected zero rows silently.
+
 ## 2026-12-06
 
 - The user manual moved to the separate cmm-site repository (Astro/Starlight, served at <https://cousinsmatter.com>). `user-manual/` is removed from this repository; `user_manual_url` and the page editor now link to the cmm-site pages, and the ReadTheDocs configuration is gone. The only manual is the cmm-site documentation, e.g. <https://cousinsmatter.com/en/installation>.

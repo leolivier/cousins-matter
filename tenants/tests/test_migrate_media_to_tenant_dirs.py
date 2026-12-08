@@ -1,5 +1,6 @@
 from datetime import date
 from io import StringIO
+from unittest.mock import patch
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -122,6 +123,14 @@ class MigrateMediaToTenantDirsTestCase(TestCase):
       self.assertTrue(default_storage.exists(new_name), new_name)
     for old_name in ("galleries/g/a.jpg", "avatars/a.jpg", "avatars/mini_a.jpg", self.ad_photo_name):
       self.assertFalse(default_storage.exists(old_name), old_name)
+
+  @override_settings(MULTI_TENANT_ENABLED=True)
+  def test_db_rewrite_is_scoped_to_each_object_tenant(self):
+    # the command runs unscoped; the RLS tenant_update policy needs each
+    # object's tenant activated or the UPDATE is silently dropped
+    with patch("tenants.rls.set_rls_tenant") as set_tenant:
+      run()
+    set_tenant.assert_any_call(self.tenant.pk)
 
   @override_settings(MULTI_TENANT_ENABLED=True)
   def test_is_idempotent(self):

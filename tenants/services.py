@@ -26,6 +26,12 @@ def delete_tenant(tenant: Tenant) -> int:
   if tenant.is_active:
     raise PermissionDenied(_("This family is still active. Deactivate it before deleting it."))
 
+  # The management command runs unscoped: scope the deletes (and the cascade)
+  # to the tenant, or the RLS policies leave the members in place and the
+  # protected tenant.delete() raises ProtectedError.
+  from .rls import set_rls_tenant
+
+  set_rls_tenant(tenant.pk)
   member_count = Member.unscoped.filter(tenant=tenant).count()
   Member.unscoped.filter(tenant=tenant).delete()
   name, slug = tenant.name, tenant.slug

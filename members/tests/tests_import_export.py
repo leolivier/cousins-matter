@@ -15,6 +15,7 @@ from django.utils import translation
 from core.tests.test_protected_media import TestMediaResourceMixin
 from tenants.storage import tenant_path
 from ..models import ALL_FIELD_NAMES, MANDATORY_MEMBER_FIELD_NAMES, Member, Address
+from ..tasks import ImportContext, import_row
 from .tests_member_base import MemberTestCase, get_new_member_data
 from ..views.views_import_export import CSVImportView
 
@@ -480,3 +481,20 @@ class TestSelectViews(TestMemberImport):
     self.assertEqual(response.status_code, 200)
     content = response.content.decode()
     self.assertIn("Blackpool", content)
+
+
+class ImportRlsScopingTests(MemberTestCase):
+  """The Q worker has no request tenant: import_row must activate the context's.
+
+  Without it, imported members silently fall back to the default tenant and the
+  RLS backstop rejects the member write.
+  """
+
+  def test_import_row_activates_the_importer_tenant(self):
+    context = ImportContext(default_manager=self.member, group="rls-import", lang="en", tenant_id=self.member.tenant_id)
+    with open(get_test_file("import_members.csv")) as csv_file:
+      row = next(csv.DictReader(csv_file))
+    with patch("tenants.rls.set_rls_tenant") as set_tenant:
+      import_row(context, row)
+    set_tenant.assert_any_call(self.member.tenant_id)
+    self.assertEqual(Member.unscoped.get(username="member1").tenant_id, self.member.tenant_id)

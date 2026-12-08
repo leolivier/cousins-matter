@@ -201,9 +201,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
     if room is None:
       return None  # room not visible from this tenant
     member = await Member.objects.aget(pk=member_id)
-    # explicit tenant: acreate evaluates on another thread where the
-    # thread-local fallback would land the message on the default tenant
-    message = await ChatMessage.objects.acreate(member=member, room=room, content=msg_content, tenant_id=room.tenant_id)
+
+    def _create():
+      # the async ORM evaluates on another thread: enter the tenant context
+      # there so both the tenant manager and the RLS backstop see the tenant
+      with tenant_context(self._tenant()):
+        return ChatMessage.objects.create(member=member, room=room, content=msg_content, tenant_id=room.tenant_id)
+
+    message = await sync_to_async(_create)()
     url = self._build_absolute_url(reverse("chat:room", args=[room_slug]))
     await sync_to_async(check_followers)(None, room, await room.aowner(), url, new_internal_object=message, author=member)
     return message
@@ -212,10 +217,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
     message, allowed = await self._aget_message(message_id)
     if message is None or not allowed:
       return None
-    message.content = msg_content
-    message.date_modified = timezone.now()
-    await message.asave()
-    return message
+
+    def _save():
+      with tenant_context(self._tenant()):
+        message.content = msg_content
+        message.date_modified = timezone.now()
+        message.save()
+        return message
+
+    return await sync_to_async(_save)()
 
   async def receive(self, text_data):
     """

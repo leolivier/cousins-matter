@@ -41,7 +41,10 @@ def build_pages_tree(
   # anonymous requests are unscoped by design (allauth): scope the lookup to
   # the default tenant so the menu never lists another family's pages
   with tenant_context(current_or_default_tenant()):
-    pages = FlatPage.objects.filter(**filter) if filter else FlatPage.objects.all()
+    # pages.FlatPage is multi-table-inherited, so it does not inherit Django
+    # FlatPage's Meta.ordering and the tree keeps queryset order: without an
+    # explicit order PostgreSQL returns siblings in arbitrary order.
+    pages = (FlatPage.objects.filter(**filter) if filter else FlatPage.objects.all()).order_by("url")
     if prefix and include_or_exclude_prefix == "exclude":
       pages = pages.exclude(url__istartswith=prefix)
     page_list = list(pages)  # evaluate now: iterated after the scope block

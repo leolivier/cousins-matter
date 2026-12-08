@@ -4,7 +4,7 @@ title: Themes & Customization
 description: Per-family branding (name, logo, footer, copyright, dark mode) through tenant settings, plus the theme.css stylesheet served from public media
 tags: ["module", "themes"]
 status: draft
-stale_after: 2027-03-05
+stale_after: 2027-06-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T11:16:06Z }
 ---
 
@@ -43,13 +43,13 @@ site".
   `{{ settings.PUBLIC_MEDIA_URL }}theme.css`, i.e.
   `/public_media/theme.css`, served anonymously from the public storage
   ([Protected Media](/modules/protected-media.md)). The file must therefore
-  live in `media/public/`.
+  live in `media/public/`. With a remote media backend (`MEDIA_STORAGE`, e.g.
+  S3/R2), upload it at the storage-root key `public/theme.css`: public media is
+  global, unlike protected uploads which live under `<tenant slug>/…`.
 - `theme.css` is the customization hook: set Bulma CSS variables there (the
   shipped `media/public/theme.css` stub shows a `:root` example overriding
   `--bulma-primary-*`). In Docker the `./media:/app/media` volume
-  (docker-compose.yml) keeps it editable from the host, and the container
-  entrypoint (scripts/entrypoint.py) documents creating the media tree and
-  `theme.css` on first run.
+  (docker-compose.yml) keeps it editable from the host.
 - Static assets themselves (Bulma, app CSS/JS) are WhiteNoise-served and not
   meant to be edited per deployment
   ([Architecture](/architecture.md#static-and-media)).

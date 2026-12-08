@@ -1,7 +1,7 @@
 ---
 type: Module Reference
 title: Themes & Customization
-description: Per-family branding (name, logo, footer, copyright, dark mode) through tenant settings, plus the theme.css stylesheet served from public media
+description: Per-family branding (name, logo, footer, copyright, dark mode, theme CSS) through tenant settings, plus the deployment-wide THEME_CSS default
 tags: ["module", "themes"]
 status: draft
 stale_after: 2027-06-08
@@ -12,9 +12,8 @@ generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T11:16:06Z }
 
 Customization has two layers: per-family *settings* (branding strings,
 booleans and a `theme_css` block stored in `TenantSettings.overrides`) and a
-global *stylesheet* (`media/public/theme.css`) for deployment-wide
-look-and-feel changes. Family admins edit the former from their settings
-page; only the operator changes the global file.
+deployment-wide *default* (`THEME_CSS`). Family admins edit their theme from
+the settings page; the operator sets the default with the env variable.
 
 ## Per-family branding
 
@@ -39,27 +38,21 @@ page; only the operator changes the global file.
 
 ## CSS assets
 
-- `core/templates/core/base.html` loads
-  `{{ settings.PUBLIC_MEDIA_URL }}theme.css`, i.e.
-  `/public_media/theme.css`, served anonymously from the public storage
-  ([Protected Media](/modules/protected-media.md)). The file must therefore
-  live in `media/public/`. With a remote media backend (`MEDIA_STORAGE`, e.g.
-  S3/R2), upload it at the storage-root key `public/theme.css`: public media is
-  global, unlike protected uploads which live under `<tenant slug>/…`.
-- Family admins can paste extra CSS in the family settings page (`theme_css`,
-  up to 64 KB). It is rendered as an inline `<style>` right after `theme.css`,
-  so it overrides the global file without editing it; the form rejects a
-  `</style>` sequence because the block is inlined unescaped.
-- `theme.css` is the customization hook: set Bulma CSS variables there (the
-  shipped `media/public/theme.css` stub shows a `:root` example overriding
-  `--bulma-primary-*`). In Docker the `./media:/app/media` volume
-  (docker-compose.yml) keeps it editable from the host.
+- The theme is an inline `<style>` in `core/templates/core/base.html`, fed by
+  `settings.THEME_CSS`. The `THEME_CSS` environment variable is the
+  deployment-wide default; a family admin overrides it from the settings page
+  (`theme_css`, up to 64 KB). The form rejects a `</style>` sequence because
+  the block is inlined unescaped.
+- There is no public stylesheet file: a deployment that used to customize
+  `media/public/theme.css` moves that CSS to `THEME_CSS` (or to each family's
+  settings).
 - Static assets themselves (Bulma, app CSS/JS) are WhiteNoise-served and not
   meant to be edited per deployment
   ([Architecture](/architecture.md#static-and-media)).
 
 Quick decision guide: rename the family or change its footer → tenant
-settings page; change colors/fonts → `theme.css`; hide a whole feature →
+settings page; change colors/fonts → theme CSS in the family settings (or
+the deployment `THEME_CSS`); hide a whole feature →
 [Feature Flags](/modules/feature-flags.md).
 
 # See also
@@ -68,8 +61,8 @@ settings page; change colors/fonts → `theme.css`; hide a whole feature →
   — overrides storage and caching.
 - [Core](/apps/core.md#feature-flags-and-context-processors) —
   `EXPOSED_SETTINGS` and `settings` in templates.
-- [Protected Media](/modules/protected-media.md) — why `theme.css` lives in
-  public media.
+- [Protected Media](/modules/protected-media.md) — public media serving (e.g.
+  family logos).
 - [Conventions](/conventions.md#templates-settings-exposure-and-theming).
 - User manual: <https://cousinsmatter.com/en/customizing/>
   (Settings, Custom footer, Themes sections).

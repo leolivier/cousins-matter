@@ -103,7 +103,8 @@ see core/tests/test_site_logo.py for the pattern.
 # See also
 
 - [Core](/apps/core.md#protected-media) — same views, core-app context.
-- [Themes & Customization](/modules/themes.md) — `theme.css` is public media.
+- [Themes & Customization](/modules/themes.md) — the theme is inline CSS, not
+  a public media file.
 - [Architecture](/architecture.md#static-and-media) — proxies and static
   assets.
 - User manual: media storage at

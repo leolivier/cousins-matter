@@ -148,9 +148,8 @@ would still hand the broker and the session cache to anyone who can reach the VP
 is bound to the host; put a firewall in front of it anyway.
 
 `scripts/entrypoint.py` initializes the app container: it takes a leadership lock in Redis,
-checks `.env`/`SECRET_KEY`, and on first run creates media directories and `theme.css`, then
-runs `migrate`, `collectstatic`, creates the superuser from env vars, and finally execs the
-container command.
+checks `.env`/`SECRET_KEY`, then runs `migrate`, `collectstatic`, creates the superuser from
+env vars, and finally execs the container command.
 
 # See also
 

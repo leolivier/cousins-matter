@@ -24,9 +24,8 @@
   {# cousins matter css and js#}
   <link rel="stylesheet" href="{% static 'core/css/core.min.css' %}">
   <script src="{% static 'core/js/core.min.js' %}"></script>
-  {# Custom CSS Theme#}
-  <link rel="stylesheet" href="{{settings.PUBLIC_MEDIA_URL}}theme.css">
-  {# Per-family CSS override; </style> is rejected by the settings form. #}
+  {# Theme CSS: THEME_CSS, deployment default or family override. #}
+  {# </style> is rejected by the settings form, so inlining is safe. #}
   {% if settings.THEME_CSS %}<style>{{ settings.THEME_CSS|safe }}</style>{% endif %}
   {# favicon #}
   <link rel="shortcut icon" type="image/png" href="{% static 'core/images/favicon.jpg' %}" />

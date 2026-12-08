@@ -10,6 +10,7 @@ copy of the predefined pages.
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db.models.signals import pre_save
 from django.test import TestCase
 from django.urls import reverse
 from django.utils.translation import get_language
@@ -20,7 +21,7 @@ from pages.services import seed_tenant_pages
 from pages.tests.factories import FlatPageFactory
 from pages.templatetags.pages_tags import build_pages_tree
 from tenants.models import Tenant
-from tenants.scoping import set_current_tenant, tenant_context
+from tenants.scoping import get_current_tenant, set_current_tenant, tenant_context
 
 Member = get_user_model()
 
@@ -311,3 +312,28 @@ class AnonymousPublicPagesScopingTests(TestCase):
     )
     resp = self.client.get("/")
     self.assertNotContains(resp, "OTHER-FAMILY-PAGE-TITLE")
+
+
+class SeedPagesScopingTests(TestCase):
+  """``seed_tenant_pages`` must scope its writes for the RLS backstop.
+
+  The seed fires from the ``Tenant`` post_save hook while the caller is still
+  unscoped (anonymous signup): without an active tenant the runtime role's
+  policies reject the ``pages_flatpage`` inserts.
+  """
+
+  def test_seeding_runs_with_the_new_tenant_active(self):
+    seen = []
+
+    def capture(sender, instance, **kwargs):
+      tenant = get_current_tenant()
+      seen.append(tenant.pk if tenant is not None else None)
+
+    pre_save.connect(capture, sender=FlatPage, weak=False)
+    try:
+      tenant = Tenant.objects.create(name="Scoped", slug="scoped-seed")
+    finally:
+      pre_save.disconnect(capture, sender=FlatPage)
+
+    self.assertTrue(seen, "no page seeded")
+    self.assertEqual(set(seen), {tenant.pk})

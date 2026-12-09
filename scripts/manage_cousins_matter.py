@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timezone
+from typing import NoReturn
 from urllib.request import Request, urlopen
 from pathlib import Path
 
@@ -61,7 +62,7 @@ def warning(*msg: str) -> None:
   print(f"{ON_RED}{' '.join(hide_if_secret(m) for m in msg)}{NC}", file=sys.stderr)
 
 
-def error(code: int, *msg: str) -> None:
+def error(code: int, *msg: str) -> NoReturn:
   """Will print the given message to stderr and exit with the given code"""
   warning(*msg)
   sys.exit(code)

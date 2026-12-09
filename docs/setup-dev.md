@@ -92,7 +92,7 @@ works out of the box in development. See
 ## Container entrypoint
 
 `scripts/entrypoint.py` is what runs inside the app container: Redis leadership lock, `.env`
-checks, first-run media dirs and `theme.css`, superuser creation from env vars, `migrate`,
+checks, superuser creation from env vars, `migrate`,
 `collectstatic`, `check --deploy`, then exec of the command. For operator-level installs
 (`scripts/manage_cousins_matter.py install`, `migrate-v1-v2`, `rotate-secrets`), see the
 [user manual installation page](https://cousinsmatter.com/en/installation/).

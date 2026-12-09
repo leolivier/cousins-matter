@@ -26,6 +26,8 @@ SECRET_KEY = env.str("SECRET_KEY")
 SECRET_KEY_FALLBACKS = env.list("PREVIOUS_SECRET_KEYS", default=[])
 
 DARK_MODE = env.bool("DARK_MODE", False)
+# Deployment-wide extra CSS; families override it from their settings page.
+THEME_CSS = env.str("THEME_CSS", default="")
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/

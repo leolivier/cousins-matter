@@ -73,7 +73,7 @@ it, pt. Workflow per app:
 `core/context_processors.py` exposes a curated `EXPOSED_SETTINGS` list as `settings` in
 templates, with per-tenant overrides applied on top (`tenants/settings_overrides.py`). Tests
 must use `core.context_processors.override_settings`, which also recomputes the exposed dict.
-Theming/customization (logo, footer, `theme.css`) is covered in
+Theming/customization (logo, footer, theme CSS) is covered in
 [/modules/themes.md](/modules/themes.md) and the
 [user manual customizing page](https://cousinsmatter.com/en/customizing/).
 

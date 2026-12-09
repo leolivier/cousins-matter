@@ -34,6 +34,13 @@ from core.context_processors import override_settings
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".avi", ".mkv", ".m4v", ".ogv"}
 
+
+def privacy_policy_url(language: str | None = None) -> str:
+  """Platform privacy policy URL for ``language`` (default: the active one)."""
+  lang = (language or get_language() or "en").split("-")[0].lower()
+  return settings.PRIVACY_URL.replace("{lang}", lang)
+
+
 # issue #120 try to avoid error about truncated images when creating thumbnails
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 

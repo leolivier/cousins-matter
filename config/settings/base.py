@@ -561,7 +561,15 @@ CONTACT_MAX_SIZE = env.int("CONTACT_MAX_SIZE", 1024 * 1024)  # 1MB
 
 # page settings
 PAGES_URL_PREFIX = "pages/"
-PRIVACY_URL = "/about/privacy-policy/"
+# Platform privacy policy link, the only privacy-policy source: families no
+# longer own an editable /about/privacy-policy/ page (removed from the
+# predefined pages; existing rows are deleted by pages.0005).
+# - default: the cmm-site GDPR page in the current language;
+# - override: set the PRIVACY_URL env var (keep {lang} for a per-language URL)
+#   and restart;
+# - who: the platform operator/admin only. It is not in TENANT_SETTINGS_SPEC,
+#   so a family admin can never override it.
+PRIVACY_URL = env.str("PRIVACY_URL", default="https://cousinsmatter.com/{lang}/legal/privacy/")
 MENU_PAGE_URL_PREFIX = "/publish"
 PRIVATE_PAGE_URL_PREFIX = "/private"
 ADMIN_MESSAGE_PAGE_URL_PREFIX = "/admin-message"

@@ -151,6 +151,8 @@ class PagesTenantIsolationTests(TestCase):
 
   def test_seed_tenant_pages_is_idempotent(self):
     tenant = Tenant.objects.create(name="D", slug="t-pages-d")
+    # the privacy policy is platform-level, never seeded per family
+    self.assertFalse(FlatPage.unscoped.filter(tenant=tenant, url__endswith="/about/privacy-policy/").exists())
     count = FlatPage.unscoped.filter(tenant=tenant).count()
     # re-seeding neither duplicates pages nor overwrites UI edits
     page = FlatPage.unscoped.get(tenant=tenant, url="/fr/home/authenticated/")
@@ -161,10 +163,10 @@ class PagesTenantIsolationTests(TestCase):
     page.refresh_from_db()
     self.assertEqual(page.content, "<p>edited</p>")
     # deleted pages are re-created
-    FlatPage.unscoped.get(tenant=tenant, url="/fr/about/privacy-policy/").delete()
+    FlatPage.unscoped.get(tenant=tenant, url="/fr/home/unauthenticated/").delete()
     seed_tenant_pages(tenant)
     self.assertEqual(FlatPage.unscoped.filter(tenant=tenant).count(), count)
-    self.assertTrue(FlatPage.unscoped.filter(tenant=tenant, url="/fr/about/privacy-policy/").exists())
+    self.assertTrue(FlatPage.unscoped.filter(tenant=tenant, url="/fr/home/unauthenticated/").exists())
 
 
 class PagesViewsTenantIsolationTests(TestCase):

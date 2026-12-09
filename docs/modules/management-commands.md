@@ -46,15 +46,14 @@ Run inside the container/directory of a deployment; four subcommands:
   `--dry-run` only reports. `.env` is never touched; the command lists keys
   that `env.example` declares but `.env` lacks. Pass `-r` when the image is
   pinned with `COUSINS_MATTER_IMAGE`, so the files match the running release.
-- `install` — pre-flight checks (v1 directory leftovers, permissions),
+- `install` — pre-flight checks (containers down, empty target directory),
   downloads a few files from GitHub, generates/rotates `SECRET_KEY` and the
   Postgres password if missing, creates directories with the right
   permissions, then opens an editor on `.env` after a countdown.
 - `rotate-secrets` — rotates `SECRET_KEY` and appends the old one to
   `PREVIOUS_SECRET_KEYS` in `.env`.
-- `migrate-v1-v2` — migrates a v1.x install to v2: checks, converts the
-  sqlite3 database to Postgres, downloads v2 files from GitHub and rotates
-  the secret key.
+- `backup` — dumps, verifies and prunes the database, and uploads it when an
+  S3 bucket is configured; see [Database Backups](/ops/backups.md).
 
 `scripts/entrypoint.py` is the container init (atomic first-run lock, wait
 for DB, `migrate`, `collectstatic`, `check --deploy`, superuser creation

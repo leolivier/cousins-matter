@@ -9,7 +9,6 @@ import secrets
 import shutil
 import string
 import subprocess  # nosec B404
-import stat
 import sys
 import tempfile
 import time
@@ -96,10 +95,6 @@ def strip_quotes(s: str) -> str:
 
 
 SECRET_MARK_PATTERN = re.compile(r"##!(.*?)!##", re.S)
-
-
-def mark_as_secret(string: str) -> str:
-  return f"##!{string}!##"
 
 
 def hide_if_secret(string: str) -> str:
@@ -740,182 +735,6 @@ def upgrade(args):
   print(framed("Cousins Matter upgraded. Check the logs with 'docker compose logs -f'"))
 
 
-#######################################
-#  V1.X TO V2 MIGRATION FUNCTIONS
-#######################################
-
-
-def check_if_cousins_matter_V1_directory(directory: Path):
-  """Will check if the given directory is a Cousins Matter V1.x project directory"""
-  make_sure = f"{ON_RED}Please make sure first you are in a cousins-matter V1.x directory before running this script{NC}"
-  global ENV_PATH
-  ENV_PATH = directory / ".env"
-  if not ENV_PATH.is_file():
-    error(10, "No .env file found in the directory.", make_sure)
-  if not (directory / "docker-compose.yml").is_file():
-    error(11, "No docker-compose.yml file found in the directory.", make_sure)
-  data_dir = directory / "data"
-  if not data_dir.is_dir():
-    error(12, "No data directory found in the directory.", make_sure)
-  if not (data_dir / "db.sqlite3").is_file():
-    error(13, "No db.sqlite3 file found in the data directory.", make_sure)
-  media_dir = directory / "media"
-  if not media_dir.is_dir():
-    error(14, "No media directory found in the directory.", make_sure)
-
-
-def check_permissions(directory: Path):
-  media_dir = directory / "media"
-  all_dirs = [media_dir] + [d for d in media_dir.rglob("*/")]
-  cur_uid = os.getuid()
-  warn = False
-  try:
-    for dir in all_dirs:
-      st = dir.stat()
-      if st.st_uid == 1000:
-        if (st.st_mode & stat.S_IWUSR) != stat.S_IWUSR:  # dir is not writable by user 1000
-          if cur_uid == st.st_uid or cur_uid == 0:  # current user is also 1000 or root, let's chmod
-            dir.chmod(st.st_mode | stat.S_IWUSR)
-          else:
-            warn = True
-            break
-      else:
-        warn = True
-        break
-  except Exception as ex:
-    error(14, f"Error while checking permissions: {ex}")
-  finally:
-    if warn:
-      warning(f"media directory {media_dir} and ALL its subdirectories must be owned and writable by user 1000")
-      warning("Please, run the 2 following commands before tryning to start Cousins Matter:")
-      print(f"{ON_WHITE}sudo chown -R 1000:1000 {media_dir}{NC}")
-      print(f"{ON_WHITE}sudo chmod -R u+w {media_dir}{NC}")
-
-
-def migrate_sqlite3_to_postgres(pg_pwd: str):
-  """Will run the database migration from sqlite3 to postgres"""
-  # Start postgres and wait for readiness
-  verbose("Starting postgres server...")
-  r = run(
-    ["docker", "compose", "up", "-d", "--wait", "--wait-timeout", "30", "postgres"],
-    check=False,
-  )
-  if r.returncode != 0:
-    run(["docker", "compose", "logs", "postgres"], check=False)
-    run(["docker", "compose", "down", "-v", "postgres"], check=False)
-    error(
-      17,
-      """Postgres failed to start, see error message above, try to fix it, then rerun this script""",
-    )
-  verbose("Postgres is ready, starting migration...")
-
-  # Run pgloader
-  arch = os.uname().machine
-  match arch:
-    case "aarch64":
-      pgloader_image = "ghcr.io/notagshen/pgloader-arm64:latest"
-    case "x86_64":
-      pgloader_image = "dimitri/pgloader:latest"
-    case _:
-      raise RuntimeError(f"Unsupported OS architecture: {arch}")
-
-  postgres_user = os.getenv("POSTGRES_USER") or "cousinsmatter"
-  postgres_db = os.getenv("POSTGRES_DB") or "cousinsmatter"
-  postgres_port = os.getenv("POSTGRES_PORT") or "5432"
-  r = run(
-    [
-      "docker",
-      "run",
-      "--entrypoint",
-      "pgloader",
-      "-v",
-      "./data:/data",
-      "--network",
-      "cousins_matter_network",
-      "--name",
-      "cousins-matter-pgloader",
-      pgloader_image,
-      "sqlite:///data/db.sqlite3",
-      f"postgresql://{postgres_user}:{mark_as_secret(pg_pwd)}@postgres:{postgres_port}/{postgres_db}",
-    ],
-    check=False,
-  )
-  if r.returncode != 0:
-    run(["docker", "down", "-v", "postgres"], check=False)
-    run(["docker", "rm", "-v", "cousins-matter-pgloader"], check=False)
-    error(
-      16,
-      """Database migration failed, see error message, try to fix it, then rerun this script""",
-    )
-
-  verbose("Database migration done, removing pgloader container...")
-  subprocess.run(["docker", "container", "rm", "cousins-matter-pgloader"], check=False)  # nosec B603, B607
-
-  print(f"""
-{ON_GREEN}Your database has now been migrated to postgres, you can start Cousins Matter with 'docker compose up -d'{NC}
-{ON_RED}IMPORTANT:{NC}
-{ON_WHITE}Don't remove the db.sqlite3 file until you have checked that the postgres database has been correctly
-initialized.{NC}
-Navigate in your site and check that all data is there.
-{ON_RED}TIP:{NC} You can also have a look at the migration log in the table above and check that the number of migrated
-rows is correct.
-Look specifically at 'members_member' (the number of members), 'galleries_gallery' (the number of galleries),
-'galleries_photo' (the number of photos), 'forum_post' (the number of forum posts), 'chat_chatroom' and 'chat_privatechatroom'
-(the number of public and private chat rooms), 'polls_poll' (the number of polls), 'classified_ads_classifiedad' (the number
-of classified ads), and 'troves_trove' (the number of \"treasures\") to make sure they are correct.
-If everything is correct, you can remove the db.sqlite3 file.
-As redis is now using a named volume, you can remove the redis data directory if you want to, and thus the whole data
-directory which is not needed anymore.
-""")
-
-
-def migrate_v1_v2(args):
-  """Migrates Cousins Matter from v1 to v2."""
-
-  directory = Path(args.directory).resolve()
-
-  # check docker is installed
-  require_docker()
-
-  verbose(f"{ON_WHITE}Migrating Cousins Matter from v1.x to v2...{NC}")
-  verbose(f"Checking if directory {directory} looks like a cousins-matter project...")
-
-  if not directory.exists() or not directory.is_dir():
-    error(1, f"Error: directory {directory} does not exist")
-
-  os.chdir(directory)
-
-  check_if_cousins_matter_V1_directory(directory)
-
-  check_cousins_matter_is_down(args.container_name)
-
-  check_permissions(directory)
-
-  # add the new needed postgres and redis passwords to .env
-  pg_pwd = create_pg_password()
-  create_redis_password()
-
-  verbose("Creating config and static directories...")
-  Path("config").mkdir(parents=True, exist_ok=True, mode=0o777)
-  Path("static").mkdir(parents=True, exist_ok=True, mode=0o777)
-
-  # verbose(f"Fixing permissions...")
-  # fix_permissions()
-
-  verbose("Downloading v2 scripts...")
-  download_V2_needed_files(directory, repo=args.github_repo, branch=args.branch, release=args.release)
-  write_manifest(directory, new_manifest(directory))
-
-  verbose("Rotating secrets...")
-  rotate_secrets()
-
-  verbose("Migrating database...")
-  migrate_sqlite3_to_postgres(pg_pwd)
-
-  verbose("Pulling new docker images...")
-  run(["docker", "compose", "pull"])
-
-
 ####################################
 # INSTALLATION FUNCTIONS
 ####################################
@@ -1120,39 +939,6 @@ manage_cousins_matter <command> -h""",
 
   # Subcommands
   subparsers = parser.add_subparsers(dest="command", required=True, help="command")
-
-  # Migrate subcommand
-  p_migrate = subparsers.add_parser(
-    "migrate-v1-v2",
-    help="""
-Migrates Cousins Matter from v1.x to v2: after some checks, migrates the sqlite3 database to postgres, downloads v2 files
-from GitHub, and rotates the secret key.
-    """,
-  )
-  p_migrate.add_argument(
-    "-d",
-    "--directory",
-    dest="directory",
-    default=os.getcwd(),
-    help="cousins-matter directory (default: current directory)",
-  )
-  p_migrate.add_argument(
-    "-b",
-    "--branch",
-    dest="branch",
-    default=None,
-    help="""
-branch to use (default: none, -r always takes precedence)""",
-  )
-  p_migrate.add_argument(
-    "-r",
-    "--release",
-    dest="release",
-    default=None,
-    help="""
-release to use (default: latest release, takes precedence over -b)""",
-  )
-  p_migrate.set_defaults(func=migrate_v1_v2)
 
   # Install subcommand
   p_install = subparsers.add_parser(

@@ -2,6 +2,7 @@
 
 ## 2026-12-09
 
+- Removed the obsolete `migrate-v1-v2` subcommand of `scripts/manage_cousins_matter.py`, its V1 directory/permission checks, the sqlite3-to-Postgres pgloader path, and the matching test (`scripts/tests/test_migrate_v1_v2.sh`, `check_after_migration.py`, `resources/cm-v1-tests.zip`). `install`, `upgrade`, `rotate-secrets` and `backup` remain.
 - `scripts/manage_cousins_matter.py upgrade` refreshes the files shipped by a release (`docker-compose.yml`, `env.example`, the nginx config and the script itself) before running `docker compose pull` and `docker compose up -d` (restarting nginx when its config changed). `install` and `upgrade` record each file's checksum in `.cousins-matter-manifest.json`; a pristine file is overwritten, a locally edited one is kept, and a conflict (edited locally and changed by the release) leaves the release version as `<file>.new` with instructions. `--dry-run` reports only, `--force` overwrites local edits. `.env` is never touched; missing keys from `env.example` are listed. See [Management Commands](/modules/management-commands.md).
 
 ## 2026-12-08

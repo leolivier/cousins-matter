@@ -4,7 +4,7 @@ title: Management Commands
 description: Inventory of the project's manage.py commands (check_okf, generate_test_data, import_test_data, delete_tenant, migrate_media_to_tenant_dirs) and the scripts/manage_cousins_matter.py operations
 tags: ["module", "management-commands"]
 status: draft
-stale_after: 2028-11-29
+stale_after: 2030-12-09
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -31,17 +31,29 @@ Commands provided by dependencies that matter operationally: `qcluster`,
 
 ## scripts/manage_cousins_matter.py (host CLI, not manage.py)
 
-Run inside the container/directory of a deployment; three subcommands:
+Run inside the container/directory of a deployment; four subcommands:
 
-- `install` — pre-flight checks (v1 directory leftovers, permissions),
+- `upgrade` — refreshes the files shipped by a release (`docker-compose.yml`,
+  `env.example`, the nginx config and this script) without clobbering local
+  edits, then runs `docker compose pull` and `docker compose up -d` (and
+  restarts nginx when its bind-mounted config changed). `install`
+  and `upgrade` record the checksum of each file they leave in place in
+  `.cousins-matter-manifest.json`: a file still matching that checksum is
+  overwritten, a locally edited one is kept, and when the release changed it
+  too the release version is written next to it as `<file>.new` for the
+  operator to merge. Without a manifest (an install predating it) every
+  differing file is treated as locally edited; `--force` overwrites them and
+  `--dry-run` only reports. `.env` is never touched; the command lists keys
+  that `env.example` declares but `.env` lacks. Pass `-r` when the image is
+  pinned with `COUSINS_MATTER_IMAGE`, so the files match the running release.
+- `install` — pre-flight checks (containers down, empty target directory),
   downloads a few files from GitHub, generates/rotates `SECRET_KEY` and the
   Postgres password if missing, creates directories with the right
   permissions, then opens an editor on `.env` after a countdown.
 - `rotate-secrets` — rotates `SECRET_KEY` and appends the old one to
   `PREVIOUS_SECRET_KEYS` in `.env`.
-- `migrate-v1-v2` — migrates a v1.x install to v2: checks, converts the
-  sqlite3 database to Postgres, downloads v2 files from GitHub and rotates
-  the secret key.
+- `backup` — dumps, verifies and prunes the database, and uploads it when an
+  S3 bucket is configured; see [Database Backups](/ops/backups.md).
 
 `scripts/entrypoint.py` is the container init (atomic first-run lock, wait
 for DB, `migrate`, `collectstatic`, `check --deploy`, superuser creation

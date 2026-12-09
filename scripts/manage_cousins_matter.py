@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -8,10 +9,11 @@ import secrets
 import shutil
 import string
 import subprocess  # nosec B404
-import stat
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
+from typing import NoReturn
 from urllib.request import Request, urlopen
 from pathlib import Path
 
@@ -22,6 +24,20 @@ ON_GREEN = "\x1b[42m\x1b[1;37m"
 ON_WHITE = "\x1b[47m\x1b[1;30m"
 NC = "\x1b[0m"
 ENV_PATH = Path(".env")  # set correctly with directory in functions
+
+# Files shipped by a release and refreshed by 'upgrade'. .env is never touched.
+DEPLOYMENT_FILES = (
+  "docker-compose.yml",
+  "env.example",
+  "config/nginx/nginx.conf",
+  "config/nginx/nginx.d/errors/413.html",
+)
+SCRIPT_FILE = "scripts/manage_cousins_matter.py"
+MANAGED_FILES = (*DEPLOYMENT_FILES, SCRIPT_FILE)
+
+# Checksums of the files install/upgrade left in place: the only way to tell a
+# user edit from a pristine file.
+MANIFEST_NAME = ".cousins-matter-manifest.json"
 
 VERBOSE = True
 
@@ -46,7 +62,7 @@ def warning(*msg: str) -> None:
   print(f"{ON_RED}{' '.join(hide_if_secret(m) for m in msg)}{NC}", file=sys.stderr)
 
 
-def error(code: int, *msg: str) -> None:
+def error(code: int, *msg: str) -> NoReturn:
   """Will print the given message to stderr and exit with the given code"""
   warning(*msg)
   sys.exit(code)
@@ -80,10 +96,6 @@ def strip_quotes(s: str) -> str:
 
 
 SECRET_MARK_PATTERN = re.compile(r"##!(.*?)!##", re.S)
-
-
-def mark_as_secret(string: str) -> str:
-  return f"##!{string}!##"
 
 
 def hide_if_secret(string: str) -> str:
@@ -269,21 +281,13 @@ def download_V2_needed_files(
   release: str | None,
   local_files: bool = False,
 ):
-  files_to_download = [
-    ("docker-compose.yml", directory / "docker-compose.yml"),
-    ("env.example", directory / "env.example"),
-    ("config/nginx/nginx.conf", directory / "config" / "nginx" / "nginx.conf"),
-    (
-      "config/nginx/nginx.d/errors/413.html",
-      directory / "config" / "nginx" / "nginx.d" / "errors" / "413.html",
-    ),
-  ]
   root = Path(__file__).resolve().parents[1]
   if local_files:
     # CI runs from a checkout of the tested ref: use its files instead of
     # downloading (the tested repo may be private, which raw GitHub cannot
     # serve unauthenticated) and test the code actually being built.
-    for rel, dest in files_to_download:
+    for rel in DEPLOYMENT_FILES:
+      dest = directory / rel
       source = root / rel
       if not source.is_file():
         error(1, f"Local file {rel} not found in the checkout {root}")
@@ -292,7 +296,8 @@ def download_V2_needed_files(
       shutil.copy(source, dest)
   else:
     base_url = get_github_base_url(repo, branch, release)
-    for rel, dest in files_to_download:
+    for rel in DEPLOYMENT_FILES:
+      dest = directory / rel
       if local := local_checkout_file(rel, branch):
         verbose(f"Using local {rel} from {local}")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -306,6 +311,98 @@ def download_V2_needed_files(
     shutil.copy(__file__, script_dir)
   except shutil.SameFileError:
     pass
+
+
+def file_hash(path: Path) -> str | None:
+  """sha256 of the file, None when it does not exist"""
+  return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def read_manifest(directory: Path) -> dict:
+  """Deployment manifest written by install/upgrade; empty when absent or unreadable"""
+  try:
+    return json.loads((directory / MANIFEST_NAME).read_text(encoding="utf-8"))
+  except FileNotFoundError:
+    return {}
+  except Exception as ex:
+    warning(f"Ignoring unreadable {MANIFEST_NAME}: {ex}")
+    return {}
+
+
+def write_manifest(directory: Path, manifest: dict) -> None:
+  try:
+    (directory / MANIFEST_NAME).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+  except Exception as ex:
+    error(1, f"Failed to write {directory / MANIFEST_NAME}: {ex}")
+
+
+def new_manifest(directory: Path) -> dict:
+  """Manifest for the files currently in place: all pristine as installed"""
+  files = {}
+  for rel in MANAGED_FILES:
+    if h := file_hash(directory / rel):
+      files[rel] = {"applied": h, "upstream": h}
+  return {"version": 1, "files": files}
+
+
+def file_action(local_hash: str | None, upstream_hash: str, entry: dict) -> str:
+  """How to treat one managed file: up-to-date, updated, kept, conflict or missing.
+
+  A file is safe to overwrite only when it is still the version we installed
+  (entry['applied']): any local edit wins over the release version.
+  """
+  if local_hash is not None and local_hash == upstream_hash:
+    return "up-to-date"
+  if local_hash is None:
+    return "missing"
+  if local_hash == entry.get("applied"):
+    return "updated"
+  if upstream_hash == entry.get("upstream"):
+    return "kept"
+  return "conflict"
+
+
+def merge_managed_files(
+  directory: Path, staged: Path, manifest: dict, force: bool = False, apply: bool = True
+) -> dict[str, str]:
+  """Apply the staged release files to the deployment; returns {relative path: status}"""
+  files = manifest.setdefault("files", {})
+  statuses = {}
+  for rel in MANAGED_FILES:
+    source = staged / rel
+    target = directory / rel
+    upstream_hash = file_hash(source)
+    if upstream_hash is None:
+      error(1, f"{rel} was not downloaded")
+    local_hash = file_hash(target)
+    entry = files.get(rel) or {}
+    if rel == "env.example" and local_hash is None:
+      # install consumes the template (it becomes .env): restore it so the
+      # operator can compare and so missing_env_keys() has a reference
+      status = "updated"
+    else:
+      status = file_action(local_hash, upstream_hash, entry)
+    if force and status in ("updated", "kept", "conflict", "missing"):
+      status = "updated"
+    statuses[rel] = status
+    if not apply:
+      continue
+    if status == "updated":
+      target.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copy(source, target)
+      files[rel] = {"applied": upstream_hash, "upstream": upstream_hash}
+    elif status == "up-to-date":
+      files[rel] = {"applied": upstream_hash, "upstream": upstream_hash}
+    else:  # kept, conflict or missing
+      if status != "kept":
+        # local edit (or removal) wins: leave the release version next to it
+        new_file = target.with_name(target.name + ".new")
+        new_file.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(source, new_file)
+      # keep the hash of the last version we wrote so the local edit keeps
+      # winning when a later release changes the same file
+      files[rel] = {**entry, "upstream": upstream_hash}
+  return statuses
 
 
 def check_cousins_matter_is_down(container_name: str):
@@ -547,178 +644,96 @@ def backup(args: argparse.Namespace) -> int:
 
 
 #######################################
-#  V1.X TO V2 MIGRATION FUNCTIONS
+#  UPGRADE
 #######################################
 
+STATUS_LABELS = {
+  "up-to-date": "already up to date",
+  "updated": "updated",
+  "kept": "kept (modified locally, unchanged in the release)",
+  "conflict": "kept (modified locally, changed by the release)",
+  "missing": "missing locally",
+}
 
-def check_if_cousins_matter_V1_directory(directory: Path):
-  """Will check if the given directory is a Cousins Matter V1.x project directory"""
-  make_sure = f"{ON_RED}Please make sure first you are in a cousins-matter V1.x directory before running this script{NC}"
+
+def missing_env_keys(directory: Path, example: Path) -> list[str]:
+  """Keys declared in env.example but absent from .env, to suggest after an upgrade"""
+  env = directory / ".env"
+  if not example.is_file() or not env.is_file():
+    return []
+
+  def keys(path: Path) -> set[str]:
+    return {m.group(1) for line in path.read_text(encoding="utf-8").splitlines() if (m := ENV_LINE_PATTERN.match(line))}
+
+  return sorted(keys(example) - keys(env))
+
+
+def report_upgrade(directory: Path, example: Path, statuses: dict[str, str], dry_run: bool) -> None:
+  lines = ["Deployment files" + (" (dry run, nothing written):" if dry_run else ":")]
+  lines += [f"  {rel}: {STATUS_LABELS[status]}" for rel, status in statuses.items()]
+  print(framed("\n".join(lines)))
+  if missing := missing_env_keys(directory, example):
+    print(framed("env.example declares variables missing from .env:\n" + "\n".join(f"  {key}" for key in missing)))
+  if any(status in ("conflict", "missing") for status in statuses.values()):
+    if dry_run:
+      print(framed("Run again without --dry-run to write the release version of these files next to them as .new."))
+    else:
+      print(
+        framed("""The release version of these files was written next to them as .new. Compare it with
+the original (e.g. 'diff -u docker-compose.yml docker-compose.yml.new'), merge what you need, then delete the .new file.""")
+      )
+
+
+def stage_release_files(staged: Path, repo: str, branch: str | None, release: str | None) -> None:
+  """Download the managed files of a release into staged/, from the checkout when possible"""
+  base_url = get_github_base_url(repo, branch, release)
+  for rel in MANAGED_FILES:
+    dest = staged / rel
+    if local := local_checkout_file(rel, branch):
+      verbose(f"Using local {rel} from {local}")
+      dest.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copy(local, dest)
+    else:
+      download_github_file(rel, dest, base_url)
+
+
+def upgrade(args):
+  """Refresh the deployment files from a release without clobbering local edits"""
+  require_docker()
+  directory = Path(args.directory or os.getcwd()).resolve()
   global ENV_PATH
   ENV_PATH = directory / ".env"
-  if not ENV_PATH.is_file():
-    error(10, "No .env file found in the directory.", make_sure)
   if not (directory / "docker-compose.yml").is_file():
-    error(11, "No docker-compose.yml file found in the directory.", make_sure)
-  data_dir = directory / "data"
-  if not data_dir.is_dir():
-    error(12, "No data directory found in the directory.", make_sure)
-  if not (data_dir / "db.sqlite3").is_file():
-    error(13, "No db.sqlite3 file found in the data directory.", make_sure)
-  media_dir = directory / "media"
-  if not media_dir.is_dir():
-    error(14, "No media directory found in the directory.", make_sure)
-
-
-def check_permissions(directory: Path):
-  media_dir = directory / "media"
-  all_dirs = [media_dir] + [d for d in media_dir.rglob("*/")]
-  cur_uid = os.getuid()
-  warn = False
-  try:
-    for dir in all_dirs:
-      st = dir.stat()
-      if st.st_uid == 1000:
-        if (st.st_mode & stat.S_IWUSR) != stat.S_IWUSR:  # dir is not writable by user 1000
-          if cur_uid == st.st_uid or cur_uid == 0:  # current user is also 1000 or root, let's chmod
-            dir.chmod(st.st_mode | stat.S_IWUSR)
-          else:
-            warn = True
-            break
-      else:
-        warn = True
-        break
-  except Exception as ex:
-    error(14, f"Error while checking permissions: {ex}")
-  finally:
-    if warn:
-      warning(f"media directory {media_dir} and ALL its subdirectories must be owned and writable by user 1000")
-      warning("Please, run the 2 following commands before tryning to start Cousins Matter:")
-      print(f"{ON_WHITE}sudo chown -R 1000:1000 {media_dir}{NC}")
-      print(f"{ON_WHITE}sudo chmod -R u+w {media_dir}{NC}")
-
-
-def migrate_sqlite3_to_postgres(pg_pwd: str):
-  """Will run the database migration from sqlite3 to postgres"""
-  # Start postgres and wait for readiness
-  verbose("Starting postgres server...")
-  r = run(
-    ["docker", "compose", "up", "-d", "--wait", "--wait-timeout", "30", "postgres"],
-    check=False,
-  )
-  if r.returncode != 0:
-    run(["docker", "compose", "logs", "postgres"], check=False)
-    run(["docker", "compose", "down", "-v", "postgres"], check=False)
-    error(
-      17,
-      """Postgres failed to start, see error message above, try to fix it, then rerun this script""",
-    )
-  verbose("Postgres is ready, starting migration...")
-
-  # Run pgloader
-  arch = os.uname().machine
-  match arch:
-    case "aarch64":
-      pgloader_image = "ghcr.io/notagshen/pgloader-arm64:latest"
-    case "x86_64":
-      pgloader_image = "dimitri/pgloader:latest"
-    case _:
-      raise RuntimeError(f"Unsupported OS architecture: {arch}")
-
-  postgres_user = os.getenv("POSTGRES_USER") or "cousinsmatter"
-  postgres_db = os.getenv("POSTGRES_DB") or "cousinsmatter"
-  postgres_port = os.getenv("POSTGRES_PORT") or "5432"
-  r = run(
-    [
-      "docker",
-      "run",
-      "--entrypoint",
-      "pgloader",
-      "-v",
-      "./data:/data",
-      "--network",
-      "cousins_matter_network",
-      "--name",
-      "cousins-matter-pgloader",
-      pgloader_image,
-      "sqlite:///data/db.sqlite3",
-      f"postgresql://{postgres_user}:{mark_as_secret(pg_pwd)}@postgres:{postgres_port}/{postgres_db}",
-    ],
-    check=False,
-  )
-  if r.returncode != 0:
-    run(["docker", "down", "-v", "postgres"], check=False)
-    run(["docker", "rm", "-v", "cousins-matter-pgloader"], check=False)
-    error(
-      16,
-      """Database migration failed, see error message, try to fix it, then rerun this script""",
-    )
-
-  verbose("Database migration done, removing pgloader container...")
-  subprocess.run(["docker", "container", "rm", "cousins-matter-pgloader"], check=False)  # nosec B603, B607
-
-  print(f"""
-{ON_GREEN}Your database has now been migrated to postgres, you can start Cousins Matter with 'docker compose up -d'{NC}
-{ON_RED}IMPORTANT:{NC}
-{ON_WHITE}Don't remove the db.sqlite3 file until you have checked that the postgres database has been correctly
-initialized.{NC}
-Navigate in your site and check that all data is there.
-{ON_RED}TIP:{NC} You can also have a look at the migration log in the table above and check that the number of migrated
-rows is correct.
-Look specifically at 'members_member' (the number of members), 'galleries_gallery' (the number of galleries),
-'galleries_photo' (the number of photos), 'forum_post' (the number of forum posts), 'chat_chatroom' and 'chat_privatechatroom'
-(the number of public and private chat rooms), 'polls_poll' (the number of polls), 'classified_ads_classifiedad' (the number
-of classified ads), and 'troves_trove' (the number of \"treasures\") to make sure they are correct.
-If everything is correct, you can remove the db.sqlite3 file.
-As redis is now using a named volume, you can remove the redis data directory if you want to, and thus the whole data
-directory which is not needed anymore.
-""")
-
-
-def migrate_v1_v2(args):
-  """Migrates Cousins Matter from v1 to v2."""
-
-  directory = Path(args.directory).resolve()
-
-  # check docker is installed
-  require_docker()
-
-  verbose(f"{ON_WHITE}Migrating Cousins Matter from v1.x to v2...{NC}")
-  verbose(f"Checking if directory {directory} looks like a cousins-matter project...")
-
-  if not directory.exists() or not directory.is_dir():
-    error(1, f"Error: directory {directory} does not exist")
-
+    error(1, f"{directory} does not look like a Cousins Matter deployment (no docker-compose.yml)")
+  if not ENV_PATH.is_file():
+    error(1, f"{ENV_PATH} not found, run this command from the deployment directory")
   os.chdir(directory)
 
-  check_if_cousins_matter_V1_directory(directory)
+  manifest = read_manifest(directory)
+  with tempfile.TemporaryDirectory(prefix="cmm-upgrade-") as tmp:
+    staged = Path(tmp)
+    stage_release_files(staged, args.github_repo, args.branch, args.release)
+    statuses = merge_managed_files(directory, staged, manifest, force=args.force, apply=not args.dry_run)
+    if not args.dry_run:
+      write_manifest(directory, manifest)
+    report_upgrade(directory, staged / "env.example", statuses, dry_run=args.dry_run)
+  if args.dry_run:
+    return
 
-  check_cousins_matter_is_down(args.container_name)
-
-  check_permissions(directory)
-
-  # add the new needed postgres and redis passwords to .env
-  pg_pwd = create_pg_password()
-  create_redis_password()
-
-  verbose("Creating config and static directories...")
-  Path("config").mkdir(parents=True, exist_ok=True, mode=0o777)
-  Path("static").mkdir(parents=True, exist_ok=True, mode=0o777)
-
-  # verbose(f"Fixing permissions...")
-  # fix_permissions()
-
-  verbose("Downloading v2 scripts...")
-  download_V2_needed_files(directory, repo=args.github_repo, branch=args.branch, release=args.release)
-
-  verbose("Rotating secrets...")
-  rotate_secrets()
-
-  verbose("Migrating database...")
-  migrate_sqlite3_to_postgres(pg_pwd)
-
-  verbose("Pulling new docker images...")
-  run(["docker", "compose", "pull"])
+  verbose("Pulling images...")
+  if run(["docker", "compose", "pull"], check=False).returncode != 0:
+    error(
+      1, "docker compose pull failed; files were updated, fix the error then run 'docker compose pull && docker compose up -d'"
+    )
+  verbose("Starting containers...")
+  if run(["docker", "compose", "up", "-d"], check=False).returncode != 0:
+    error(1, "docker compose up -d failed; files were updated, fix the error then run 'docker compose up -d'")
+  # the nginx config is bind-mounted: up -d does not reload it
+  if any(status == "updated" for rel, status in statuses.items() if rel.startswith("config/nginx/")):
+    verbose("Restarting nginx...")
+    if run(["docker", "compose", "restart", "nginx"], check=False).returncode != 0:
+      warning("nginx could not be restarted; run 'docker compose restart nginx' to apply the new configuration")
+  print(framed("Cousins Matter upgraded. Check the logs with 'docker compose logs -f'"))
 
 
 ####################################
@@ -830,6 +845,7 @@ def install_cousins_matter(args):
   if not args.review_environment:
     # Normal install: download files
     download_V2_needed_files(directory, args.github_repo, args.branch, args.release, local_files=args.local_files)
+    write_manifest(directory, new_manifest(directory))
 
     # Create .env from env.example if .env is missing
     verbose("Creating .env from env.example...")
@@ -924,39 +940,6 @@ manage_cousins_matter <command> -h""",
 
   # Subcommands
   subparsers = parser.add_subparsers(dest="command", required=True, help="command")
-
-  # Migrate subcommand
-  p_migrate = subparsers.add_parser(
-    "migrate-v1-v2",
-    help="""
-Migrates Cousins Matter from v1.x to v2: after some checks, migrates the sqlite3 database to postgres, downloads v2 files
-from GitHub, and rotates the secret key.
-    """,
-  )
-  p_migrate.add_argument(
-    "-d",
-    "--directory",
-    dest="directory",
-    default=os.getcwd(),
-    help="cousins-matter directory (default: current directory)",
-  )
-  p_migrate.add_argument(
-    "-b",
-    "--branch",
-    dest="branch",
-    default=None,
-    help="""
-branch to use (default: none, -r always takes precedence)""",
-  )
-  p_migrate.add_argument(
-    "-r",
-    "--release",
-    dest="release",
-    default=None,
-    help="""
-release to use (default: latest release, takes precedence over -b)""",
-  )
-  p_migrate.set_defaults(func=migrate_v1_v2)
 
   # Install subcommand
   p_install = subparsers.add_parser(
@@ -1061,6 +1044,49 @@ Dump, verify and prune the database from the host, then upload it when an S3 buc
     help="object prefix (default: BACKUP_S3_PREFIX or db-backups)",
   )
   p_backup.set_defaults(func=backup)
+
+  # Upgrade subcommand
+  p_upgrade = subparsers.add_parser(
+    "upgrade",
+    help="""
+Refresh docker-compose.yml, env.example, the nginx config and this script from a release without
+overwriting local edits, then pull the images and restart the containers. Files edited locally and
+changed by the release are left in place and the release version is written next to them as .new""",
+  )
+  p_upgrade.add_argument(
+    "-d",
+    "--directory",
+    dest="directory",
+    default=os.getcwd(),
+    help="Cousins Matter directory (default: current directory)",
+  )
+  p_upgrade.add_argument(
+    "-b",
+    "--branch",
+    dest="branch",
+    default=None,
+    help="branch to use (default: none, -r always takes precedence)",
+  )
+  p_upgrade.add_argument(
+    "-r",
+    "--release",
+    dest="release",
+    default=None,
+    help="release to use (default: latest release, takes precedence over -b)",
+  )
+  p_upgrade.add_argument(
+    "--dry-run",
+    dest="dry_run",
+    action="store_true",
+    help="download and report what would change, write nothing, do not pull or restart",
+  )
+  p_upgrade.add_argument(
+    "--force",
+    dest="force",
+    action="store_true",
+    help="overwrite locally modified files too (.env is never touched)",
+  )
+  p_upgrade.set_defaults(func=upgrade)
 
   # Parse and execution
   args = parser.parse_args(argv)

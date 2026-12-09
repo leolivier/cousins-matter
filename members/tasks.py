@@ -17,6 +17,8 @@ from django.utils.translation import (
 )
 from django.core.files import File
 
+from tenants.models import Tenant
+from tenants.scoping import tenant_context
 from tenants.storage import tenant_path
 
 from .models import (
@@ -313,8 +315,16 @@ def create_member(context: ImportContext, row_data: MemberImportData):
   row_data.current_member.password = generate_random_string(16)
 
 
-@transaction.atomic
 def import_row(context: ImportContext, csv_row: dict):
+  # The Q worker has no request/middleware: activate the importer's tenant for
+  # the tenant-scoped manager and the RLS backstop. Without it, imported members
+  # fall back to the default tenant and the write is rejected by RLS.
+  with tenant_context(Tenant(pk=context.tenant_id) if context.tenant_id else None):
+    return _import_row(context, csv_row)
+
+
+@transaction.atomic
+def _import_row(context: ImportContext, csv_row: dict):
   # the whole row (member create/update, address, final save) commits together or not at all,
   # so a failing row never leaves a member without its address or half-updated fields
   if context.lang:

@@ -4,7 +4,7 @@ title: Pages
 description: Pages app (`pages`) — minimal CMS on top of django.contrib.flatpages, with publish/private URL conventions, menu/tree template tags and a predefined-pages import; documented in apps/pages.md
 tags: ["app", "pages"]
 status: draft
-stale_after: 2028-11-13
+stale_after: 2028-12-07
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-10T00:00:00Z }
 ---
 
@@ -40,8 +40,11 @@ check scoped to the edited page's tenant — the stock check queries the
 global `django_flatpage` table and would reject the update because
 another tenant owns the same URL on the shared `SITE_ID` site.
 Each new tenant gets its own copy of the
-predefined pages via `pages.services.seed_tenant_pages`, called from
-the signup and `TenantCreateView` flows.
+predefined pages via `pages.services.seed_tenant_pages` (called by the
+`Tenant` post_save hook, so every creation path is covered). The seed
+runs inside `tenant_context(tenant)`: it fires while the caller is still
+unscoped (anonymous signup), where the RLS backstop would reject the
+`pages_flatpage` inserts.
 
 ## Model (pages/models.py)
 
@@ -66,8 +69,11 @@ the signup and `TenantCreateView` flows.
 Publication is driven by the page **URL prefix**, not a boolean flag:
 
 - `/publish/...` (`MENU_PAGE_URL_PREFIX`) — public pages, rendered as
-  the navbar menu by the `pages_menu` tag. `pages_menu_tree` exposes the
-  same tree to templates that render their own dropdown (the navbar brand).
+  the navbar menu by the `pages_menu` tag, siblings in URL order
+  (`build_pages_tree` orders explicitly: the tenant `FlatPage` is
+  multi-table-inherited and does not inherit Django's `Meta.ordering`).
+  `pages_menu_tree` exposes the same tree to templates that render their own
+  dropdown (the navbar brand).
 - `/private/...` (`PRIVATE_PAGE_URL_PREFIX`) — private pages, shown in
   a separate "Private" section; combine with flatpages'
   `registration_required` to demand login.

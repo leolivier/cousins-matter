@@ -4,7 +4,7 @@ Django basic settings for cousinsmatter project.
 
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 import environ
 from django.utils.csp import CSP
@@ -26,6 +26,8 @@ SECRET_KEY = env.str("SECRET_KEY")
 SECRET_KEY_FALLBACKS = env.list("PREVIOUS_SECRET_KEYS", default=[])
 
 DARK_MODE = env.bool("DARK_MODE", False)
+# Deployment-wide extra CSS; families override it from their settings page.
+THEME_CSS = env.str("THEME_CSS", default="")
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
@@ -40,6 +42,30 @@ MEDIA_URL = f"/protected_{MEDIA_REL}/"
 
 PUBLIC_MEDIA_ROOT = MEDIA_ROOT / "public"
 PUBLIC_MEDIA_URL = f"/public_{MEDIA_REL}/"
+
+_MEDIA_STORAGE = env.str("MEDIA_STORAGE", default=None)
+_MEDIA_STORAGE_OPTIONS = env.json("MEDIA_STORAGE_OPTIONS", default={})
+if _MEDIA_STORAGE and "s3" in _MEDIA_STORAGE.lower():
+  # Cloudflare R2 (and other S3-compatible stores) only accept SigV4. Without
+  # a region, botocore signs *presigned* URLs with SigV2 even though uploads
+  # use SigV4, so media reads fail with "SigV2 authorization is not supported".
+  _MEDIA_STORAGE_OPTIONS.setdefault("signature_version", "s3v4")
+
+# Origins the browser loads media from: /protected_media/ redirects to the
+# backend's own URL (presigned for S3/R2), so the CSP below must allow the
+# storage origin in img-src/media-src or the redirected image/video is blocked.
+_MEDIA_ORIGINS: list[str] = []
+for _media_key in ("custom_domain", "endpoint_url"):
+  _media_value = str(_MEDIA_STORAGE_OPTIONS.get(_media_key) or "")
+  if not _media_value:
+    continue
+  if _media_key == "custom_domain":
+    _origin = _media_value if "://" in _media_value else f"https://{_media_value}"
+  else:
+    _endpoint = urlsplit(_media_value)
+    _origin = f"{_endpoint.scheme}://{_endpoint.netloc}" if _endpoint.scheme and _endpoint.netloc else ""
+  if _origin and _origin not in _MEDIA_ORIGINS:
+    _MEDIA_ORIGINS.append(_origin)
 
 SITE_NAME = env.str("SITE_NAME", default="Cousins Matter")
 SITE_DOMAIN = env.str("SITE_DOMAIN", None)
@@ -89,8 +115,11 @@ _CSP_POLICY: dict[str, list[str]] = {
   # External sheets are still restricted to 'self'. The nonce="{{csp_nonce}}"
   # attributes left on <style> tags become no-ops but are harmless.
   "style-src": [CSP.SELF, CSP.UNSAFE_INLINE],
-  "img-src": [CSP.SELF, "data:"],
+  "img-src": [CSP.SELF, "data:", *_MEDIA_ORIGINS],
   "font-src": [CSP.SELF],
+  # <video>/<audio> (galleries, troves) redirect to the same storage origin;
+  # without this directive they fall back to default-src and are blocked.
+  "media-src": [CSP.SELF, *_MEDIA_ORIGINS],
   # ws/wss for the chat WebSocket (chat/consumers.py); htmx requests are same-origin
   "connect-src": [CSP.SELF, "ws:", "wss:"],
   "frame-ancestors": [CSP.NONE],
@@ -100,6 +129,13 @@ _CSP_POLICY: dict[str, list[str]] = {
   "base-uri": [CSP.SELF],
   "object-src": [CSP.NONE],
 }
+
+# Deployments that embed external widgets (Turnstile, analytics, …) extend the
+# policy without editing it: CSP_EXTRA_<DIRECTIVE>=<sources>, comma-separated,
+# e.g. CSP_EXTRA_SCRIPT_SRC=https://widget.example
+for _directive in _CSP_POLICY:
+  _csp_env = f"CSP_EXTRA_{_directive.upper().replace('-', '_')}"
+  _CSP_POLICY[_directive].extend(env.list(_csp_env, default=[]))
 
 # Enforced policy: violations are blocked by the browser.
 SECURE_CSP: dict[str, list[str]] = _CSP_POLICY
@@ -147,10 +183,10 @@ STORAGES: dict[str, Any] = {
       "base_url": MEDIA_URL,
     },
   }
-  if env.str("MEDIA_STORAGE", default=None) is None
+  if _MEDIA_STORAGE is None
   else {
-    "BACKEND": env.str("MEDIA_STORAGE"),
-    "OPTIONS": env.json("MEDIA_STORAGE_OPTIONS", default={}),
+    "BACKEND": _MEDIA_STORAGE,
+    "OPTIONS": _MEDIA_STORAGE_OPTIONS,
   },
 }
 

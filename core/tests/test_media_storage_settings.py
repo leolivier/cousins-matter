@@ -48,6 +48,22 @@ class MediaStorageSettingsTest(SimpleTestCase):
       importlib.reload(base)
       try:
         self.assertTrue(issubclass(default_backend(), S3Storage))
-        self.assertEqual(base.STORAGES["default"]["OPTIONS"], {"bucket_name": "test-bucket"})
+        # R2 and friends reject SigV2 presigned URLs; the default is SigV4
+        self.assertEqual(
+          base.STORAGES["default"]["OPTIONS"],
+          {"bucket_name": "test-bucket", "signature_version": "s3v4"},
+        )
+      finally:
+        importlib.reload(base)
+
+  def test_explicit_s3_signature_version_is_preserved(self):
+    env = {
+      "MEDIA_STORAGE": "storages.backends.s3.S3Storage",
+      "MEDIA_STORAGE_OPTIONS": '{"bucket_name": "test-bucket", "signature_version": "s3"}',
+    }
+    with mock.patch.dict(os.environ, env), mock.patch.object(base.environ.Env, "read_env"):
+      importlib.reload(base)
+      try:
+        self.assertEqual(base.STORAGES["default"]["OPTIONS"]["signature_version"], "s3")
       finally:
         importlib.reload(base)

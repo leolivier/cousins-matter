@@ -4,7 +4,7 @@ title: Tenants
 description: Shared-schema multi-tenancy — Tenant/TenantSettings models, thread-local scoping, TenantMiddleware, RLS hardening, per-tenant settings and authz helpers
 tags: ["app", "tenants"]
 status: draft
-stale_after: 2028-06-06
+stale_after: 2028-12-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -91,7 +91,9 @@ Two words, two levels:
   API (filesystem or S3/Dropbox); shared by gallery moves and the command.
 - `manage.py migrate_media_to_tenant_dirs [--dry-run]` moves files uploaded
   before the feature to `<slug>/…` and rewrites the DB columns; idempotent,
-  and a no-op when the flag is off.
+  and a no-op when the flag is off. The command runs unscoped, so each row's
+  UPDATE is wrapped in `tenant_context(obj.tenant)` — otherwise the RLS
+  `tenant_update` policy silently drops the rewrite.
 
 ## TenantMiddleware (tenants/middleware.py)
 
@@ -199,9 +201,11 @@ tenants through the shared cache.
   `PUBLIC_MEDIA_URL` string, so the navbar, context processor and the
   directory PDF (`members/services/directory.py`) all resolve it; the clear
   checkbox drops the override and file, falling back to the global
-  `SITE_LOGO`. POST is multipart; only delta overrides are persisted by
-  `save()` (an untouched logo field returns the effective value, never
-  `None`).
+  `SITE_LOGO`. `theme_css` is a textarea stored in the same overrides dict
+  (64 KB max, `</style>` rejected because it is inlined unescaped in every
+  page through the `settings` context processor). POST is multipart; only
+  delta overrides are persisted by `save()` (an untouched logo field returns
+  the effective value, never `None`).
 - list / `create/` / `<slug>/toggle-active/` / `<slug>/delete/` —
   `TenantListView`, `TenantCreateView`, `TenantToggleActiveView`,
   `TenantDeleteView` (tenants/views/views_manage.py): platform-superuser only
@@ -212,7 +216,12 @@ tenants through the shared cache.
 Deletion goes through `tenants.services.delete_tenant`, which refuses the
 system tenant and still-active tenants (deactivate first), deletes the
 tenant's members explicitly (`Member.tenant` is `PROTECT`) and lets
-tenant-scoped rows cascade; it returns the number of members removed.
+tenant-scoped rows cascade; it returns the number of members removed. The
+shared service scopes the RLS session to the deleted tenant before the
+deletes: the management view is a superuser (RLS bypass), but
+`manage.py delete_tenant` runs as the runtime role with no session tenant,
+where the member DELETE would remove nothing and the tenant cascade would
+raise `ProtectedError`.
 
 ## Family data export (tenants/views/views_export.py, tenants/tasks.py)
 

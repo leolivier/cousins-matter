@@ -4,7 +4,7 @@ title: Architecture
 description: How the Django project is wired — settings selection, middleware, ASGI/Channels, static and media serving, Docker topology
 tags: [architecture, settings, asgi, docker]
 status: draft
-stale_after: 2027-11-23
+stale_after: 2028-12-07
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -57,7 +57,9 @@ active chain:
 
 1. `django.middleware.security.SecurityMiddleware`
 2. `django.middleware.csp.ContentSecurityPolicyMiddleware` (policy built in
-   `config/settings/base.py`: `SECURE_CSP` enforced, `SECURE_CSP_REPORT_ONLY` during rollout)
+   `config/settings/base.py`: `SECURE_CSP` enforced, `SECURE_CSP_REPORT_ONLY` during rollout;
+   a deployment adds external origins per directive with `CSP_EXTRA_<DIRECTIVE>`, e.g.
+   `CSP_EXTRA_SCRIPT_SRC`)
 3. `whitenoise.middleware.WhiteNoiseMiddleware`
 4. sessions, locale, CORS, common, CSRF, authentication
 5. `allauth.account.middleware.AccountMiddleware`
@@ -146,9 +148,8 @@ would still hand the broker and the session cache to anyone who can reach the VP
 is bound to the host; put a firewall in front of it anyway.
 
 `scripts/entrypoint.py` initializes the app container: it takes a leadership lock in Redis,
-checks `.env`/`SECRET_KEY`, and on first run creates media directories and `theme.css`, then
-runs `migrate`, `collectstatic`, creates the superuser from env vars, and finally execs the
-container command.
+checks `.env`/`SECRET_KEY`, then runs `migrate`, `collectstatic`, creates the superuser from
+env vars, and finally execs the container command.
 
 # See also
 

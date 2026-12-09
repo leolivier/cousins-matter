@@ -31,6 +31,8 @@ _PDF_SIZES = ("A4", "letter")
 _LOGO_DIR = "logos"
 # ponytail: 512KB fixed; move to env.int("SITE_LOGO_MAX_SIZE") in base.py if a family ever needs more
 _LOGO_MAX_SIZE = 512 * 1024
+# The CSS is inlined in every page of the family, so keep it small.
+_THEME_CSS_MAX_SIZE = 64 * 1024
 
 
 class _LogoValue:
@@ -71,6 +73,12 @@ class TenantSettingsForm(forms.Form):
   site_footer = forms.CharField(label=_("Footer text"), max_length=500, required=False)
   pdf_size = forms.ChoiceField(label=_("PDF page size"), choices=[(s, s) for s in _PDF_SIZES])
   dark_mode = forms.BooleanField(label=_("Dark mode by default"), required=False)
+  theme_css = forms.CharField(
+    label=_("Theme CSS"),
+    required=False,
+    widget=forms.Textarea(attrs={"rows": 10, "class": "textarea"}),
+    help_text=_("Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use the deployment default."),
+  )
   language_code = forms.ChoiceField(label=_("Language"), choices=getattr(django_settings, "LANGUAGES", []))
   time_zone = forms.CharField(label=_("Time zone (IANA, e.g. Europe/Paris)"), max_length=64)
   birthday_days = forms.IntegerField(label=_("Birthday lookahead (days)"), min_value=-365, max_value=365)
@@ -110,6 +118,16 @@ class TenantSettingsForm(forms.Form):
     except Exception:
       raise forms.ValidationError(_("Unknown time zone."))
     return tz
+
+  def clean_theme_css(self):
+    value = self.cleaned_data.get("theme_css") or ""
+    if len(value.encode()) > _THEME_CSS_MAX_SIZE:
+      raise forms.ValidationError(_("The theme CSS must be at most 64 KB."))
+    # It is rendered unescaped inside <style>: a closing tag would break out
+    # into markup (and allow script injection) in every page of the family.
+    if "</style" in value.lower():
+      raise forms.ValidationError(_("The theme CSS cannot contain a </style> tag."))
+    return value
 
   def clean_site_logo(self):
     value = self.cleaned_data.get("site_logo")

@@ -19,6 +19,7 @@ TENANT_SETTINGS_SPEC: dict[str, str] = {
   "site_footer": "SITE_FOOTER",
   "pdf_size": "PDF_SIZE",
   "dark_mode": "DARK_MODE",
+  "theme_css": "THEME_CSS",
   "language_code": "LANGUAGE_CODE",
   "time_zone": "TIME_ZONE",
   "birthday_days": "BIRTHDAY_DAYS",

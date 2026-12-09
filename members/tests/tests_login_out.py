@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.utils.translation import gettext as _
 
 from ..models import Member
@@ -79,6 +81,21 @@ class LoginTests(MemberTestCase):
     self.assertEqual(response.status_code, 200)
     self.assertFalse(self.current_user().is_authenticated)
     self.assertTemplateUsed(response, "members/login/login.html")
+
+
+class LoginRlsScopingTests(MemberTestCase):
+  """The login POST is anonymous when TenantMiddleware runs.
+
+  Without an explicit RLS scope, the members_member tenant_update policy drops
+  login()'s last_login UPDATE and Django raises Member.NotUpdated (500).
+  """
+
+  def test_login_scopes_the_rls_session_for_last_login(self):
+    self.client.logout()
+    with mock.patch("members.models.set_rls_tenant") as set_tenant:
+      response = self.client.post(self.login_url, {"username": self.member.email, "password": self.member.password})
+    self.assertEqual(response.status_code, 302)
+    set_tenant.assert_called_once_with(self.member.tenant_id)
 
 
 class PasswordTests(MemberTestCase):

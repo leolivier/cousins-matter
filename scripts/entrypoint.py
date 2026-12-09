@@ -6,7 +6,7 @@ Behavior mirrors old scripts/entrypoint.sh:
 - Ensure only one container performs initialization via an atomic mkdir lock
 - Validate current working directory and .env
 - Verify SECRET_KEY is set
-- On first run, create media directories and theme.css, then create superuser
+- Create the superuser on first run
 - Run migrate, collectstatic, and check --deploy
 - Finally exec the container CMD/args
 """

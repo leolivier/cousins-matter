@@ -21,10 +21,10 @@ def minify_all(root: Path):
     text = f.read_text(encoding="utf-8")
     if f.suffix == ".css":
       out = f.with_suffix(".min.css")
-      out.write_text(rcssmin.cssmin(text), encoding="utf-8")
+      out.write_text(rcssmin.cssmin(text) + "\n", encoding="utf-8")
     else:
       out = f.with_suffix(".min.js")
-      out.write_text(rjsmin.jsmin(text), encoding="utf-8")
+      out.write_text(rjsmin.jsmin(text) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

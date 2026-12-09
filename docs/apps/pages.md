@@ -69,8 +69,11 @@ unscoped (anonymous signup), where the RLS backstop would reject the
 Publication is driven by the page **URL prefix**, not a boolean flag:
 
 - `/publish/...` (`MENU_PAGE_URL_PREFIX`) — public pages, rendered as
-  the navbar menu by the `pages_menu` tag. `pages_menu_tree` exposes the
-  same tree to templates that render their own dropdown (the navbar brand).
+  the navbar menu by the `pages_menu` tag, siblings in URL order
+  (`build_pages_tree` orders explicitly: the tenant `FlatPage` is
+  multi-table-inherited and does not inherit Django's `Meta.ordering`).
+  `pages_menu_tree` exposes the same tree to templates that render their own
+  dropdown (the navbar brand).
 - `/private/...` (`PRIVATE_PAGE_URL_PREFIX`) — private pages, shown in
   a separate "Private" section; combine with flatpages'
   `registration_required` to demand login.

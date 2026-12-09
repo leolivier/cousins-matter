@@ -4,7 +4,7 @@ title: Development Setup
 description: Get a local development environment running — uv, Docker containers, migrations and translations
 tags: [setup, makefile, uv, docker]
 status: draft
-stale_after: 2027-03-04
+stale_after: 2027-12-09
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T21:36:13Z }
 ---
 
@@ -94,7 +94,7 @@ works out of the box in development. See
 `scripts/entrypoint.py` is what runs inside the app container: Redis leadership lock, `.env`
 checks, superuser creation from env vars, `migrate`,
 `collectstatic`, `check --deploy`, then exec of the command. For operator-level installs
-(`scripts/manage_cousins_matter.py install`, `migrate-v1-v2`, `rotate-secrets`), see the
+(`scripts/manage_cousins_matter.py install`, `upgrade`, `migrate-v1-v2`, `rotate-secrets`), see the
 [user manual installation page](https://cousinsmatter.com/en/installation/).
 
 # See also

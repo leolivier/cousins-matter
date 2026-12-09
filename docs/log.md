@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-09
+
+- `scripts/manage_cousins_matter.py upgrade` refreshes the files shipped by a release (`docker-compose.yml`, `env.example`, the nginx config and the script itself) before running `docker compose pull` and `docker compose up -d` (restarting nginx when its config changed). `install` and `upgrade` record each file's checksum in `.cousins-matter-manifest.json`; a pristine file is overwritten, a locally edited one is kept, and a conflict (edited locally and changed by the release) leaves the release version as `<file>.new` with instructions. `--dry-run` reports only, `--force` overwrites local edits. `.env` is never touched; missing keys from `env.example` are listed. See [Management Commands](/modules/management-commands.md).
+
 ## 2026-12-08
 
 - RLS scoping for writes that run without a request tenant. `Member.save()` now scopes the PostgreSQL session to the member's own tenant when no tenant is active, covering login's `last_login` (Django, allauth and admin), password reset (Django and allauth), `verify_email` activation, allauth signup/social and `createsuperuser`; a tenant-scoped request keeps the session `TenantMiddleware` set. The CSV import worker activates `ImportContext.tenant_id` (imported members no longer fall back to the default tenant), the chat consumer holds `tenant_context` around its message create/update writes, and `delete_tenant` plus `migrate_media_to_tenant_dirs` scope their deletes/updates. Previously these failed closed at the DB — and `QuerySet.update()`/`delete()` affected zero rows silently.

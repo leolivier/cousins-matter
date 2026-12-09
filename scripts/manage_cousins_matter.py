@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -10,6 +11,7 @@ import string
 import subprocess  # nosec B404
 import stat
 import sys
+import tempfile
 import time
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
@@ -22,6 +24,20 @@ ON_GREEN = "\x1b[42m\x1b[1;37m"
 ON_WHITE = "\x1b[47m\x1b[1;30m"
 NC = "\x1b[0m"
 ENV_PATH = Path(".env")  # set correctly with directory in functions
+
+# Files shipped by a release and refreshed by 'upgrade'. .env is never touched.
+DEPLOYMENT_FILES = (
+  "docker-compose.yml",
+  "env.example",
+  "config/nginx/nginx.conf",
+  "config/nginx/nginx.d/errors/413.html",
+)
+SCRIPT_FILE = "scripts/manage_cousins_matter.py"
+MANAGED_FILES = (*DEPLOYMENT_FILES, SCRIPT_FILE)
+
+# Checksums of the files install/upgrade left in place: the only way to tell a
+# user edit from a pristine file.
+MANIFEST_NAME = ".cousins-matter-manifest.json"
 
 VERBOSE = True
 
@@ -269,21 +285,13 @@ def download_V2_needed_files(
   release: str | None,
   local_files: bool = False,
 ):
-  files_to_download = [
-    ("docker-compose.yml", directory / "docker-compose.yml"),
-    ("env.example", directory / "env.example"),
-    ("config/nginx/nginx.conf", directory / "config" / "nginx" / "nginx.conf"),
-    (
-      "config/nginx/nginx.d/errors/413.html",
-      directory / "config" / "nginx" / "nginx.d" / "errors" / "413.html",
-    ),
-  ]
   root = Path(__file__).resolve().parents[1]
   if local_files:
     # CI runs from a checkout of the tested ref: use its files instead of
     # downloading (the tested repo may be private, which raw GitHub cannot
     # serve unauthenticated) and test the code actually being built.
-    for rel, dest in files_to_download:
+    for rel in DEPLOYMENT_FILES:
+      dest = directory / rel
       source = root / rel
       if not source.is_file():
         error(1, f"Local file {rel} not found in the checkout {root}")
@@ -292,7 +300,8 @@ def download_V2_needed_files(
       shutil.copy(source, dest)
   else:
     base_url = get_github_base_url(repo, branch, release)
-    for rel, dest in files_to_download:
+    for rel in DEPLOYMENT_FILES:
+      dest = directory / rel
       if local := local_checkout_file(rel, branch):
         verbose(f"Using local {rel} from {local}")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -306,6 +315,98 @@ def download_V2_needed_files(
     shutil.copy(__file__, script_dir)
   except shutil.SameFileError:
     pass
+
+
+def file_hash(path: Path) -> str | None:
+  """sha256 of the file, None when it does not exist"""
+  return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def read_manifest(directory: Path) -> dict:
+  """Deployment manifest written by install/upgrade; empty when absent or unreadable"""
+  try:
+    return json.loads((directory / MANIFEST_NAME).read_text(encoding="utf-8"))
+  except FileNotFoundError:
+    return {}
+  except Exception as ex:
+    warning(f"Ignoring unreadable {MANIFEST_NAME}: {ex}")
+    return {}
+
+
+def write_manifest(directory: Path, manifest: dict) -> None:
+  try:
+    (directory / MANIFEST_NAME).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+  except Exception as ex:
+    error(1, f"Failed to write {directory / MANIFEST_NAME}: {ex}")
+
+
+def new_manifest(directory: Path) -> dict:
+  """Manifest for the files currently in place: all pristine as installed"""
+  files = {}
+  for rel in MANAGED_FILES:
+    if h := file_hash(directory / rel):
+      files[rel] = {"applied": h, "upstream": h}
+  return {"version": 1, "files": files}
+
+
+def file_action(local_hash: str | None, upstream_hash: str, entry: dict) -> str:
+  """How to treat one managed file: up-to-date, updated, kept, conflict or missing.
+
+  A file is safe to overwrite only when it is still the version we installed
+  (entry['applied']): any local edit wins over the release version.
+  """
+  if local_hash is not None and local_hash == upstream_hash:
+    return "up-to-date"
+  if local_hash is None:
+    return "missing"
+  if local_hash == entry.get("applied"):
+    return "updated"
+  if upstream_hash == entry.get("upstream"):
+    return "kept"
+  return "conflict"
+
+
+def merge_managed_files(
+  directory: Path, staged: Path, manifest: dict, force: bool = False, apply: bool = True
+) -> dict[str, str]:
+  """Apply the staged release files to the deployment; returns {relative path: status}"""
+  files = manifest.setdefault("files", {})
+  statuses = {}
+  for rel in MANAGED_FILES:
+    source = staged / rel
+    target = directory / rel
+    upstream_hash = file_hash(source)
+    if upstream_hash is None:
+      error(1, f"{rel} was not downloaded")
+    local_hash = file_hash(target)
+    entry = files.get(rel) or {}
+    if rel == "env.example" and local_hash is None:
+      # install consumes the template (it becomes .env): restore it so the
+      # operator can compare and so missing_env_keys() has a reference
+      status = "updated"
+    else:
+      status = file_action(local_hash, upstream_hash, entry)
+    if force and status in ("updated", "kept", "conflict", "missing"):
+      status = "updated"
+    statuses[rel] = status
+    if not apply:
+      continue
+    if status == "updated":
+      target.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copy(source, target)
+      files[rel] = {"applied": upstream_hash, "upstream": upstream_hash}
+    elif status == "up-to-date":
+      files[rel] = {"applied": upstream_hash, "upstream": upstream_hash}
+    else:  # kept, conflict or missing
+      if status != "kept":
+        # local edit (or removal) wins: leave the release version next to it
+        new_file = target.with_name(target.name + ".new")
+        new_file.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(source, new_file)
+      # keep the hash of the last version we wrote so the local edit keeps
+      # winning when a later release changes the same file
+      files[rel] = {**entry, "upstream": upstream_hash}
+  return statuses
 
 
 def check_cousins_matter_is_down(container_name: str):
@@ -547,6 +648,99 @@ def backup(args: argparse.Namespace) -> int:
 
 
 #######################################
+#  UPGRADE
+#######################################
+
+STATUS_LABELS = {
+  "up-to-date": "already up to date",
+  "updated": "updated",
+  "kept": "kept (modified locally, unchanged in the release)",
+  "conflict": "kept (modified locally, changed by the release)",
+  "missing": "missing locally",
+}
+
+
+def missing_env_keys(directory: Path, example: Path) -> list[str]:
+  """Keys declared in env.example but absent from .env, to suggest after an upgrade"""
+  env = directory / ".env"
+  if not example.is_file() or not env.is_file():
+    return []
+
+  def keys(path: Path) -> set[str]:
+    return {m.group(1) for line in path.read_text(encoding="utf-8").splitlines() if (m := ENV_LINE_PATTERN.match(line))}
+
+  return sorted(keys(example) - keys(env))
+
+
+def report_upgrade(directory: Path, example: Path, statuses: dict[str, str], dry_run: bool) -> None:
+  lines = ["Deployment files" + (" (dry run, nothing written):" if dry_run else ":")]
+  lines += [f"  {rel}: {STATUS_LABELS[status]}" for rel, status in statuses.items()]
+  print(framed("\n".join(lines)))
+  if missing := missing_env_keys(directory, example):
+    print(framed("env.example declares variables missing from .env:\n" + "\n".join(f"  {key}" for key in missing)))
+  if any(status in ("conflict", "missing") for status in statuses.values()):
+    if dry_run:
+      print(framed("Run again without --dry-run to write the release version of these files next to them as .new."))
+    else:
+      print(
+        framed("""The release version of these files was written next to them as .new. Compare it with
+the original (e.g. 'diff -u docker-compose.yml docker-compose.yml.new'), merge what you need, then delete the .new file.""")
+      )
+
+
+def stage_release_files(staged: Path, repo: str, branch: str | None, release: str | None) -> None:
+  """Download the managed files of a release into staged/, from the checkout when possible"""
+  base_url = get_github_base_url(repo, branch, release)
+  for rel in MANAGED_FILES:
+    dest = staged / rel
+    if local := local_checkout_file(rel, branch):
+      verbose(f"Using local {rel} from {local}")
+      dest.parent.mkdir(parents=True, exist_ok=True)
+      shutil.copy(local, dest)
+    else:
+      download_github_file(rel, dest, base_url)
+
+
+def upgrade(args):
+  """Refresh the deployment files from a release without clobbering local edits"""
+  require_docker()
+  directory = Path(args.directory or os.getcwd()).resolve()
+  global ENV_PATH
+  ENV_PATH = directory / ".env"
+  if not (directory / "docker-compose.yml").is_file():
+    error(1, f"{directory} does not look like a Cousins Matter deployment (no docker-compose.yml)")
+  if not ENV_PATH.is_file():
+    error(1, f"{ENV_PATH} not found, run this command from the deployment directory")
+  os.chdir(directory)
+
+  manifest = read_manifest(directory)
+  with tempfile.TemporaryDirectory(prefix="cmm-upgrade-") as tmp:
+    staged = Path(tmp)
+    stage_release_files(staged, args.github_repo, args.branch, args.release)
+    statuses = merge_managed_files(directory, staged, manifest, force=args.force, apply=not args.dry_run)
+    if not args.dry_run:
+      write_manifest(directory, manifest)
+    report_upgrade(directory, staged / "env.example", statuses, dry_run=args.dry_run)
+  if args.dry_run:
+    return
+
+  verbose("Pulling images...")
+  if run(["docker", "compose", "pull"], check=False).returncode != 0:
+    error(
+      1, "docker compose pull failed; files were updated, fix the error then run 'docker compose pull && docker compose up -d'"
+    )
+  verbose("Starting containers...")
+  if run(["docker", "compose", "up", "-d"], check=False).returncode != 0:
+    error(1, "docker compose up -d failed; files were updated, fix the error then run 'docker compose up -d'")
+  # the nginx config is bind-mounted: up -d does not reload it
+  if any(status == "updated" for rel, status in statuses.items() if rel.startswith("config/nginx/")):
+    verbose("Restarting nginx...")
+    if run(["docker", "compose", "restart", "nginx"], check=False).returncode != 0:
+      warning("nginx could not be restarted; run 'docker compose restart nginx' to apply the new configuration")
+  print(framed("Cousins Matter upgraded. Check the logs with 'docker compose logs -f'"))
+
+
+#######################################
 #  V1.X TO V2 MIGRATION FUNCTIONS
 #######################################
 
@@ -710,6 +904,7 @@ def migrate_v1_v2(args):
 
   verbose("Downloading v2 scripts...")
   download_V2_needed_files(directory, repo=args.github_repo, branch=args.branch, release=args.release)
+  write_manifest(directory, new_manifest(directory))
 
   verbose("Rotating secrets...")
   rotate_secrets()
@@ -830,6 +1025,7 @@ def install_cousins_matter(args):
   if not args.review_environment:
     # Normal install: download files
     download_V2_needed_files(directory, args.github_repo, args.branch, args.release, local_files=args.local_files)
+    write_manifest(directory, new_manifest(directory))
 
     # Create .env from env.example if .env is missing
     verbose("Creating .env from env.example...")
@@ -1061,6 +1257,49 @@ Dump, verify and prune the database from the host, then upload it when an S3 buc
     help="object prefix (default: BACKUP_S3_PREFIX or db-backups)",
   )
   p_backup.set_defaults(func=backup)
+
+  # Upgrade subcommand
+  p_upgrade = subparsers.add_parser(
+    "upgrade",
+    help="""
+Refresh docker-compose.yml, env.example, the nginx config and this script from a release without
+overwriting local edits, then pull the images and restart the containers. Files edited locally and
+changed by the release are left in place and the release version is written next to them as .new""",
+  )
+  p_upgrade.add_argument(
+    "-d",
+    "--directory",
+    dest="directory",
+    default=os.getcwd(),
+    help="Cousins Matter directory (default: current directory)",
+  )
+  p_upgrade.add_argument(
+    "-b",
+    "--branch",
+    dest="branch",
+    default=None,
+    help="branch to use (default: none, -r always takes precedence)",
+  )
+  p_upgrade.add_argument(
+    "-r",
+    "--release",
+    dest="release",
+    default=None,
+    help="release to use (default: latest release, takes precedence over -b)",
+  )
+  p_upgrade.add_argument(
+    "--dry-run",
+    dest="dry_run",
+    action="store_true",
+    help="download and report what would change, write nothing, do not pull or restart",
+  )
+  p_upgrade.add_argument(
+    "--force",
+    dest="force",
+    action="store_true",
+    help="overwrite locally modified files too (.env is never touched)",
+  )
+  p_upgrade.set_defaults(func=upgrade)
 
   # Parse and execution
   args = parser.parse_args(argv)

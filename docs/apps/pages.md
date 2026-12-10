@@ -63,6 +63,10 @@ unscoped (anonymous signup), where the RLS backstop would reject the
   `tenant_context(current_or_default_tenant())` — anonymous and
   superuser requests are unscoped by design, so without this they would
   serve an arbitrary tenant's copy or crash on duplicate URLs.
+- `/about/privacy-policy/` is no longer a predefined per-family page: the
+  privacy policy is platform-level (`PRIVACY_URL`, see
+  [Core](/apps/core.md)), and `pages.0005_delete_tenant_privacy_pages`
+  deletes the copies seeded before that change.
 
 ## Publication workflow (URL conventions)
 

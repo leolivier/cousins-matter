@@ -8,6 +8,7 @@
 ## 2026-12-08
 
 - RLS scoping for writes that run without a request tenant. `Member.save()` now scopes the PostgreSQL session to the member's own tenant when no tenant is active, covering login's `last_login` (Django, allauth and admin), password reset (Django and allauth), `verify_email` activation, allauth signup/social and `createsuperuser`; a tenant-scoped request keeps the session `TenantMiddleware` set. The CSV import worker activates `ImportContext.tenant_id` (imported members no longer fall back to the default tenant), the chat consumer holds `tenant_context` around its message create/update writes, and `delete_tenant` plus `migrate_media_to_tenant_dirs` scope their deletes/updates. Previously these failed closed at the DB — and `QuerySet.update()`/`delete()` affected zero rows silently.
+- The privacy policy is now platform-level only: the consent checkbox links to `PRIVACY_URL` (env, default `https://cousinsmatter.com/{lang}/legal/privacy/`), families cannot override it, and the per-family `/about/privacy-policy/` pages were removed from the predefined pages and deleted (`pages.0005_delete_tenant_privacy_pages`). See [Core](/apps/core.md) and [Pages](/apps/pages.md).
 
 ## 2026-12-06
 

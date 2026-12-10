@@ -7,6 +7,9 @@ Covers:
 """
 
 from django.urls import reverse
+from django.utils.translation import override
+
+from core.utils import privacy_policy_url
 
 from ..forms import MemberUpdateForm
 from ..models import Member
@@ -55,6 +58,14 @@ class PrivacyGateTest(MemberTestCase):
     response = self.client.get(reverse("members:logout"))
     self.assertEqual(response.status_code, 302)  # redirected to login, not trapped on the gate
     self.assertRequestUserIsNotLogged()
+
+  def test_privacy_consent_link_points_to_platform_policy(self):
+    with override("fr"):
+      label = str(MemberUpdateForm(is_profile=True).fields["privacy_consent"].label)
+    expected = privacy_policy_url("fr")
+    self.assertEqual(expected, "https://cousinsmatter.com/fr/legal/privacy/")
+    self.assertIn(expected, label)
+    self.assertNotIn("/fr/about/privacy-policy/", label)
 
   def test_privacy_field_only_on_profile_form(self):
     form = MemberUpdateForm()

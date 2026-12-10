@@ -21,6 +21,7 @@ help h:
 	@echo "  stop [c=container_name]: Stop the application or the container"
 	@echo "  mkmsg a=application: cd to \"application\" and make messages"
 	@echo "  cpmsg a=application: cd to \"application\" and compile messages"
+	@echo "  checkmsg: checks that all messages in .po files are translated whatever the language and that no fuzzy translation remains. Supposes 'make mkmsg' done before"
 	@echo "  mkmig: create a migration"
 	@echo "  mig: migrate the database"
 	@echo "  test [t=test_name]: run test(s)"
@@ -138,3 +139,7 @@ shell:
 count:
 	if [ ! command -v cloc >/dev/null 2>&1 ]; then echo "cloc is not installed"; exit 1; fi
 	cloc . -vcs git --exclude-dir=node_modules,.venv,venv,migrations,staticfiles,vendor,dist,build --exclude-ext=min.js,min.css
+
+checkmsg:
+	find . \( -path ./.venv -o -path ./.claude -o -path '*/locale/en' -o -path '*/locale/en*' \) -prune -o -name '*.po' -print0   | \
+	  xargs -0 -r -n1 sh -c 'msgattrib --untranslated --no-obsolete "$$0"; msgattrib --only-fuzzy --no-obsolete "$$0"'

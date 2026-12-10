@@ -189,6 +189,14 @@ side**, not a context processor:
   `clear_flags_cache()` invalidates it (call it after editing
   `TenantSettings.overrides`). Templates use it as e.g.
   `{% if 'show_galleries'|featured %}` (core/templates/core/navbar.html).
+- `core.utils.privacy_policy_url(language=None)` returns the platform privacy
+  policy URL for the active (or given) language: `settings.PRIVACY_URL` with
+  `{lang}` substituted. Default
+  `https://cousinsmatter.com/{lang}/legal/privacy/`; override it with the
+  `PRIVACY_URL` environment variable (keep `{lang}` for a per-language URL)
+  and restart. Platform admin only: it is not in `TENANT_SETTINGS_SPEC`, so a
+  family admin cannot override it. Families no longer own a
+  `/about/privacy-policy/` page (deleted by `pages.0005`).
 - `core.context_processors.settings` exposes the settings listed in
   `EXPOSED_SETTINGS` to templates as `{{ settings.X }}`, with the current
   tenant's overrides from `tenants.settings_overrides.effective_overrides`

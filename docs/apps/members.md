@@ -40,7 +40,9 @@ Fields that matter beyond `AbstractUser`:
   member (a managed member is created with `privacy_consent=False`). Until it
   is True, the consent gate in
   [core middleware](/apps/core.md#middleware) redirects every request to the
-  profile, where the member can check the box.
+  profile, where the member can check the box. The checkbox links to the
+  platform privacy policy (`PRIVACY_URL`, the cmm-site RGPD page); families no
+  longer own a `/about/privacy-policy/` page.
 - `followers` — M2M to `"self"`, `symmetrical=False`,
   `related_name="following"`.
 - `email_batch_frequency` — one of `FREQUENCY_NEVER`, `FREQUENCY_IMMEDIATE`

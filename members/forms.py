@@ -8,10 +8,9 @@ from django.contrib.auth.forms import AuthenticationForm, UserChangeForm, UserCr
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils.safestring import mark_safe
-from django.utils.translation import get_language
 from django.utils.translation import gettext_lazy as _
 
-from core.utils import check_file_size
+from core.utils import check_file_size, privacy_policy_url
 from core.widgets import BulmaCalendar, RichTextarea
 
 from .models import Address, Family, Member
@@ -109,7 +108,7 @@ class MemberFormMixin:
 
   def init_privacy_field(self):
     "Initialize the privacy consent field with a link to the privacy policy and force it to be required"
-    privacy_url = "/" + get_language() + settings.PRIVACY_URL
+    privacy_url = privacy_policy_url()
     self.fields["privacy_consent"].label = mark_safe(
       _("By checking this box, you agree to this site's <a target='blank' href='%(privacy_url)s'>privacy policy</a>")
       % {"privacy_url": privacy_url}

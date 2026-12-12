@@ -127,7 +127,9 @@ minify:
 check:
 	$(RUN) pre-commit run --all-files
 	$(RUN) mypy .
-	uv audit
+	# The optional 'ai' group (headroom-ai) is neither installed nor shipped;
+	# its orjson advisories have no fix and would fail every audit.
+	uv audit --no-group ai
 	ENVIRONMENT="test" $(MANAGE) check_okf docs
 
 install-hooks:

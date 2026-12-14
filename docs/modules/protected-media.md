@@ -4,7 +4,7 @@ title: Protected Media
 description: The two media URL prefixes (/protected_media/, /public_media/), the streaming download views, storage settings, and what makes public media public
 tags: ["module", "media"]
 status: draft
-stale_after: 2027-11-26
+stale_after: 2027-12-14
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -31,6 +31,9 @@ Routes in cousinsmatter/urls.py (`name="get_protected_media"` and
 `name="get_public_media"`, both `"<path:media>"` under the prefix above).
 Helpers: `protected_media_url()` in core/utils.py and its
 `{% value|protected_media_url %}` filter in core/templatetags/cm_tags.py.
+Grids and member lists mark thumbnails `loading="lazy" decoding="async"`, and
+`base.html` preconnects to `settings.MEDIA_ORIGIN` (the remote storage origin),
+so the first thumbnails do not pay DNS/TLS to the bucket.
 
 ## Views (core/views/views_general.py)
 
@@ -48,10 +51,10 @@ Both views funnel into `_download_media`:
   R2, MinIO, …) the response is a `302` to it with `Cache-Control: private,
   max-age=300` — deliberately shorter than the signed URL lifetime
   (`AWS_QUERYSTRING_EXPIRE`), or the browser would cache an expired link — so
-  bandwidth and egress stay off the application server. A signed URL is issued
-  for any key, so the view checks `default_storage.exists()` first (one HEAD)
-  and answers its own **404** rather than sending the browser to the bucket's
-  XML error page. `FileSystemStorage` answers with a path under `MEDIA_URL` —
+  bandwidth and egress stay off the application server. No `exists()` HEAD
+  runs on this path: it cost a bucket round trip on every thumbnail's critical
+  path, so a missing key is answered by the bucket's XML 404 instead.
+  `FileSystemStorage` answers with a path under `MEDIA_URL` —
   the URL this very view serves — so a filesystem deployment keeps streaming
   instead of looping;
 - sends `Cache-Control: private, max-age=3600` on a streamed response: the

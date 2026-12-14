@@ -52,7 +52,7 @@
             {%else%}href="{%url 'troves:detail' trove.pk %}"
             {%endif%}>
             <figure class="image thumbnail mx-auto">
-              <img src="{% url 'get_protected_media' trove.thumbnail.name%}" alt="{{ trove.title }}"/>
+              <img src="{% url 'get_protected_media' trove.thumbnail.name%}" alt="{{ trove.title }}" loading="lazy" decoding="async"/>
             </figure>
             <p>{{ trove.title }}</p>
           </a>

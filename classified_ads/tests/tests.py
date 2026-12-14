@@ -310,7 +310,7 @@ class DetailAdTestCase(ClassifiedAdBaseTestCase):
             data-fullscreen="{protected_media_url(photo.image.name)}"
             data-swipe-url="{reverse("classified_ads:get_fullscreen_photo", kwargs={"pk": photo.id})}"
           >
-            <img src="{protected_media_url(photo.thumbnail.name)}" alt="{_("Photo")}">
+            <img src="{protected_media_url(photo.thumbnail.name)}" alt="{_("Photo")}" loading="lazy" decoding="async">
           </figure>
           <button hx-get="{reverse("classified_ads:delete_photo", kwargs={"pk": photo.id})}"
             type="button"

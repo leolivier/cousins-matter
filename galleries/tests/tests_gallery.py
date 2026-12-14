@@ -143,7 +143,7 @@ class CreateGalleryViewTest(GalleryBaseTestCase):
       f'''
 <div class="container">
   <figure class="image gallery-cover is-pulled-left mr-3 mb-3 is-flex is-align-items-center is-justify-content-center">
-    <img src="{sg.cover_url()}">
+    <img src="{sg.cover_url()}" loading="lazy" decoding="async">
   </figure>
   <span class="title is-4">{sg.name}</span>
   <span class="tag">{_("No photo")}</span>
@@ -174,7 +174,7 @@ class CreateGalleryViewTest(GalleryBaseTestCase):
 <div class="grid">
   <a class="cell mr-2" href="{url}">
     <figure class="image sub-gallery-cover mx-auto">
-      <img src="{sg.cover_url()}">
+      <img src="{sg.cover_url()}" loading="lazy" decoding="async">
     </figure>
     <p class="has-text-centered">{sg.name}</p>
   </a>
@@ -242,7 +242,7 @@ class CreateGalleryViewTest(GalleryBaseTestCase):
   {left_margin}
   <figure class="image gallery-cover is-pulled-left mr-3">
     <a href="{url}">
-      <img src="{gal.cover_url()}">
+      <img src="{gal.cover_url()}" loading="lazy" decoding="async">
     </a>
   </figure>
   <a class="content has-text-primary-dark" href="{url}">

@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2027-12-08
+stale_after: 2028-06-14
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -156,6 +156,11 @@ account: the manager fills the profile, then activates it.
   tenant admins activate immediately instead (`is_active=True`, manager
   cleared, no email); the edit page shows the Activate button to the manager,
   tenant admins and superusers for inactive members only.
+- Clicking a mailed link for an account that is **already active** made
+  django-verify-email raise `UserAlreadyActive`, which its view does not catch
+  (500). `verify_email_link` (members/views/views_registration.py), mounted
+  before the package URLs in cousinsmatter/urls.py, catches it and renders the
+  usual verification-success page.
 
 `manage.py fix_member_emails` (members/management/commands/) re-runs the
 migration 0018 data checks — duplicate case-insensitive emails across tenants,

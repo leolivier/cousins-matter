@@ -158,6 +158,7 @@ class CreatePhotoViewTests(PhotoTestsBase):
     <figure class="image thumbnail mx-auto">
       <img src="{protected_media_url(p["thumbnail"])}"
         class="gallery-image mx-auto"
+        loading="lazy" decoding="async"
         data-fullscreen="{protected_media_url(str(p["image"]))}"
         data-swipe-url="{reverse("galleries:get_fullscreen_photo", kwargs={"pk": p["id"]})}"
         data-pk="{p["id"]}"

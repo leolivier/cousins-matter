@@ -67,6 +67,10 @@ for _media_key in ("custom_domain", "endpoint_url"):
   if _origin and _origin not in _MEDIA_ORIGINS:
     _MEDIA_ORIGINS.append(_origin)
 
+# Exposed to templates for <link rel="preconnect">: warm DNS/TLS to the bucket
+# before the first thumbnail redirects there. None for a local backend.
+MEDIA_ORIGIN = _MEDIA_ORIGINS[0] if _MEDIA_ORIGINS else None
+
 SITE_NAME = env.str("SITE_NAME", default="Cousins Matter")
 SITE_DOMAIN = env.str("SITE_DOMAIN", None)
 SITE_PORT = env.int("SITE_PORT", default=0 if SITE_DOMAIN else 8000)
@@ -120,8 +124,9 @@ _CSP_POLICY: dict[str, list[str]] = {
   # <video>/<audio> (galleries, troves) redirect to the same storage origin;
   # without this directive they fall back to default-src and are blocked.
   "media-src": [CSP.SELF, *_MEDIA_ORIGINS],
-  # ws/wss for the chat WebSocket (chat/consumers.py); htmx requests are same-origin
-  "connect-src": [CSP.SELF, "ws:", "wss:"],
+  # ws/wss for the chat WebSocket (chat/consumers.py); htmx requests are
+  # same-origin. The media origins allow <link rel="preconnect"> to the bucket.
+  "connect-src": [CSP.SELF, "ws:", "wss:", *_MEDIA_ORIGINS],
   "frame-ancestors": [CSP.NONE],
   # troves embed external treasures: any https URL, YouTube URLs rewritten to
   # youtube-nocookie (see Trove.embed_url)

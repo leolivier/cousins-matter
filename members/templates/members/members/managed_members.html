@@ -12,7 +12,7 @@
              href="{% url 'members:detail' member.username %}">
             {% if member.avatar %}
             <figure class="image mini-avatar mr-2">
-              <img class="is-rounded" src="{{member.avatar_mini_url}}">
+              <img class="is-rounded" src="{{member.avatar_mini_url}}" loading="lazy" decoding="async">
             </figure>
             {% endif %}
             <strong>{{ member.get_full_name }}</strong>

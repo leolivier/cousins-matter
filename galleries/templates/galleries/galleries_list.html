@@ -8,7 +8,7 @@
   {% url 'galleries:detail' gallery.slug as gallery_url %}
   <figure class="image gallery-cover is-pulled-left mr-3">
     <a href="{{gallery_url}}">
-      <img src="{{gallery.cover_url}}">
+      <img src="{{gallery.cover_url}}" loading="lazy" decoding="async">
     </a>
   </figure>
   <a class="content has-text-primary-dark" href="{{gallery_url}}">

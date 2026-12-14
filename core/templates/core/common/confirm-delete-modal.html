@@ -80,15 +80,15 @@ def delete_my_item(request, pk):
 {% endblock form %}
 
 {% block submit_button_text %}
-	{%trans "Delete" %}
+	{%if button_text%}{{button_text}}{%else%}{%trans "Delete" %}{%endif%}
 {% endblock submit_button_text %}
 
 {% block submit_button_class %}
-	is-danger
+	{{button_class|default:"is-danger"}}
 {% endblock submit_button_class %}
 
 {% block submit_button_icon %}
-	{%icon "delete" %}
+	{%icon button_icon|default:"delete" %}
 {% endblock submit_button_icon %}
 
 {%partialdef delete_button %}

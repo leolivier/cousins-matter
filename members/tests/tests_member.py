@@ -20,6 +20,7 @@ from .tests_member_base import (
   MemberTestCase,
   modify_member_data,
   get_new_member_data,
+  get_fake_request,
   today_minus,
 )
 from core.utils import get_test_absolute_url
@@ -527,6 +528,22 @@ class TestActivateManagedMember(MemberTestCase):
     response = self.client.post(reverse("members:activate", args=[no_email.username]), follow=True)
     self.assertEqual(response.status_code, 200)
     self.assertContainsMessage(response, "error", _("Error: Member without email cannot be activated"))
+
+
+class VerifyEmailLinkTest(MemberTestCase):
+  def test_valid_link_for_active_member_does_not_500(self):
+    """An admin-activated member keeps a valid link: UserAlreadyActive used to 500."""
+    from verify_email.token_manager import TokenManager
+
+    member = self.create_member()
+    member.is_active = True
+    member.save()
+    # Admin activation does not touch last_login, so a link mailed while the
+    # member was inactive still validates once the account is active.
+    url = TokenManager().generate_link(get_fake_request(), member, member.email)
+    response = self.client.get(url)
+    self.assertEqual(response.status_code, 200)
+    self.assertTemplateUsed(response, "members/registration/email_verification_successful.html")
 
 
 class TestEmailConstraints(MemberTestCase):

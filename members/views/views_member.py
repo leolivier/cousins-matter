@@ -380,6 +380,9 @@ def activate_member(request, username):
       request,
       _("Activate Account"),
       _("Are you sure you want to activate the account of %(name)s?") % {"name": member.full_name},
+      button_text=_("Activate Account"),
+      button_icon="activate-member",
+      button_class="is-primary",
     )
   # direct navigation: never activate without confirmation
   return redirect(reverse("members:detail", kwargs={"username": member.username}))

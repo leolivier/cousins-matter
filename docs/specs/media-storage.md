@@ -4,7 +4,7 @@ title: Media Storage
 description: Design of the storage layer — the two media roots and their URL prefixes, the STORAGES alias switch driven by MEDIA_STORAGE, the pluggable backend contract, and the Dropbox option
 tags: ["spec", "media"]
 status: draft
-stale_after: 2027-12-08
+stale_after: 2027-12-14
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -63,9 +63,10 @@ serve with a per-user blake2b ETag (`"<request.user.username>@<media>"` — henc
 304s are per-user even on shared files). How the bytes travel depends on the
 backend: a local one is streamed in 64 KB chunks via `default_storage.open`; a
 remote one (S3, R2, …) is answered with a `302` to `default_storage.url()` when
-that URL is not itself under `MEDIA_URL` — after an `exists()` HEAD, since
-signing succeeds for keys that do not exist — so the object store serves the
-transfer and the application server only answers the authorization. Streamed
+that URL is not itself under `MEDIA_URL`, so the object store serves the
+transfer and the application server only answers the authorization; there is
+no `exists()` HEAD, a missing key reaches the bucket and gets its 404.
+Streamed
 protected responses are `Cache-Control: private` (browser-only cache), public
 ones `public`; the redirect carries a shorter `private` max-age so the browser
 never caches a signed URL past its expiry. Generated thumbnails carry a

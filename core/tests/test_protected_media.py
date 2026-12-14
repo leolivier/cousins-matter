@@ -52,26 +52,11 @@ class ProtectedMediaTestCase(TestMediaResourceMixin, MemberTestCase):
 
   def test_remote_backend_redirects_to_the_signed_url(self):
     signed = "https://bucket.example/acme/test.jpg?sig=1"
-    with (
-      patch("core.views.views_general._direct_media_url", return_value=signed),
-      patch("core.views.views_general.default_storage") as storage,
-    ):
-      storage.exists.return_value = True
+    with patch("core.views.views_general._direct_media_url", return_value=signed):
       response = self.client.get(self.rel_url)
     self.assertEqual(response.status_code, 302)
     self.assertEqual(response["Location"], signed)
     self.assertEqual(response["Cache-Control"], "private, max-age=300")
-
-  def test_remote_backend_missing_file_is_404(self):
-    # A signed URL is issued for any key, so the view checks the object first
-    # instead of sending the browser to the bucket's XML 404.
-    with (
-      patch("core.views.views_general._direct_media_url", return_value="https://bucket.example/x.jpg"),
-      patch("core.views.views_general.default_storage") as storage,
-    ):
-      storage.exists.return_value = False
-      response = self.client.get(self.rel_url)
-    self.assertEqual(response.status_code, 404)
 
   def tearDown(self):
     self.clean_storage(self.test_file)

@@ -126,7 +126,9 @@ minify:
 
 check:
 	$(RUN) pre-commit run --all-files
-	$(RUN) mypy .
+	# Same env as the CI lint job: Django settings must import without a local
+	# .env or production secrets (mypy only type-checks, it never connects).
+	ENVIRONMENT=development SECRET_KEY=ci-dummy POSTGRES_PASSWORD=ci-dummy $(RUN) mypy .
 	# The optional 'ai' group (headroom-ai) is neither installed nor shipped;
 	# its orjson advisories have no fix and would fail every audit.
 	uv audit --no-group ai

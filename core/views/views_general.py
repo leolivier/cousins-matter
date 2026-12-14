@@ -94,15 +94,9 @@ def _download_media(
 
   direct_url = _direct_media_url(media)
   if direct_url:
-    # A signed URL is handed out for any key, so check the object exists first:
-    # otherwise a missing file would send the browser to the bucket's XML 404.
-    try:
-      found = default_storage.exists(media)
-    except Exception as e:
-      raise Http404(_("Error when retrieving media: %s") % e)
-    if not found:
-      raise Http404(_("Media not found"))
-    # The object store serves the bytes; only the access check stays here.
+    # The object store serves the bytes; only the access check stays here. No
+    # exists() HEAD: it cost a bucket round trip on every thumbnail's critical
+    # path, and a missing key is answered by the bucket itself.
     redirect = HttpResponseRedirect(direct_url)
     redirect["Cache-Control"] = REMOTE_MEDIA_CACHE_CONTROL
     return redirect

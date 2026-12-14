@@ -606,11 +606,21 @@ def storage_rmtree(storage, prefix):
   storage.delete(f"{prefix}/")
 
 
-def confirm_delete_modal(request, title, msg, expected_value=None, hx_params=None):
+def confirm_delete_modal(
+  request, title, msg, expected_value=None, hx_params=None, button_text=None, button_icon=None, button_class=None
+):
   return render(
     request,
     "core/common/confirm-delete-modal.html",
-    {"ays_title": title, "ays_msg": msg, "expected_value": expected_value, "hx_params": hx_params},
+    {
+      "ays_title": title,
+      "ays_msg": msg,
+      "expected_value": expected_value,
+      "hx_params": hx_params,
+      "button_text": button_text,
+      "button_icon": button_icon,
+      "button_class": button_class,
+    },
   )
 
 

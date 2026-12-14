@@ -21,6 +21,7 @@
 			<figure class="image thumbnail mx-auto">
 				<img src="{{photo.thumbnail_url}}"
 					class="gallery-image mx-auto"
+					loading="lazy" decoding="async"
 					data-fullscreen="{{photo.image_url}}"
 					data-pk="{{photo.id}}"
 					data-swipe-url="{%url 'galleries:get_fullscreen_photo' photo.id %}"

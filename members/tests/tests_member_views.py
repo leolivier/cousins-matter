@@ -226,6 +226,7 @@ class TestActivationConfirmation(MemberTestCase):
     response = self.client.get(self.activate_url, HTTP_HX_REQUEST="true")
     self.assertEqual(response.status_code, 200)
     self.assertContains(response, _("Activate Account"))
+    self.assertNotContains(response, _("Delete"))
     self.assertContains(response, self.managed.get_full_name())
     self.managed.refresh_from_db()
     self.assertFalse(self.managed.is_active)  # GET never activates

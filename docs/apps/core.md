@@ -159,6 +159,11 @@ idempotent `update_or_create` (which adopts the leftover row, `sent_count=1`),
 and reconnects `save_count` after it. Development and test settings do not
 install the app, so the signal runs in production only.
 
+The package view also raises `UserAlreadyActive` (uncaught → 500) when a valid
+link is opened for an already-active account. `members.views.views_registration.verify_email_link`,
+mounted before the package URLs in cousinsmatter/urls.py, catches it and shows
+the success page — see [Members](/apps/members.md).
+
 ## Followers and notification batching
 
 Generic following of *any* model lives in core/followers.py:

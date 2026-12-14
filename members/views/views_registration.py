@@ -26,6 +26,8 @@ from ..forms import (
 )
 from ..models import Member
 from verify_email.email_handler import send_verification_email
+from verify_email.errors import UserAlreadyActive
+from verify_email.views import verify_user_and_activate
 from django.conf import settings
 from core.mailer import send_mail_async
 from core.mixins import LoginNotRequiredMixin
@@ -336,3 +338,16 @@ class TenantJoinRequestView(LoginNotRequiredMixin, generic.View):
     except ValueError:
       cache.set(key, 1, self.THROTTLE_SECONDS)
     return False
+
+
+def verify_email_link(request, useremail, usertoken):
+  """Target of the mailed verification link; clicking it twice must not 500.
+
+  django-verify-email raises UserAlreadyActive for a valid link whose account
+  is already active and does not catch it. The e-mail is verified either way,
+  so show the usual success page instead of letting the exception escape.
+  """
+  try:
+    return verify_user_and_activate(request, useremail, usertoken)
+  except UserAlreadyActive:
+    return render(request, settings.VERIFICATION_SUCCESS_TEMPLATE)

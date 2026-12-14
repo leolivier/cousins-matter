@@ -3,6 +3,7 @@
 ## 2026-12-14
 
 - Member creation no longer 500s with `duplicate key value violates unique constraint "verify_email_linkcounter_requester_id_key"`. django-verify-email's `increase_count` receiver created the `LinkCounter` row unconditionally; a leftover row from a deleted member whose id the sequence reused made that `create()` fail. `core/verify_email_app.py` now provides the `verify_email` AppConfig in production: it replaces the receiver with an idempotent `update_or_create`. See [Core](/apps/core.md).
+- Opening a verification link for an already-active account no longer 500s. django-verify-email raises `UserAlreadyActive`, which its view does not catch; `verify_email_link` (mounted before the package URLs) catches it and shows the verification-success page. See [Members](/apps/members.md).
 
 ## 2026-12-09
 

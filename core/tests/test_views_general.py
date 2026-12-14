@@ -34,9 +34,9 @@ class GeneralViewsTestCase(MemberTestCase):
     self.assertTemplateUsed(response, "members/login/password_reset_done.html")
 
   def test_download_protected_media_not_found(self):
-    """Test that download_protected_media raises 404 if file not found."""
-    # Line 68
-    response = self.client.get(reverse("get_protected_media", args=[self._media("non_existent_file.jpg")]))
+    """A missing file is a 404 on the local backend (a remote one redirects)."""
+    with patch("core.views.views_general._direct_media_url", return_value=None):
+      response = self.client.get(reverse("get_protected_media", args=[self._media("non_existent_file.jpg")]))
     self.assertEqual(response.status_code, 404)
 
   def test_download_protected_media_not_modified(self):
@@ -55,10 +55,10 @@ class GeneralViewsTestCase(MemberTestCase):
 
   @patch("core.views.views_general.default_storage.open")
   def test_download_protected_media_error(self, mock_open):
-    """Test that download_protected_media raises 404 on general exception."""
-    # Line 70
+    """A local-backend storage error is a 404 (a remote one redirects)."""
     mock_open.side_effect = Exception("General Error")
-    response = self.client.get(reverse("get_protected_media", args=[self._media("some_file.jpg")]))
+    with patch("core.views.views_general._direct_media_url", return_value=None):
+      response = self.client.get(reverse("get_protected_media", args=[self._media("some_file.jpg")]))
     self.assertEqual(response.status_code, 404)
 
 

@@ -116,20 +116,20 @@ class MergeManagedFilesTest(SimpleTestCase):
 
 class RepoDetectionTest(SimpleTestCase):
   def test_repo_from_image(self):
-    self.assertEqual(mcm.repo_from_image("ghcr.io/leolivier/cmm:latest"), "leolivier/cmm")
-    self.assertEqual(mcm.repo_from_image("ghcr.io/leolivier/cmm@sha256:abc"), "leolivier/cmm")
+    self.assertEqual(mcm.repo_from_image("ghcr.io/acme/cousins-matter:latest"), "acme/cousins-matter")
+    self.assertEqual(mcm.repo_from_image("ghcr.io/acme/cousins-matter@sha256:abc"), "acme/cousins-matter")
     self.assertIsNone(mcm.repo_from_image("cmm:latest"))
     self.assertIsNone(mcm.repo_from_image(None))
 
   def test_explicit_repo_wins(self):
     with tempfile.TemporaryDirectory() as tmp:
-      with patch.dict(os.environ, {"COUSINS_MATTER_IMAGE": "ghcr.io/leolivier/cmm:latest"}):
+      with patch.dict(os.environ, {"COUSINS_MATTER_IMAGE": "ghcr.io/acme/cousins-matter:latest"}):
         self.assertEqual(mcm.resolve_github_repo(Path(tmp), "other/repo", {}), "other/repo")
 
   def test_repo_from_env_image(self):
     with tempfile.TemporaryDirectory() as tmp:
-      with patch.dict(os.environ, {"COUSINS_MATTER_IMAGE": "ghcr.io/leolivier/cmm:latest"}):
-        self.assertEqual(mcm.resolve_github_repo(Path(tmp), None, {}), "leolivier/cmm")
+      with patch.dict(os.environ, {"COUSINS_MATTER_IMAGE": "ghcr.io/acme/cousins-matter:latest"}):
+        self.assertEqual(mcm.resolve_github_repo(Path(tmp), None, {}), "acme/cousins-matter")
 
   def test_manifest_beats_compose_default(self):
     with tempfile.TemporaryDirectory() as tmp:
@@ -142,19 +142,21 @@ class RepoDetectionTest(SimpleTestCase):
         patch.dict(os.environ, {"COUSINS_MATTER_IMAGE": ""}),
         patch.object(mcm, "git_remote_repo", return_value=None),
       ):
-        self.assertEqual(mcm.resolve_github_repo(directory, None, {"github_repo": "leolivier/cmm"}), "leolivier/cmm")
+        self.assertEqual(
+          mcm.resolve_github_repo(directory, None, {"github_repo": "acme/cousins-matter"}), "acme/cousins-matter"
+        )
 
   def test_compose_image_is_last_resort(self):
     with tempfile.TemporaryDirectory() as tmp:
       directory = Path(tmp)
       (directory / "docker-compose.yml").write_text(
-        "services:\n  app:\n    image: ghcr.io/leolivier/cmm:v1\n", encoding="utf-8"
+        "services:\n  app:\n    image: ghcr.io/acme/cousins-matter:v1\n", encoding="utf-8"
       )
       with (
         patch.dict(os.environ, {"COUSINS_MATTER_IMAGE": ""}),
         patch.object(mcm, "git_remote_repo", return_value=None),
       ):
-        self.assertEqual(mcm.resolve_github_repo(directory, None, {}), "leolivier/cmm")
+        self.assertEqual(mcm.resolve_github_repo(directory, None, {}), "acme/cousins-matter")
 
   def test_default_repo(self):
     with tempfile.TemporaryDirectory() as tmp:
@@ -167,13 +169,13 @@ class RepoDetectionTest(SimpleTestCase):
   def test_git_remote_repo(self):
     class Result:
       returncode = 0
-      stdout = "git@github.com:leolivier/cmm.git\n"
+      stdout = "git@github.com:acme/cousins-matter.git\n"
 
     with patch.object(mcm, "run", return_value=Result()):
-      self.assertEqual(mcm.git_remote_repo(Path(".")), "leolivier/cmm")
-    Result.stdout = "https://github.com/leolivier/cmm.git\n"
+      self.assertEqual(mcm.git_remote_repo(Path(".")), "acme/cousins-matter")
+    Result.stdout = "https://github.com/acme/cousins-matter.git\n"
     with patch.object(mcm, "run", return_value=Result()):
-      self.assertEqual(mcm.git_remote_repo(Path(".")), "leolivier/cmm")
+      self.assertEqual(mcm.git_remote_repo(Path(".")), "acme/cousins-matter")
     Result.stdout = "https://gitlab.com/foo/bar.git\n"
     with patch.object(mcm, "run", return_value=Result()):
       self.assertIsNone(mcm.git_remote_repo(Path(".")))

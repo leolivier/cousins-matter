@@ -227,7 +227,7 @@ def resolve_github_repo(directory: Path, explicit: str | None, manifest: dict) -
   """Repo to download from: -R, then the deployment image/checkout, then the manifest.
 
   The compose default is only a last resort: it usually points at upstream even
-  in a cmm install whose image is overridden in .env.
+  in an install whose image is overridden in .env.
   """
   if explicit:
     return explicit

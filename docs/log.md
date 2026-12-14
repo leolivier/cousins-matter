@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-14
+
+- Member creation no longer 500s with `duplicate key value violates unique constraint "verify_email_linkcounter_requester_id_key"`. django-verify-email's `increase_count` receiver created the `LinkCounter` row unconditionally; a leftover row from a deleted member whose id the sequence reused made that `create()` fail. `core/verify_email_app.py` now provides the `verify_email` AppConfig in production: it replaces the receiver with an idempotent `update_or_create`. See [Core](/apps/core.md).
+
 ## 2026-12-09
 
 - Removed the obsolete `migrate-v1-v2` subcommand of `scripts/manage_cousins_matter.py`, its V1 directory/permission checks, the sqlite3-to-Postgres pgloader path, and the matching test (`scripts/tests/test_migrate_v1_v2.sh`, `check_after_migration.py`, `resources/cm-v1-tests.zip`). `install`, `upgrade`, `rotate-secrets` and `backup` remain.

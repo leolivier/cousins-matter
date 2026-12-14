@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2030-05-28
+stale_after: 2030-06-14
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -145,6 +145,19 @@ synchronously so the e-mail is not lost.
 Keep the old `send_mail` for a user who is waiting for the result (the
 environment-check test e-mail in `core/services.py`). Do not call
 `send_mail` directly from an upload, signup or webhook path.
+
+## E-mail verification (django-verify-email)
+
+`verify_email` is installed in production only (config/settings/production.py).
+Its `LinkCounter` model counts the verification links sent to a member
+("resend" rate limit). The package's `increase_count` post_save receiver
+creates that row unconditionally, so a leftover row whose `requester_id` the
+`members_member` sequence later hands to a new member makes member creation
+raise a duplicate-key `IntegrityError` (500). `core/verify_email_app.py`
+replaces the package's AppConfig: it disconnects that receiver, connects an
+idempotent `update_or_create` (which adopts the leftover row, `sent_count=1`),
+and reconnects `save_count` after it. Development and test settings do not
+install the app, so the signal runs in production only.
 
 ## Followers and notification batching
 

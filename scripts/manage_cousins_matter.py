@@ -39,6 +39,10 @@ MANAGED_FILES = (*DEPLOYMENT_FILES, SCRIPT_FILE)
 # user edit from a pristine file.
 MANIFEST_NAME = ".cousins-matter-manifest.json"
 
+DEFAULT_GITHUB_REPO = "leolivier/cousins-matter"
+IMAGE_REPO_RE = re.compile(r"ghcr\.io/([^/:@\s]+/[^/:@\s]+)")
+GITHUB_REMOTE_RE = re.compile(r"github\.com[:/]([^/]+/[^/\s]+?)(?:\.git)?$")
+
 VERBOSE = True
 
 
@@ -170,6 +174,71 @@ def load_env_file() -> None:
     match = ENV_LINE_PATTERN.match(line)
     if match:
       os.environ.setdefault(match.group(1), strip_quotes(match.group(2)))
+
+
+def repo_from_image(image: str | None) -> str | None:
+  """``owner/repo`` from a ghcr.io image reference, if any"""
+  if not image:
+    return None
+  match = IMAGE_REPO_RE.search(image)
+  return match.group(1) if match else None
+
+
+def env_file_value(directory: Path, key: str) -> str | None:
+  """Value of ``key`` in the deployment's .env, without loading it"""
+  try:
+    for line in (directory / ".env").read_text(encoding="utf-8").splitlines():
+      match = ENV_LINE_PATTERN.match(line)
+      if match and match.group(1) == key:
+        return strip_quotes(match.group(2))
+  except FileNotFoundError:
+    return None
+  except Exception as ex:
+    warning(f"Could not read {directory / '.env'}: {ex}")
+  return None
+
+
+def compose_image(directory: Path) -> str | None:
+  """Image reference used by the deployment's compose file, if any"""
+  try:
+    text = (directory / "docker-compose.yml").read_text(encoding="utf-8")
+  except FileNotFoundError:
+    return None
+  match = re.search(r"COUSINS_MATTER_IMAGE:-([^}\s]+)", text)
+  if match:
+    return match.group(1)
+  match = re.search(r"image:\s*['\"]?(ghcr\.io/[^'\"\s]+)", text)
+  return match.group(1) if match else None
+
+
+def git_remote_repo(directory: Path) -> str | None:
+  """``owner/repo`` of the checkout's origin remote, if any"""
+  try:
+    result = run(["git", "-C", str(directory), "remote", "get-url", "origin"], check=False, capture_output=True)
+  except Exception:
+    return None
+  if result.returncode != 0:
+    return None
+  match = GITHUB_REMOTE_RE.search(result.stdout.strip())
+  return match.group(1) if match else None
+
+
+def resolve_github_repo(directory: Path, explicit: str | None, manifest: dict) -> str:
+  """Repo to download from: -R, then the deployment image/checkout, then the manifest.
+
+  The compose default is only a last resort: it usually points at upstream even
+  in a cmm install whose image is overridden in .env.
+  """
+  if explicit:
+    return explicit
+  repo = repo_from_image(os.getenv("COUSINS_MATTER_IMAGE") or env_file_value(directory, "COUSINS_MATTER_IMAGE"))
+  repo = repo or git_remote_repo(directory)
+  if repo:
+    return repo
+  repo = manifest.get("github_repo")
+  if isinstance(repo, str) and repo:
+    return repo
+  return repo_from_image(compose_image(directory)) or DEFAULT_GITHUB_REPO
 
 
 def docker_logs(container: str) -> str:
@@ -708,12 +777,16 @@ def upgrade(args):
   if not ENV_PATH.is_file():
     error(1, f"{ENV_PATH} not found, run this command from the deployment directory")
   os.chdir(directory)
+  load_env_file()
 
   manifest = read_manifest(directory)
+  repo = resolve_github_repo(directory, args.github_repo, manifest)
+  verbose(f"Using GitHub repository {repo}")
   with tempfile.TemporaryDirectory(prefix="cmm-upgrade-") as tmp:
     staged = Path(tmp)
-    stage_release_files(staged, args.github_repo, args.branch, args.release)
+    stage_release_files(staged, repo, args.branch, args.release)
     statuses = merge_managed_files(directory, staged, manifest, force=args.force, apply=not args.dry_run)
+    manifest["github_repo"] = repo
     if not args.dry_run:
       write_manifest(directory, manifest)
     report_upgrade(directory, staged / "env.example", statuses, dry_run=args.dry_run)
@@ -844,8 +917,11 @@ def install_cousins_matter(args):
 
   if not args.review_environment:
     # Normal install: download files
-    download_V2_needed_files(directory, args.github_repo, args.branch, args.release, local_files=args.local_files)
-    write_manifest(directory, new_manifest(directory))
+    repo = args.github_repo or DEFAULT_GITHUB_REPO
+    download_V2_needed_files(directory, repo, args.branch, args.release, local_files=args.local_files)
+    manifest = new_manifest(directory)
+    manifest["github_repo"] = repo
+    write_manifest(directory, manifest)
 
     # Create .env from env.example if .env is missing
     verbose("Creating .env from env.example...")
@@ -934,8 +1010,10 @@ manage_cousins_matter <command> -h""",
     "-R",
     "--github_repo",
     dest="github_repo",
-    default="leolivier/cousins-matter",
-    help="Github repository from where to download artifacts (default is 'leolivier/cousins-matter')",
+    default=None,
+    help="""
+GitHub repository to download artifacts from (default: inferred from the deployment image or checkout, else
+'leolivier/cousins-matter')""",
   )
 
   # Subcommands

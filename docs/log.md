@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-14
+
+- `manage_cousins_matter.py upgrade` now infers the GitHub repository instead of always using `leolivier/cousins-matter`: the deployment's `COUSINS_MATTER_IMAGE` (`ghcr.io/<owner>/<repo>`), then the checkout's git remote, then `.cousins-matter-manifest.json`, then the compose default. `-R` still overrides, and the chosen repo is recorded in the manifest. See [Management Commands](/modules/management-commands.md).
+
 ## 2026-12-09
 
 - Removed the obsolete `migrate-v1-v2` subcommand of `scripts/manage_cousins_matter.py`, its V1 directory/permission checks, the sqlite3-to-Postgres pgloader path, and the matching test (`scripts/tests/test_migrate_v1_v2.sh`, `check_after_migration.py`, `resources/cm-v1-tests.zip`). `install`, `upgrade`, `rotate-secrets` and `backup` remain.

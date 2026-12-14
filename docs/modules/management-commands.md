@@ -4,7 +4,7 @@ title: Management Commands
 description: Inventory of the project's manage.py commands (check_okf, generate_test_data, import_test_data, delete_tenant, migrate_media_to_tenant_dirs) and the scripts/manage_cousins_matter.py operations
 tags: ["module", "management-commands"]
 status: draft
-stale_after: 2030-12-09
+stale_after: 2032-12-13
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -46,6 +46,10 @@ Run inside the container/directory of a deployment; four subcommands:
   `--dry-run` only reports. `.env` is never touched; the command lists keys
   that `env.example` declares but `.env` lacks. Pass `-r` when the image is
   pinned with `COUSINS_MATTER_IMAGE`, so the files match the running release.
+  Without `-R`, the repository is inferred from `COUSINS_MATTER_IMAGE` (the
+  image's `ghcr.io/<owner>/<repo>` decides, so a fork image refreshes from the
+  fork), then the checkout's git remote, the manifest and the compose default;
+  the chosen repo is recorded in the manifest.
 - `install` — pre-flight checks (containers down, empty target directory),
   downloads a few files from GitHub, generates/rotates `SECRET_KEY` and the
   Postgres password if missing, creates directories with the right

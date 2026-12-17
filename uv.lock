@@ -593,7 +593,7 @@ ai = [{ name = "headroom-ai", extras = ["code", "mcp", "memory", "proxy", "ml"],
 dev = [
     { name = "bandit", specifier = ">=1.9.4" },
     { name = "coverage", specifier = ">=7.14.3" },
-    { name = "django-debug-toolbar", specifier = ">=7.0,<8.1" },
+    { name = "django-debug-toolbar", specifier = ">=7.0,<9.1" },
     { name = "django-stubs", extras = ["compatible-mypy"], specifier = ">=6.1.2" },
     { name = "factory-boy", specifier = "~=3.3.3" },
     { name = "mypy", specifier = ">=2.4.0" },

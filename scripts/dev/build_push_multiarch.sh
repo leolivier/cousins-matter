@@ -56,5 +56,5 @@ docker buildx build . \
     --label "org.opencontainers.image.created=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
     --cache-from "type=registry,ref=${IMAGE}:buildcache" \
     --cache-to "type=registry,ref=${IMAGE}:buildcache,mode=max" \
-    --annotation-index "org.opencontainers.image.description=Multiarch Docker image for the Cousins Matter application (https://github.com/leolivier/cousins-matter)" \
+    --annotation "index:org.opencontainers.image.description=Multiarch Docker image for the Cousins Matter application (https://github.com/leolivier/cousins-matter)" \
     --push

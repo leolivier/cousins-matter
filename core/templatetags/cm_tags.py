@@ -11,6 +11,7 @@ from django.utils.translation import get_language
 from functools import lru_cache
 
 from core.icons import DJANGO_ICONS
+from core.utils import privacy_policy_url as _privacy_policy_url
 from core.utils import protected_media_url as _protected_media_url
 from tenants.scoping import get_current_tenant
 
@@ -34,6 +35,12 @@ def user_manual_url(page_anchor="pages--cms"):
   lang = (get_language() or "en").split("-")[0].lower()
   slug = {"es": "páginas--cms", "pt": "páginas--cms", "de": "seiten--cms", "it": "pagine--cms"}.get(lang, page_anchor)
   return f"{USER_MANUAL_BASE_URL}/{lang}/features/#{slug}"
+
+
+@register.simple_tag
+def privacy_policy_url():
+  """Platform privacy policy URL for the current language (see ``PRIVACY_URL``)."""
+  return _privacy_policy_url()
 
 
 @register.simple_tag

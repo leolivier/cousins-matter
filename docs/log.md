@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-17
+
+- The platform privacy policy is linked from the site footer and from the About menu of the navbar, both through the new `{% privacy_policy_url %}` template tag (the active language's `PRIVACY_URL`). Removing the per-family `/about/privacy-policy/` page in #630 had left the site with no privacy link outside the signup consent checkbox. See [Core](/apps/core.md).
+
 ## 2026-12-14
 
 - First load of protected media on a remote backend (S3, R2, …) no longer pays an `exists()` HEAD per file: a missing key is answered by the bucket, and only the authorization stays in the view. Grids and member lists mark thumbnails `loading="lazy" decoding="async"`, and templates emit `<link rel="preconnect">` to the storage origin (`settings.MEDIA_ORIGIN`, also allowed in CSP `connect-src`).

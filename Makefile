@@ -1,4 +1,4 @@
-.PHONY: build run cpmsg mkmsg up down clean ps logs stop up4run help h u4r test test-mt mig mkmig cover minify shell install-hooks backup
+.PHONY: build push-image run cpmsg mkmsg up down clean ps logs stop up4run help h u4r test test-mt mig mkmig cover minify shell install-hooks backup
 .EXPORT_ALL_VARIABLES:
 ENVIRONMENT ?= development
 RUN = uv run
@@ -11,6 +11,7 @@ help h:
 	@echo "Available targets:"
 	@echo "  help, h: Show this help"
 	@echo "  build [c=container_name] [t=tag]: Build the docker image. Default tag is current branch, default container name is cousins-matter"
+	@echo "  push-image [t=tag ...]: Build the multiplatform (amd64+arm64) docker image and push it to ghcr.io. Default tag is sha-<short sha>"
 	@echo "  run: Run the application outside of docker (supposes postgres, redis and qcluster are running)"
 	@echo "  up [c=container_name]: Start the application with docker"
 	@echo "  up4run, u4r: Start the docker containers for postgres, redis and qcluster, so you can use run afterwards"
@@ -40,6 +41,9 @@ build:
 	t="$${t:-$$ref}"; \
 	c="$${c:-cousins-matter}"; \
 	docker build --pull -t "$$c:$$t" .
+
+push-image:
+	./scripts/dev/build_push_multiarch.sh $(t)
 
 run:
 	$(MANAGE) runserver

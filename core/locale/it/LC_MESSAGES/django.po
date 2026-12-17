@@ -97,6 +97,10 @@ msgstr "Puoi allegare un file qui se necessario"
 msgid "You must accept the privacy policy to use this site."
 msgstr "Devi accettare l'informativa sulla privacy per utilizzare questo sito."
 
+#: templates/core/base.html:100 templates/core/navbar.html:144
+msgid "Privacy policy"
+msgstr "Informativa sulla privacy"
+
 #: services.py:83
 msgid "Site"
 msgstr "Sito"

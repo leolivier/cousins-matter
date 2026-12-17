@@ -99,6 +99,10 @@ msgid "You must accept the privacy policy to use this site."
 msgstr ""
 "Du musst die Datenschutzerklärung akzeptieren, um diese Seite zu nutzen."
 
+#: templates/core/base.html:100 templates/core/navbar.html:144
+msgid "Privacy policy"
+msgstr "Datenschutzerklärung"
+
 #: services.py:83
 msgid "Site"
 msgstr "Website"

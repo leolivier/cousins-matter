@@ -97,11 +97,11 @@
         {%endif%}
         <br />
         <a href="{%url 'core:contact'%}">{%trans "Contact the site admin"%}</a> |
+        <a href="{% privacy_policy_url %}">{%trans "Privacy policy"%}</a>
         {%with about_prefix='/'|add:LANGUAGE_CODE|add:'/about/' %}
         {% get_flatpages about_prefix as about_pages %}
         {% for page in about_pages %}
-        <a href="{{ page.url }}">{{ page.title }}</a>
-        {%if forloop.counter != about_pages|length %}|{%endif%}
+        | <a href="{{ page.url }}">{{ page.title }}</a>
         {% endfor %}
         {%endwith%}
       </p>

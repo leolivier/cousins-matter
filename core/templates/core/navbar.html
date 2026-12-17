@@ -141,6 +141,8 @@
 						{% url 'core:about' as about_url%}
 						{%navbar_item about_url _("About the site") "about" %}
 					{% endif %}
+					{% privacy_policy_url as privacy_url %}
+					{%navbar_item privacy_url _("Privacy policy") "information" %}
 					{% url 'core:contact' as contact_url%}
 					{%navbar_item contact_url _("Contact the site admin") "contact" %}
 				</div>

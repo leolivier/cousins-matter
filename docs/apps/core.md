@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2030-06-14
+stale_after: 2030-12-17
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -214,7 +214,11 @@ side**, not a context processor:
   `PRIVACY_URL` environment variable (keep `{lang}` for a per-language URL)
   and restart. Platform admin only: it is not in `TENANT_SETTINGS_SPEC`, so a
   family admin cannot override it. Families no longer own a
-  `/about/privacy-policy/` page (deleted by `pages.0005`).
+  `/about/privacy-policy/` page (deleted by `pages.0005`). The site footer
+  (core/templates/core/base.html) and the About menu of the navbar
+  (core/templates/core/navbar.html) link to it through the
+  `{% privacy_policy_url %}` tag (core/templatetags/cm_tags.py), so the policy
+  stays reachable once the per-family page is gone.
 - `core.context_processors.settings` exposes the settings listed in
   `EXPOSED_SETTINGS` to templates as `{{ settings.X }}`, with the current
   tenant's overrides from `tenants.settings_overrides.effective_overrides`

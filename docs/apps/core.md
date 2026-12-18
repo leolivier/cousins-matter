@@ -120,7 +120,9 @@ config/settings/base.py); the protected one requires login through
 `core.middleware.LoginRequiredMiddleware` (below) and, in multi-tenant mode
 (`MULTI_TENANT_ENABLED`), rejects with 404 any path whose first segment is
 not `request.tenant.slug` — platform superusers (`request.tenant = None`)
-stay unscoped. Helper: `protected_media_url` (core/utils.py).
+stay unscoped. Helper: `protected_media_url` (core/utils.py). A configured
+media CDN (`MEDIA_CDN_URL`) takes precedence and is described in
+[Protected Media](/modules/protected-media.md#media-cdn-optional).
 
 ## Transactional e-mail
 

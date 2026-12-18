@@ -4,7 +4,7 @@ title: Media Storage
 description: Design of the storage layer — the two media roots and their URL prefixes, the STORAGES alias switch driven by MEDIA_STORAGE, the pluggable backend contract, and the Dropbox option
 tags: ["spec", "media"]
 status: draft
-stale_after: 2027-12-14
+stale_after: 2027-12-17
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -72,6 +72,12 @@ ones `public`; the redirect carries a shorter `private` max-age so the browser
 never caches a signed URL past its expiry. Generated thumbnails carry a
 content-digest suffix so the path-derived ETag actually changes when the image
 is regenerated.
+
+Setting `MEDIA_CDN_URL` and `MEDIA_CDN_SECRET` adds an optional Cloudflare
+Worker in front of the store (`scripts/cloudflare/media-worker/`):
+`_direct_media_url()` returns a short-lived HMAC-signed Worker URL and the
+Worker caches the bytes at the edge by path, shared by all browsers. See
+[Protected Media](/modules/protected-media.md#media-cdn-optional).
 
 The corollaries:
 

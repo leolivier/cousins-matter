@@ -3,6 +3,7 @@
 ## 2026-12-17
 
 - The platform privacy policy is linked from the site footer and from the About menu of the navbar, both through the new `{% privacy_policy_url %}` template tag (the active language's `PRIVACY_URL`). Removing the per-family `/about/privacy-policy/` page in #630 had left the site with no privacy link outside the signup consent checkbox. See [Core](/apps/core.md).
+- Media can now go through an optional Cloudflare Worker in front of the media store (`MEDIA_CDN_URL`, `MEDIA_CDN_SECRET`, `MEDIA_CDN_TTL`). `_direct_media_url()` returns a short-lived HMAC-signed Worker URL (`core/media_cdn.py`) that carries the storage's own presigned URL; the Worker (`scripts/cloudflare/media-worker/`) verifies the token, fetches that URL and caches the bytes at the edge by path, so every browser and every user share one copy. It works for any S3-compatible store (R2, AWS S3, MinIO, …). The CDN origin joins the CSP and replaces the bucket as the preconnect target. Without those variables the presigned redirect is unchanged.
 
 ## 2026-12-14
 

@@ -21,9 +21,15 @@ class CspExtraSourcesTest(SimpleTestCase):
       mock.patch.dict(os.environ, {"SECRET_KEY": "test-secret-key", **env_extra}),
       mock.patch.object(base.environ.Env, "read_env"),
     ):
-      # The S3 CI image exports MEDIA_STORAGE*: drop them unless this test sets
-      # them, or the "no remote storage" assertions would see the R2 origin.
-      for key in ("MEDIA_STORAGE", "MEDIA_STORAGE_OPTIONS"):
+      # A deployment image may export the media env: drop it unless this test
+      # sets it, or the "no remote storage" assertions would see the origin.
+      for key in (
+        "MEDIA_STORAGE",
+        "MEDIA_STORAGE_OPTIONS",
+        "MEDIA_CDN_URL",
+        "MEDIA_CDN_SECRET",
+        "MEDIA_CDN_TTL",
+      ):
         if key not in env_extra:
           os.environ.pop(key, None)
       return importlib.reload(base)
@@ -70,3 +76,11 @@ class CspExtraSourcesTest(SimpleTestCase):
     base = self._policy(CSP_EXTRA_MEDIA_SRC="https://media.example")
 
     self.assertIn("https://media.example", base.SECURE_CSP["media-src"])
+
+  def test_media_cdn_origin_is_allowed(self):
+    base = self._policy(MEDIA_CDN_URL="https://media.example.com/path")
+
+    self.assertIn("https://media.example.com", base.SECURE_CSP["img-src"])
+    self.assertIn("https://media.example.com", base.SECURE_CSP["media-src"])
+    self.assertIn("https://media.example.com", base.SECURE_CSP["connect-src"])
+    self.assertEqual(base.MEDIA_ORIGIN, "https://media.example.com")

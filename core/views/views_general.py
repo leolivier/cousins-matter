@@ -20,6 +20,7 @@ from django.views import generic
 from django_q.tasks import async_task, result
 
 from core.forms import PasswordResetForm
+from core.media_cdn import cdn_media_url
 from core.mixins import LoginNotRequiredMixin
 from core.services import health_check
 
@@ -46,19 +47,23 @@ class HomeView(LoginNotRequiredMixin, generic.TemplateView):
 
 def _direct_media_url(media) -> str | None:
   """
-  The storage backend's own URL when that URL is served elsewhere, else None.
+  The URL the browser should fetch the media from, or None to stream it here.
 
   FileSystemStorage answers with a path under MEDIA_URL, which this very view
   serves: redirecting to it would loop forever. A remote backend (e.g. S3 or an
   S3-compatible object store) returns an absolute URL, which the browser can
-  follow straight to the bucket so the bytes never transit this server.
+  follow straight to the bucket so the bytes never transit this server. A
+  configured media CDN (Cloudflare Worker) wraps that URL: the Worker caches
+  the bytes at the edge by path, so all browsers share the object.
   """
   try:
     url = default_storage.url(media)
   except Exception:  # signing or unsafe name: fall back to streaming below
     logger.debug(f"Could not build a direct URL for {media}")
     return None
-  return None if url.startswith(str(settings.MEDIA_URL)) else url
+  if url.startswith(str(settings.MEDIA_URL)):
+    return None
+  return cdn_media_url(media, url) or url
 
 
 def _download_media(

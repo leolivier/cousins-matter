@@ -1,0 +1,25 @@
+# Example Cloudflare Worker configuration. Replace the route host with the
+# deployment's own. MEDIA_CDN_SECRET is a secret, not a var:
+# `npx wrangler secret put MEDIA_CDN_SECRET`.
+#
+# `custom_domain = true` makes `wrangler deploy` create the proxied DNS record
+# and certificate for that host in the Worker's account. If the zone lives in
+# another account, create the record manually (proxied) and use a zone route
+# instead: { pattern = "media.example.com/*", zone_name = "example.com" }.
+#
+# No R2 binding is needed: the Worker fetches the storage URL that Django signs
+# into the request, so any S3-compatible backend (R2, AWS S3, MinIO, ...) works.
+
+name = "cousins-matter-media"
+main = "media-worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [
+  { pattern = "media.example.com", custom_domain = true }
+]
+
+[vars]
+# Seconds an edge copy is used before it is fetched again. The media URLs are
+# short-lived, but an object replaced under the same key needs a bound.
+MEDIA_CDN_CACHE_TTL = "3600"

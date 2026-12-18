@@ -58,6 +58,19 @@ class ProtectedMediaTestCase(TestMediaResourceMixin, MemberTestCase):
     self.assertEqual(response["Location"], signed)
     self.assertEqual(response["Cache-Control"], "private, max-age=300")
 
+  def test_media_cdn_redirect_skips_the_storage_head(self):
+    upstream = f"https://bucket.example/{self.test_file}?sig=1"
+    with (
+      self.settings(MEDIA_CDN_URL="https://media.example.com", MEDIA_CDN_SECRET="s3cr3t"),
+      patch("core.views.views_general.default_storage") as storage,
+    ):
+      storage.url.return_value = upstream
+      response = self.client.get(self.rel_url)
+    self.assertEqual(response.status_code, 302)
+    self.assertTrue(response["Location"].startswith("https://media.example.com/"))
+    self.assertIn("u=", response["Location"])
+    storage.exists.assert_not_called()
+
   def tearDown(self):
     self.clean_storage(self.test_file)
     super().tearDown()
@@ -185,6 +198,7 @@ class PublicMediaCacheControlTestCase(TestMediaResourceMixin, MemberTestCase):
     self.assertEqual(response["Cache-Control"], "public, max-age=86400")
 
 
+@override_settings(MEDIA_CDN_URL=None, MEDIA_CDN_SECRET="")
 class DirectMediaUrlTests(SimpleTestCase):
   """Only a backend URL that this view does not itself serve is followed."""
 

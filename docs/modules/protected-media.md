@@ -4,7 +4,7 @@ title: Protected Media
 description: The two media URL prefixes (/protected_media/, /public_media/), the streaming download views, storage settings, and what makes public media public
 tags: ["module", "media"]
 status: draft
-stale_after: 2027-12-14
+stale_after: 2027-12-17
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -86,6 +86,25 @@ Protected uploads are tenant-foldered in multi-tenant mode
 (`media/<tenant slug>/…`); see [Media Storage](/specs/media-storage.md) for
 the layout and `manage.py migrate_media_to_tenant_dirs` for migrating files
 uploaded before the change.
+
+## Media CDN (optional)
+
+Setting `MEDIA_CDN_URL` and `MEDIA_CDN_SECRET` (plus `MEDIA_CDN_TTL`, 120 s by
+default) puts a Cloudflare Worker in front of the object store
+(`scripts/cloudflare/media-worker/`). `_direct_media_url()` then returns a
+signed URL on the Worker host — the HMAC covers the media path and the expiry
+(`core/media_cdn.py`) — instead of the backend's presigned URL. The Worker
+verifies the token, fetches the storage's own URL (presigned for S3/R2), and
+caches the bytes at the edge **by path** (the token and storage URL are not
+part of the key), so every browser and every user share one copy;
+`x-media-cache: HIT` reports it. Any backend whose `url()` is fetchable works
+(R2, AWS S3, MinIO, …), not just R2. The path carries
+the tenant slug and Django only signs it after the tenant check. The CDN origin
+joins `img-src`/`media-src`/`connect-src` and is what `<link rel="preconnect">`
+targets (`settings.MEDIA_ORIGIN`). The host is declared only in the Worker
+config (`scripts/cloudflare/media-worker/wrangler.toml`, as a custom domain
+that `wrangler deploy` turns into a proxied DNS record); `MEDIA_CDN_URL` must
+use the same host. Without those variables the presigned redirect is unchanged.
 
 ## Storage settings
 

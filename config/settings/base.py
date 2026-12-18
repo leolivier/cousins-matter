@@ -51,10 +51,25 @@ if _MEDIA_STORAGE and "s3" in _MEDIA_STORAGE.lower():
   # use SigV4, so media reads fail with "SigV2 authorization is not supported".
   _MEDIA_STORAGE_OPTIONS.setdefault("signature_version", "s3v4")
 
-# Origins the browser loads media from: /protected_media/ redirects to the
-# backend's own URL (presigned for S3/R2), so the CSP below must allow the
-# storage origin in img-src/media-src or the redirected image/video is blocked.
+# Optional Cloudflare Worker in front of the object store
+# (scripts/cloudflare/media-worker): signed, short-lived URLs whose bytes are
+# cached at the edge by path, so all browsers and users share one copy. Unset
+# keeps the storage's own URL.
+MEDIA_CDN_URL = env.str("MEDIA_CDN_URL", default=None)
+MEDIA_CDN_SECRET = env.str("MEDIA_CDN_SECRET", default="")
+MEDIA_CDN_TTL = env.int("MEDIA_CDN_TTL", default=120)
+
+# Origins the browser loads media from: /protected_media/ redirects to the CDN
+# when configured, else to the backend's own URL (presigned for S3/R2), so the
+# CSP below must allow those origins in img-src/media-src or the redirected
+# image/video is blocked.
 _MEDIA_ORIGINS: list[str] = []
+_MEDIA_CDN_ORIGIN: str | None = None
+if MEDIA_CDN_URL:
+  _cdn = urlsplit(MEDIA_CDN_URL)
+  if _cdn.scheme and _cdn.netloc:
+    _MEDIA_CDN_ORIGIN = f"{_cdn.scheme}://{_cdn.netloc}"
+    _MEDIA_ORIGINS.append(_MEDIA_CDN_ORIGIN)
 for _media_key in ("custom_domain", "endpoint_url"):
   _media_value = str(_MEDIA_STORAGE_OPTIONS.get(_media_key) or "")
   if not _media_value:
@@ -67,9 +82,10 @@ for _media_key in ("custom_domain", "endpoint_url"):
   if _origin and _origin not in _MEDIA_ORIGINS:
     _MEDIA_ORIGINS.append(_origin)
 
-# Exposed to templates for <link rel="preconnect">: warm DNS/TLS to the bucket
-# before the first thumbnail redirects there. None for a local backend.
-MEDIA_ORIGIN = _MEDIA_ORIGINS[0] if _MEDIA_ORIGINS else None
+# Exposed to templates for <link rel="preconnect">: warm DNS/TLS to the origin
+# the first thumbnail will redirect to (the CDN when configured, else the
+# bucket). None for a local backend.
+MEDIA_ORIGIN = _MEDIA_CDN_ORIGIN or (_MEDIA_ORIGINS[0] if _MEDIA_ORIGINS else None)
 
 SITE_NAME = env.str("SITE_NAME", default="Cousins Matter")
 SITE_DOMAIN = env.str("SITE_DOMAIN", None)

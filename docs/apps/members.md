@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2028-06-14
+stale_after: 2028-12-19
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -263,6 +263,15 @@ its `tenant-join` URL.
   `do_export_members_to_csv`. Filters are htmx dropdowns fed by the
   `select_name`/`select_city`/`select_family` views (htmx requests only,
   they return `members/common/select_options.html` fragments).
+
+## Birthdays
+
+`birthdays` / `include_birthdays` (members/views/views_birthday.py) call
+`get_birthdays(ndays)` (members/services/members.py) with the tenant's
+`birthday_days` setting. The queryset annotates each member's anniversary per
+year covered by the window, so a range crossing New Year (e.g. late December
+with the default 50 days) also lists early-January birthdays; Feb 29th maps to
+Feb 28th in non-leap years.
 
 ## Following
 

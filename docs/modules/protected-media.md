@@ -4,7 +4,7 @@ title: Protected Media
 description: The two media URL prefixes (/protected_media/, /public_media/), the streaming download views, storage settings, and what makes public media public
 tags: ["module", "media"]
 status: draft
-stale_after: 2027-12-17
+stale_after: 2027-12-19
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -93,7 +93,13 @@ Setting `MEDIA_CDN_URL` and `MEDIA_CDN_SECRET` (plus `MEDIA_CDN_TTL`, 120 s by
 default) puts a Cloudflare Worker in front of the object store
 (`scripts/cloudflare/media-worker/`). `_direct_media_url()` then returns a
 signed URL on the Worker host — the HMAC covers the media path and the expiry
-(`core/media_cdn.py`) — instead of the backend's presigned URL. The Worker
+(`core/media_cdn.py`) — instead of the backend's presigned URL.
+`protected_media_url()` embeds that signed URL directly in the page when the
+storage is remote, so the browser fetches the Worker without a
+`/protected_media/` round trip per file: sync views run on a single
+thread-sensitive executor under ASGI, and a page of N images would otherwise
+queue on N serialized app requests. The view's redirect remains for direct
+requests and for local storage. The Worker
 verifies the token, fetches the storage's own URL (presigned for S3/R2), and
 caches the bytes at the edge **by path** (the token and storage URL are not
 part of the key), so every browser and every user share one copy;

@@ -4,7 +4,7 @@ title: Management Commands
 description: Inventory of the project's manage.py commands (check_okf, generate_test_data, import_test_data, delete_tenant, migrate_media_to_tenant_dirs) and the scripts/manage_cousins_matter.py operations
 tags: ["module", "management-commands"]
 status: draft
-stale_after: 2030-12-09
+stale_after: 2031-01-19
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -34,14 +34,18 @@ Commands provided by dependencies that matter operationally: `qcluster`,
 Run inside the container/directory of a deployment; four subcommands:
 
 - `upgrade` — refreshes the files shipped by a release (`docker-compose.yml`,
-  `env.example`, the nginx config and this script) without clobbering local
+  `env.example`, the nginx config, `scripts/healthcheck.py`,
+  `scripts/cloudflare/media-worker/` and this script)
+  without clobbering local
   edits, then runs `docker compose pull` and `docker compose up -d` (and
   restarts nginx when its bind-mounted config changed). `install`
   and `upgrade` record the checksum of each file they leave in place in
   `.cousins-matter-manifest.json`: a file still matching that checksum is
   overwritten, a locally edited one is kept, and when the release changed it
   too the release version is written next to it as `<file>.new` for the
-  operator to merge. Without a manifest (an install predating it) every
+  operator to merge. A file added by a new release (not yet in the manifest)
+  is installed; a file the operator deleted stays deleted (`<file>.new`).
+  Without a manifest (an install predating it) every
   differing file is treated as locally edited; `--force` overwrites them and
   `--dry-run` only reports. `.env` is never touched; the command lists keys
   that `env.example` declares but `.env` lacks. Pass `-r` when the image is

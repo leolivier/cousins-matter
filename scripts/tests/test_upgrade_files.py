@@ -87,6 +87,15 @@ class MergeManagedFilesTest(SimpleTestCase):
     self.assertFalse((self.deploy / rel).exists())
     self.assertTrue((self.deploy / f"{rel}.new").exists())
 
+  def test_new_managed_file_is_installed(self):
+    rel = "scripts/healthcheck.py"
+    manifest = self.manifest()
+    del manifest["files"][rel]
+    (self.deploy / rel).unlink()
+    statuses = self.merge(manifest)
+    self.assertEqual(statuses[rel], "updated")
+    self.assertEqual((self.deploy / rel).read_text(encoding="utf-8"), f"new {rel}")
+
   def test_first_upgrade_without_manifest_never_overwrites(self):
     for rel in mcm.MANAGED_FILES:
       self.write(self.deploy / rel, f"old {rel}")
@@ -110,3 +119,14 @@ class MergeManagedFilesTest(SimpleTestCase):
     self.assertEqual(statuses[rel], "updated")
     self.assertEqual((self.deploy / rel).read_text(encoding="utf-8"), f"old {rel}")
     self.assertFalse((self.deploy / f"{rel}.new").exists())
+
+
+class InstallNeededFilesTest(SimpleTestCase):
+  def test_local_install_installs_every_deployment_file(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      directory = Path(tmp)
+      mcm.set_verbose(False)
+      self.addCleanup(mcm.set_verbose, True)
+      mcm.download_V2_needed_files(directory, "leolivier/cousins-matter", None, None, local_files=True)
+      for rel in mcm.MANAGED_FILES:
+        self.assertTrue((directory / rel).is_file(), rel)

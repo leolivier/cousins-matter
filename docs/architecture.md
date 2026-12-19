@@ -4,7 +4,7 @@ title: Architecture
 description: How the Django project is wired — settings selection, middleware, ASGI/Channels, static and media serving, Docker topology
 tags: [architecture, settings, asgi, docker]
 status: draft
-stale_after: 2028-12-07
+stale_after: 2029-01-19
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -132,7 +132,8 @@ e-mail is not lost.
 `docker-compose.yml` defines five services on the `cousins_matter_network` bridge:
 
 - `cousins-matter` — the ASGI app image (`ghcr.io/leolivier/cousins-matter`), health-checked
-  by `scripts/healthcheck.py`.
+  by `scripts/healthcheck.py`; its loopback probe sends the `SITE_DOMAIN` Host header
+  and `X-Forwarded-Proto: https` so `ALLOWED_HOSTS` and `SECURE_SSL_REDIRECT` accept it.
 - `qcluster` — same image, command `python manage.py qcluster` (emails,
   notifications, media tasks).
 - `postgres` — `postgres:18.2-alpine`, data in the `cousins_matter_postgres_data`

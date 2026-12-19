@@ -45,6 +45,14 @@ class CdnMediaUrlTest(SimpleTestCase):
       [sign_media_path("acme/galleries/a b.jpg", expiry, UPSTREAM, "s3cr3t")],
     )
 
+  def test_ttl_override_is_used_for_the_expiry(self):
+    with (
+      mock.patch("core.media_cdn.time.time", return_value=1000.0),
+      self.settings(MEDIA_CDN_URL="https://media.example.com", MEDIA_CDN_SECRET="s3cr3t", MEDIA_CDN_TTL=60),
+    ):
+      url = cdn_media_url("acme/a.jpg", UPSTREAM, ttl=3600)
+    self.assertEqual(parse_qs(urlsplit(url).query)["e"], ["4600"])
+
   def test_signature_is_bound_to_the_path_and_upstream(self):
     path_signature = sign_media_path("acme/a.jpg", 1060, UPSTREAM, "s3cr3t")
     self.assertNotEqual(path_signature, sign_media_path("acme/b.jpg", 1060, UPSTREAM, "s3cr3t"))

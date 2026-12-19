@@ -2,12 +2,13 @@ import logging
 import os
 import shutil
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage, default_storage
 from django.forms import ValidationError
 from django.test import TestCase, override_settings
+from django.urls import reverse
 from django.utils import translation
 
 from core.utils import (
@@ -83,6 +84,34 @@ class TestProtectedMediaUrl(TestCase):
     base_media = str(settings.BASE_DIR / settings.MEDIA_REL)
     result = protected_media_url(f"{base_media}/test_file.jpg")
     self.assertIn("test_file.jpg", result)
+
+  def test_cdn_signs_the_url_instead_of_redirecting(self):
+    """With the CDN configured, the page embeds the signed Worker URL directly."""
+    upstream = "https://bucket.example/acme/test_file.jpg?sig=1"
+    with (
+      self.settings(MEDIA_CDN_URL="https://media.example.com", MEDIA_CDN_SECRET="s3cr3t"),
+      patch("core.utils.default_storage.url", return_value=upstream),
+    ):
+      result = protected_media_url("acme/test_file.jpg")
+    self.assertTrue(result.startswith("https://media.example.com/acme/test_file.jpg?"))
+    self.assertIn("&s=", result)
+
+  def test_local_storage_keeps_the_authenticated_view(self):
+    """A local backend (URL under MEDIA_URL) still goes through the ACL view."""
+    local = f"{settings.MEDIA_URL}acme/test_file.jpg"
+    with (
+      self.settings(MEDIA_CDN_URL="https://media.example.com", MEDIA_CDN_SECRET="s3cr3t"),
+      patch("core.utils.default_storage.url", return_value=local),
+    ):
+      result = protected_media_url("acme/test_file.jpg")
+    self.assertEqual(result, reverse("get_protected_media", args=["acme/test_file.jpg"]))
+
+  def test_without_cdn_a_remote_backend_keeps_the_acl_view(self):
+    """No CDN: never expose the storage's own presigned URL to the page."""
+    upstream = "https://bucket.example/acme/test_file.jpg?sig=1"
+    with patch("core.utils.default_storage.url", return_value=upstream):
+      result = protected_media_url("acme/test_file.jpg")
+    self.assertEqual(result, reverse("get_protected_media", args=["acme/test_file.jpg"]))
 
 
 class TestVersionedThumbnailName(TestCase):

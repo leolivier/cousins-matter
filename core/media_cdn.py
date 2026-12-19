@@ -19,13 +19,17 @@ def sign_media_path(path: str, expiry: int, upstream: str, secret: str) -> str:
   return hmac.new(secret.encode(), f"{path}:{expiry}:{upstream}".encode(), sha256).hexdigest()
 
 
-def cdn_media_url(media, upstream: str) -> str | None:
-  """Signed CDN URL for a media key and its storage URL, or None when unset."""
+def cdn_media_url(media, upstream: str, ttl: int | None = None) -> str | None:
+  """Signed CDN URL for a media key and its storage URL, or None when unset.
+
+  ``ttl`` overrides ``MEDIA_CDN_TTL`` for URLs embedded in a page, where a lazy
+  image may be fetched long after the render.
+  """
   base = getattr(settings, "MEDIA_CDN_URL", None)
   secret = getattr(settings, "MEDIA_CDN_SECRET", "")
   if not base or not secret or not upstream:
     return None
   path = str(media)
-  expiry = int(time.time()) + int(getattr(settings, "MEDIA_CDN_TTL", 120))
+  expiry = int(time.time()) + int(ttl if ttl is not None else getattr(settings, "MEDIA_CDN_TTL", 120))
   signature = sign_media_path(path, expiry, upstream, secret)
   return f"{base.rstrip('/')}/{quote(path, safe='/')}?e={expiry}&s={signature}&u={quote(upstream, safe='')}"

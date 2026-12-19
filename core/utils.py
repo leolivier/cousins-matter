@@ -31,6 +31,7 @@ from django.utils import formats
 from django.utils.translation import gettext as _, get_language, gettext_lazy
 
 from core.context_processors import override_settings
+from core.media_cdn import cdn_media_url
 
 VIDEO_EXTENSIONS = {".mp4", ".mov", ".webm", ".avi", ".mkv", ".m4v", ".ogv"}
 
@@ -459,6 +460,19 @@ def protected_media_url(media):
     p = str(settings.BASE_DIR / settings.MEDIA_REL)
     if media.startswith(p):
       media = media[len(p) + 1 :]
+  # With the CDN, sign here instead of redirecting: sync views run on one
+  # thread under ASGI, so a page full of images would queue on /protected_media.
+  if getattr(settings, "MEDIA_CDN_URL", None) and getattr(settings, "MEDIA_CDN_SECRET", ""):
+    try:
+      upstream = default_storage.url(media)
+    except Exception:  # signing or unsafe name: keep the authenticated view
+      upstream = None
+    if upstream and not upstream.startswith(str(settings.MEDIA_URL)):
+      # Lazy images may be fetched minutes after the render; the Worker URL's
+      # upstream (the presigned storage URL) lives one hour anyway.
+      signed = cdn_media_url(media, upstream, ttl=max(int(getattr(settings, "MEDIA_CDN_TTL", 120)), 3600))
+      if signed:
+        return signed
   return reverse("get_protected_media", args=[media])
 
 

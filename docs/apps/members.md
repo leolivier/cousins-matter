@@ -268,6 +268,15 @@ its `tenant-join` URL.
   `select_name`/`select_city`/`select_family` views (htmx requests only,
   they return `members/common/select_options.html` fragments).
 
+## Birthdays
+
+`birthdays` / `include_birthdays` (members/views/views_birthday.py) call
+`get_birthdays(ndays)` (members/services/members.py) with the tenant's
+`birthday_days` setting. The queryset annotates each member's anniversary per
+year covered by the window, so a range crossing New Year (e.g. late December
+with the default 50 days) also lists early-January birthdays; Feb 29th maps to
+Feb 28th in non-leap years.
+
 ## Following
 
 `Member.followers` / `following` is the people-to-people graph.

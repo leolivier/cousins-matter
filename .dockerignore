@@ -59,3 +59,7 @@ backup/
 **/.settings
 **/.toolstarget
 **/.vs
+
+# needed in the image by the local-files install test
+!docker-compose.yml
+!env.example

@@ -4,7 +4,7 @@ title: Architecture
 description: How the Django project is wired — settings selection, middleware, ASGI/Channels, static and media serving, Docker topology
 tags: [architecture, settings, asgi, docker]
 status: draft
-stale_after: 2029-01-19
+stale_after: 2029-12-19
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -98,7 +98,10 @@ flatpages under `settings.PAGES_URL_PREFIX`, and `health/` / `qhealth/` views fr
   `whitenoise.storage.CompressedManifestStaticFilesStorage`, collected into `STATIC_ROOT`
   (`static/`, `config/settings/base.py`). Test settings swap in plain
   `StaticFilesStorage` so tests run without `collectstatic`
-  (`config/settings/local_test.py`, `config/settings/docker_test.py`).
+  (`config/settings/local_test.py`, `config/settings/docker_test.py`). In the
+  Docker stack nginx serves `/static/` directly from the mounted `./static`
+  volume (gzipped), so asset requests never reach the single-threaded Daphne
+  process; WhiteNoise remains the fallback for non-nginx setups.
 - Protected media: `MEDIA_URL = "/protected_media/"` (`config/settings/base.py`) and
   `MEDIA_ROOT = media/`. Downloads go through the `download_protected_media` view in
   `core/views/views_general.py`, routed in `cousinsmatter/urls.py` — never link a protected
@@ -120,7 +123,12 @@ Django-Q2 (`django-q2` in `pyproject.toml`). `Q_CLUSTER` in `config/settings/bas
 Redis and `"sync": env.bool("Q_SYNC", False)`; `config/settings/dev_base.py` flips the
 default to `True` so tasks run synchronously in development and tests, and
 `config/settings/local_test.py` pins it to `True` so tests never enqueue to a
-real Redis. The `qcluster` process runs as its own container (below).
+real Redis. The number of qcluster worker processes is `Q_CLUSTER_WORKERS`
+(default 4). The `qcluster` process runs as its own container (below).
+
+In production, sessions use `django.contrib.sessions.backends.cached_db`: the
+hot read comes from the shared Redis cache (DB 2) and writes go through to
+Postgres, so a Redis restart does not log everyone out.
 
 Transactional e-mails go through `core/mailer.py` (`send_mail_async`):
 production queues them on qcluster, which retries a failed SMTP send; dev and

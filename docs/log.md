@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-19
+
+- Throughput pass 1: nginx serves `/static/` straight from the mounted `./static` volume (gzipped) instead of routing every asset through WhiteNoise/Daphne; production sessions move to `cached_db` (Redis read, Postgres write-through); `Q_CLUSTER_WORKERS` (default 4) sizes the qcluster workers; the login-trace geolocation lookup runs as a qcluster task (`update_login_trace_geolocation`) with a shared 24h cache and can be disabled with `LOGIN_HISTORY_GEOLOCATION_ENABLED=False`; the GitHub latest-release lookup is cached (1h / 5 min on error) with a 5s timeout. See [Architecture](/architecture.md), [Members](/apps/members.md), [Core](/apps/core.md).
+
 ## 2026-12-17
 
 - The platform privacy policy is linked from the site footer and from the About menu of the navbar, both through the new `{% privacy_policy_url %}` template tag (the active language's `PRIVACY_URL`). Removing the per-family `/about/privacy-policy/` page in #630 had left the site with no privacy link outside the signup consent checkbox. See [Core](/apps/core.md).

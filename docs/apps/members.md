@@ -98,7 +98,11 @@ Model behaviour worth knowing:
 
 `LoginTrace` (members/models.py) records login IP / user agent / geolocation;
 it is populated by signal handlers in members/trace_login.py, imported for their
-side effects by `MembersConfig.ready` (members/apps.py).
+side effects by `MembersConfig.ready` (members/apps.py). The trace row is
+written synchronously on login; the external ipapi.co lookup runs in the
+`update_login_trace_geolocation` qcluster task and is cached for 24h in the
+shared cache. `LOGIN_HISTORY_GEOLOCATION_ENABLED=False` skips that lookup
+entirely (the trace is still recorded, without geolocation fields).
 
 ## Managers
 

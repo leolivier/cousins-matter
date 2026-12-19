@@ -48,6 +48,9 @@ CORS_ALLOWED_ORIGINS = env.list(
 )
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 SESSION_COOKIE_DOMAIN = env.str("SESSION_COOKIE_DOMAIN", None)
+# Sessions are read on every request: serve the hot read from the shared Redis
+# cache and write through to the database so a Redis restart keeps sessions.
+SESSION_ENGINE = "django.contrib.sessions.backends.cached_db"
 SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=False)
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
@@ -101,7 +104,7 @@ CRISPY_FAIL_SILENTLY = True
 # Django Q2 settings
 Q_CLUSTER = {
   "name": slugify(SITE_NAME),
-  "workers": 2,
+  "workers": env.int("Q_CLUSTER_WORKERS", default=4),
   # 'recycle': 500,
   "timeout": 60,
   "max_attempts": 5,

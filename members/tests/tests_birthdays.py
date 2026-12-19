@@ -82,6 +82,17 @@ class TestBirthdays(TestBirthdaysMixin, MemberTestCase):
     member = self.get_member_with_bday(b_2weeks)
     self.check_birthdays_after_tomorrow(member)
 
+  def test_birthdays_across_new_year(self):
+    """Birthdays in early January are listed when the window crosses the year."""
+    from unittest.mock import patch
+    from ..services.members import get_birthdays
+
+    member = self.get_member_with_bday(date(1990, 1, 5))
+    with patch("members.services.members.date") as mock_date:
+      mock_date.today.return_value = date(2026, 12, 20)
+      bdays = get_birthdays(50)
+    self.assertIn((member.pk, 16), [(m.pk, when) for m, when in bdays])
+
   def test_leap_year_birthday(self):
     """Tests that Feb 29th birthdays are handled correctly in non-leap years."""
     # Leap year birthdate

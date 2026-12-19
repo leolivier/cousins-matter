@@ -53,43 +53,42 @@ def get_birthdays(ndays):
   (or previous ndays days if ndays <0)
   """
   today = date.today()
-  beg_date = today  # - timedelta(days=1)
   end_date = today + timedelta(days=ndays)
-  current_year = today.year
-
-  members = (
-    Member.objects
-    .only("id", "first_name", "last_name", "birthdate")
-    .filter(is_dead=False)
-    .annotate(
-      this_year_birthday=Case(
-        # Manages only Feb 29th bithdate when the current year is not a leap year
-        # i.e. on a non-leap year, a Feb 29th bithdate is considered as a Feb 28th birthdate
-        When(
-          birthdate__month=2,
-          birthdate__day=29,
-          then=MakeDate(
-            Value(current_year),
-            Value(2),
-            Value(28 if current_year % 4 != 0 else 29),
-          ),
-        ),
-        default=MakeDate(
-          Value(current_year),
-          Cast(ExtractMonth(F("birthdate")), output_field=IntegerField()),
-          Cast(ExtractDay(F("birthdate")), output_field=IntegerField()),
-        ),
-        output_field=DateField(),
-      )
-    )
-    .filter(this_year_birthday__range=(beg_date, end_date))
-    .order_by("this_year_birthday")
-  )
+  start_date, stop_date = sorted((today, end_date))
 
   bdays = []
-  for m in members:
-    delta = (m.this_year_birthday - today).days
-    bdays.append((m, delta))
+  # the range can span the new year: birthdays fall in either year
+  for year in range(start_date.year, stop_date.year + 1):
+    members = (
+      Member.objects
+      .only("id", "first_name", "last_name", "birthdate")
+      .filter(is_dead=False)
+      .annotate(
+        birthday=Case(
+          # Manages only Feb 29th bithdate when the current year is not a leap year
+          # i.e. on a non-leap year, a Feb 29th bithdate is considered as a Feb 28th birthdate
+          When(
+            birthdate__month=2,
+            birthdate__day=29,
+            then=MakeDate(
+              Value(year),
+              Value(2),
+              Value(28 if year % 4 != 0 else 29),
+            ),
+          ),
+          default=MakeDate(
+            Value(year),
+            Cast(ExtractMonth(F("birthdate")), output_field=IntegerField()),
+            Cast(ExtractDay(F("birthdate")), output_field=IntegerField()),
+          ),
+          output_field=DateField(),
+        )
+      )
+      .filter(birthday__range=(start_date, stop_date))
+    )
+    bdays.extend((m, (m.birthday - today).days) for m in members)
+
+  bdays.sort(key=lambda item: item[1])
   return bdays
 
 

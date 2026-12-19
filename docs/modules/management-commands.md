@@ -1,16 +1,16 @@
 ---
 type: Module Reference
 title: Management Commands
-description: Inventory of the project's manage.py commands (check_okf, generate_test_data, import_test_data, delete_tenant, migrate_media_to_tenant_dirs) and the scripts/manage_cousins_matter.py operations
+description: Inventory of the project's manage.py commands (check_okf, generate_test_data, import_test_data, seed_loadtest_data, delete_tenant, migrate_media_to_tenant_dirs) and the scripts/manage_cousins_matter.py operations
 tags: ["module", "management-commands"]
 status: draft
-stale_after: 2031-01-19
+stale_after: 2031-12-19
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
 # Management Commands
 
-Only five `manage.py` commands are project code; everything else comes from
+Only six `manage.py` commands are project code; everything else comes from
 Django or dependencies. Remember to export the settings environment first
 (`ENVIRONMENT=test SECRET_KEY=x POSTGRES_PASSWORD=x ./manage.py ...` locally
 — see [Setup](/setup-dev.md#choosing-environment)).
@@ -22,6 +22,7 @@ Django or dependencies. Remember to export the settings environment first
 | `check_okf [bundle]` | core/management/commands/check_okf.py | Check OKF v0.2 conformance of the docs bundle (frontmatter `type` + `stale_after` date); prints `ERROR`/`STALE` lines, exit 1 on errors. Wired as `make check-docs` (`ENVIRONMENT="test" ./manage.py check_okf docs`). |
 | `generate_test_data [--app A] [--count N]` | core/management/commands/generate_test_data.py | Import `<app>/tests/factories.py` for every (or one) app, instantiate N objects per factory and dump fixtures into the app's `tests/resources/` folder. |
 | `import_test_data [--app A]` | core/management/commands/import_test_data.py | `loaddata` each app's `tests/resources/fixtures.json` (apps visited in a fixed order because of FKs) to seed a dev/test database. |
+| `seed_loadtest_data [--tenant SLUG]` | core/management/commands/seed_loadtest_data.py | Seed a dedicated load-test tenant with realistic content: members (active, common password exported to `--users-file`), families/addresses/avatars, galleries with generated JPEG photos, forum threads, public/private chat rooms, polls with votes, classified ads, troves, login traces and notifications. Options scale each volume (`--members`, `--galleries`, `--photos-per-gallery`, `--threads`, `--chat-rooms`, `--messages-per-room`, `--polls`, `--ads`, `--troves`, `--logins`, `--notifications`, `--seed`); refuses reserved or existing slugs unless `--reset`. Upgrades the tenant to the highest `saas.Plan` level when the optional `saas` app is installed. Production-image safe (Django + Pillow only). |
 | `delete_tenant <slug> [--yes]` | tenants/management/commands/delete_tenant.py | Hard-delete a tenant and all its data; refuses the system and currently-active tenants, and asks for confirmation unless `--yes`. |
 | `migrate_media_to_tenant_dirs [--dry-run]` | tenants/management/commands/migrate_media_to_tenant_dirs.py | Move every protected media file under its `<tenant slug>/` folder and rewrite the DB file names (galleries, avatars + mini avatars, ad photos, troves). Idempotent, `--dry-run` only reports; no-op when `MULTI_TENANT_ENABLED` is off. Run it before rolling containers that enforce the tenant media ACL. |
 

@@ -23,6 +23,8 @@ python ./scripts/manage_cousins_matter.py -R "$github_repo" -n "$container" inst
 cd "$tmpdir"
 # .env must have been created by manage_cousins_matter install above
 [ ! -f .env ] && error 1 "No .env file found in $tmpdir"
+[ ! -f scripts/healthcheck.py ] && error 1 "scripts/healthcheck.py was not installed in $tmpdir"
+[ ! -f scripts/cloudflare/media-worker/media-worker.mjs ] && error 1 "scripts/cloudflare was not installed in $tmpdir"
 
 set_admin_env_vars
 grep -v "^#" .env | grep -v -e "^\s*$"

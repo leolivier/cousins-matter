@@ -92,7 +92,9 @@ services:
     image: nginx:stable-alpine
     container_name: ${CONTAINER_NAME:-cousins-matter}.nginx
     depends_on:
-      - cousins-matter
+      cousins-matter:
+        condition: service_healthy
+        restart: true
     ports:
       - "8000:80"
     volumes:

@@ -31,6 +31,10 @@ DEPLOYMENT_FILES = (
   "env.example",
   "config/nginx/nginx.conf",
   "config/nginx/nginx.d/errors/413.html",
+  "scripts/healthcheck.py",
+  "scripts/cloudflare/media-worker/media-worker.mjs",
+  "scripts/cloudflare/media-worker/media-worker.test.mjs",
+  "scripts/cloudflare/media-worker/wrangler.toml",
 )
 SCRIPT_FILE = "scripts/manage_cousins_matter.py"
 MANAGED_FILES = (*DEPLOYMENT_FILES, SCRIPT_FILE)
@@ -354,7 +358,9 @@ def file_action(local_hash: str | None, upstream_hash: str, entry: dict) -> str:
   if local_hash is not None and local_hash == upstream_hash:
     return "up-to-date"
   if local_hash is None:
-    return "missing"
+    # a file never managed before is new in this release: install it; an entry
+    # means the operator deleted it and it must not come back silently
+    return "updated" if not entry else "missing"
   if local_hash == entry.get("applied"):
     return "updated"
   if upstream_hash == entry.get("upstream"):

@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2030-12-17
+stale_after: 2031-01-19
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -45,9 +45,9 @@ cousinsmatter/urls.py):
 - `/jsi18n/core/<lang>` — `JavaScriptCatalog`, `last_modified`-cached.
 
 Infrastructure endpoints (cousinsmatter/urls.py): `health` and `qhealth`
-(login not required) both call `health_check` (core/services.py) — a
-`SELECT 1` on the database plus a Redis `PING` — the latter running it through
-Django-Q to prove the broker works.
+(login not required; served with or without a trailing slash) both call
+`health_check` (core/services.py) — a `SELECT 1` on the database plus a Redis
+`PING` — the latter running it through Django-Q to prove the broker works.
 
 ## Error pages
 

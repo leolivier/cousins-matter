@@ -70,6 +70,7 @@ class HealthCheckTestCase(TestCase):
       response = self.client.get(reverse("health"))
       self.assertEqual(response.status_code, 200)
       self.assertEqual(response.json(), {"status": "ok"})
+      self.assertEqual(self.client.get("/health").status_code, 200)
 
   def test_health_db_error(self):
     """Test health view returns 503 status when database is down."""
@@ -100,6 +101,7 @@ class QHealthCheckTestCase(TestCase):
     response = self.client.get(reverse("qhealth"))
     self.assertEqual(response.status_code, 200)
     self.assertEqual(response.json(), {"status": "ok"})
+    self.assertEqual(self.client.get("/qhealth").status_code, 200)
 
   @patch("core.views.views_general.async_task")
   @patch("core.views.views_general.result")

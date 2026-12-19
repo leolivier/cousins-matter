@@ -2,6 +2,7 @@ from unittest.mock import patch, MagicMock
 from urllib.error import HTTPError
 
 from django.conf import settings
+from django.core.cache import cache
 
 from members.tests.tests_member_base import MemberTestCase
 from core.views.views_stats import get_github_release_version, get_latest_release_text
@@ -9,6 +10,10 @@ from core.views.views_stats import get_github_release_version, get_latest_releas
 
 class TestGetGithubReleaseVersion(MemberTestCase):
   """Tests for get_github_release_version edge cases."""
+
+  def setUp(self):
+    super().setUp()
+    cache.clear()
 
   def _make_request(self):
     """Helper to get a request object via the test client."""
@@ -52,6 +57,22 @@ class TestGetGithubReleaseVersion(MemberTestCase):
 
     result = get_github_release_version(request, "owner", "repo")
     self.assertIsNone(result)
+
+  @patch("core.views.views_stats.urlopen")
+  def test_release_version_cached_with_timeout(self, mock_urlopen):
+    """The GitHub answer is cached across requests and the fetch has a timeout."""
+    mock_response = MagicMock()
+    mock_response.read.return_value = b'{"tag_name": "v1.2.3"}'
+    mock_response.__enter__ = lambda s: s
+    mock_response.__exit__ = MagicMock(return_value=False)
+    mock_urlopen.return_value = mock_response
+    request = self._make_request()
+
+    self.assertEqual(get_github_release_version(request, "owner", "cached-repo"), "v1.2.3")
+    self.assertEqual(get_github_release_version(request, "owner", "cached-repo"), "v1.2.3")
+
+    mock_urlopen.assert_called_once()
+    self.assertEqual(mock_urlopen.call_args.kwargs["timeout"], 5)
 
 
 class TestGetLatestReleaseText(MemberTestCase):

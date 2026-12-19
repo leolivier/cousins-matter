@@ -24,6 +24,8 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 # Always run queued tasks inline, regardless of the developer's .env: tests
 # assert on the locmem outbox and must never enqueue to a real Redis/qcluster.
 Q_CLUSTER["sync"] = True
+# Login geolocation calls ipapi.co over the network; tests must stay hermetic.
+LOGIN_HISTORY_GEOLOCATION_ENABLED = False
 
 # allauth ships a default "login: 30/m/ip" rate limit. The UI suite performs
 # ~190 logins from localhost, which trips it (HTTP 429) and makes tests flaky

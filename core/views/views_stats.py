@@ -11,11 +11,16 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
 import json
+from django.core.cache import cache
 from packaging import version
 
 from core.services import build_site_stats, run_env_checks, send_test_email
 
 logger = logging.getLogger(__name__)
+
+GITHUB_RELEASE_CACHE_TTL = 3600
+GITHUB_RELEASE_ERROR_CACHE_TTL = 300
+GITHUB_RELEASE_TIMEOUT = 5
 
 
 def get_github_release_version(request, owner, repo):
@@ -28,18 +33,31 @@ def get_github_release_version(request, owner, repo):
   :return: JSON response with version of latest release or error message if not found
   """
 
+  cache_key = f"core:github_release:{owner}/{repo}"
+  cached = cache.get(cache_key)
+  if cached is not None:
+    return cached or None
   url = f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
   try:
-    with urlopen(url) as response:  # nosec
+    with urlopen(url, timeout=GITHUB_RELEASE_TIMEOUT) as response:  # nosec
       data = response.read()
       json_data = json.loads(data)
       if "tag_name" in json_data:
-        return json_data["tag_name"]
+        tag_name = json_data["tag_name"]
+        cache.set(cache_key, tag_name, GITHUB_RELEASE_CACHE_TTL)
+        return tag_name
       else:
         messages.error(request, _("Version not found"))
+        cache.set(cache_key, "", GITHUB_RELEASE_ERROR_CACHE_TTL)
         return None
   except HTTPError as e:
     messages.error(request, e.msg)
+    cache.set(cache_key, "", GITHUB_RELEASE_ERROR_CACHE_TTL)
+    return None
+  except (OSError, ValueError) as e:
+    logger.warning("GitHub release lookup failed: %s", e)
+    messages.error(request, str(e))
+    cache.set(cache_key, "", GITHUB_RELEASE_ERROR_CACHE_TTL)
     return None
 
 

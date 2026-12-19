@@ -404,7 +404,7 @@ DATABASES: dict[str, Any] = {
 # Django Q2 settings
 Q_CLUSTER: dict[str, Any] = {
   "name": slugify(SITE_NAME),
-  "workers": 2,
+  "workers": env.int("Q_CLUSTER_WORKERS", default=4),
   # 'recycle': 500,
   "timeout": 60,
   "max_attempts": 5,
@@ -628,6 +628,9 @@ EMAIL_FIELD_NAME = "email"  # force name to bypass translation
 LOGIN_HISTORY_GEOLOCATION_PLACEHOLDER_IP = env.str("LOGIN_HISTORY_GEOLOCATION_PLACEHOLDER_IP", default=None)
 LOGIN_HISTORY_PURGE_DAYS = env.int("LOGIN_HISTORY_PURGE_DAYS", 365)
 LOGIN_HISTORY_GEOLOCATION_TIMEOUT = env.int("LOGIN_HISTORY_GEOLOCATION_TIMEOUT", default=5)
+# Set to False to skip the external ipapi.co lookup on login (the login trace
+# row is still recorded, without geolocation fields).
+LOGIN_HISTORY_GEOLOCATION_ENABLED = env.bool("LOGIN_HISTORY_GEOLOCATION_ENABLED", default=True)
 
 MAX_PHOTO_PER_AD = env.int("MAX_PHOTO_PER_AD", 10)
 

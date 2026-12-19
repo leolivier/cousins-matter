@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2031-01-19
+stale_after: 2031-12-19
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -37,11 +37,13 @@ cousinsmatter/urls.py):
   delegated to `do_send_contact_email` (core/services.py), which builds a
   multipart email with the optional uploaded attachment.
 - `/about/` — `statistics` (core/views/views_stats.py): `get_latest_release_text`
-  queries the GitHub API for the latest release and compares it with
+  reads the GitHub API for the latest release and compares it with
   `settings.APP_VERSION` (reporting "not up-to-date" through the messages
   framework), then `build_site_stats(site_url, release_text)`
   (core/services.py) counts members/galleries/forum/chat objects for the
-  current tenant and renders `core/about/site-stats.html`.
+  current tenant and renders `core/about/site-stats.html`. The GitHub answer is
+  cached in the shared cache (1h, failures 5 min) and the request has a 5s
+  timeout so an unreachable GitHub never holds the request thread.
 - `/jsi18n/core/<lang>` — `JavaScriptCatalog`, `last_modified`-cached.
 
 Infrastructure endpoints (cousinsmatter/urls.py): `health` and `qhealth`

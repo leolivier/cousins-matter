@@ -308,6 +308,16 @@ Also in core: `core.mixins` (`LoginNotRequiredMixin`, `OnlyAdminMixin`) and
 - `import_test_data` (core/management/commands/import_test_data.py) —
   `loaddata`s `<app>/tests/resources/fixtures.json` per app, in FK-friendly
   order (members first).
+- `seed_loadtest_data` (core/management/commands/seed_loadtest_data.py,
+  generator in core/loadtest_data.py) — fills a dedicated `--tenant` slug with
+  realistic load-test content (members + families + addresses + avatars,
+  galleries with Pillow-generated photos, forum threads/replies/comments, chat
+  rooms/messages, polls/votes, classified ads, troves, login traces and
+  notifications) from a deterministic `--seed`; runnable in the production
+  image (no dev-only Faker/factory-boy). Refuses an existing slug unless
+  `--reset` (which deletes the tenant first), rejects reserved slugs, exports
+  login credentials to `--users-file`, and lifts the tenant to the highest
+  `saas.Plan` level when the optional SaaS app is installed.
 - `check_okf` — validates the frontmatter of this documentation bundle (see
   [Conventions](/conventions.md)).
 

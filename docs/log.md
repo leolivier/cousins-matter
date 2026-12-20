@@ -3,6 +3,7 @@
 ## 2026-12-19
 
 - Throughput pass 1: nginx serves `/static/` straight from the mounted `./static` volume (gzipped) instead of routing every asset through WhiteNoise/Daphne; production sessions move to `cached_db` (Redis read, Postgres write-through); `Q_CLUSTER_WORKERS` (default 4) sizes the qcluster workers; the login-trace geolocation lookup runs as a qcluster task (`update_login_trace_geolocation`) with a shared 24h cache and can be disabled with `LOGIN_HISTORY_GEOLOCATION_ENABLED=False`; the GitHub latest-release lookup is cached (1h / 5 min on error) with a 5s timeout. See [Architecture](/architecture.md), [Members](/apps/members.md), [Core](/apps/core.md).
+- Added `seed_loadtest_data` (generator in `core/loadtest_data.py`) to build a realistic load-test tenant from scratch in the production image: members/families/addresses/avatars, galleries with Pillow-generated photos, forum threads/replies/comments, public and private chat rooms with messages, polls with votes, classified ads, troves, login traces and notification events, all deterministic from `--seed` and scalable by options. It rejects reserved slugs and existing tenants unless `--reset`, writes load-test credentials to an optional CSV, and upgrades the tenant to the highest `saas.Plan` level when the SaaS app is installed. See [Core](/apps/core.md#management-commands) and [Management Commands](/modules/management-commands.md).
 
 ## 2026-12-17
 

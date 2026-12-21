@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CousinsMatter 1.6.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 18:52+0100\n"
+"POT-Creation-Date: 2026-12-21 18:01+0100\n"
 "PO-Revision-Date: 2026-09-07 15:31+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Deutsch <LL@li.org>\n"
@@ -161,8 +161,11 @@ msgid ""
 "\n"
 "This link expires on %(date)s."
 msgstr ""
-"Dein Familien-Datenexport ist bereit.\n\nLade ihn hier herunter: "
-"%(url)s\n\nDieser Link läuft am %(date)s ab."
+"Dein Familien-Datenexport ist bereit.\n"
+"\n"
+"Lade ihn hier herunter: %(url)s\n"
+"\n"
+"Dieser Link läuft am %(date)s ab."
 
 #: templates/tenants/email/tenant_admin_invitation.html:2
 #, python-format
@@ -454,78 +457,96 @@ msgstr ""
 msgid "Family %(name)s permanently deleted."
 msgstr "Familie %(name)s endgültig gelöscht."
 
-#: views/views_settings.py:63
+#: views/views_settings.py:65
 msgid "Family site name"
 msgstr "Name der Familienseite"
 
-#: views/views_settings.py:65
+#: views/views_settings.py:67
 msgid "Site logo"
 msgstr "Website-Logo"
 
-#: views/views_settings.py:67
+#: views/views_settings.py:69
 msgid "JPEG/PNG image up to 0.5MB. Check the box to reset the default logo."
 msgstr ""
 "JPEG/PNG-Bild bis 0,5 MB. Aktivieren Sie das Kontrollkästchen, um das "
 "Standardlogo wiederherzustellen."
 
-#: views/views_settings.py:70
+#: views/views_settings.py:72
 msgid "Copyright line"
 msgstr "Copyright-Zeile"
 
-#: views/views_settings.py:71
+#: views/views_settings.py:73
 msgid "Footer text"
 msgstr "Fußzeilentext"
 
-#: views/views_settings.py:72
+#: views/views_settings.py:74
 msgid "PDF page size"
 msgstr "PDF-Seitenformat"
 
-#: views/views_settings.py:73
+#: views/views_settings.py:75
 msgid "Dark mode by default"
 msgstr "Dunkelmodus als Standard"
 
-#: views/views_settings.py:74
+#: views/views_settings.py:77
+msgid "Theme CSS"
+msgstr "Theme-CSS"
+
+#: views/views_settings.py:80
+msgid ""
+"Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use "
+"the deployment default."
+msgstr "Zusätzliches CSS für die Seiten deiner Familie (bis zu 64 KB). Leer lassen, um den Standard der Bereitstellung zu verwenden."
+
+#: views/views_settings.py:82
 msgid "Language"
 msgstr "Sprache"
 
-#: views/views_settings.py:75
+#: views/views_settings.py:83
 msgid "Time zone (IANA, e.g. Europe/Paris)"
 msgstr "Zeitzone (IANA, z. B. Europe/Paris)"
 
-#: views/views_settings.py:76
+#: views/views_settings.py:84
 msgid "Birthday lookahead (days)"
 msgstr "Geburtstagsvorlauf (Tage)"
 
-#: views/views_settings.py:77
+#: views/views_settings.py:85
 msgid "Members can create members"
 msgstr "Mitglieder dürfen Mitglieder erstellen"
 
-#: views/views_settings.py:78
+#: views/views_settings.py:86
 msgid "Members can invite members"
 msgstr "Mitglieder dürfen Mitglieder einladen"
 
-#: views/views_settings.py:80
+#: views/views_settings.py:88
 msgid "Genealogy chart root member id (optional)"
 msgstr "ID des Wurzelmitglieds des Stammbaums (optional)"
 
-#: views/views_settings.py:101
+#: views/views_settings.py:109
 msgid "This member does not belong to your family."
 msgstr "Dieses Mitglied gehört nicht zu deiner Familie."
 
-#: views/views_settings.py:111
+#: views/views_settings.py:119
 msgid "Unknown time zone."
 msgstr "Unbekannte Zeitzone."
 
-#: views/views_settings.py:204
+#: views/views_settings.py:125
+msgid "The theme CSS must be at most 64 KB."
+msgstr "Das Theme-CSS darf höchstens 64 KB groß sein."
+
+#: views/views_settings.py:129
+msgid "The theme CSS cannot contain a </style> tag."
+msgstr "Das Theme-CSS darf kein </style>-Tag enthalten."
+
+#: views/views_settings.py:222
 msgid "Family settings"
 msgstr "Familieneinstellungen"
 
-#: views/views_settings.py:218
+#: views/views_settings.py:236
 msgid "Only family administrators can edit family settings."
 msgstr ""
 "Nur Familien-Administratoren können die Familieneinstellungen bearbeiten."
 
-#: views/views_settings.py:231
+#: views/views_settings.py:249
 msgid "Family settings updated."
 msgstr "Familieneinstellungen aktualisiert."
 

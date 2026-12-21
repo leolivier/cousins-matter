@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CousinsMatter 1.6.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 18:52+0100\n"
+"POT-Creation-Date: 2026-12-21 18:01+0100\n"
 "PO-Revision-Date: 2026-09-07 15:31+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Español <LL@li.org>\n"
@@ -160,8 +160,11 @@ msgid ""
 "\n"
 "This link expires on %(date)s."
 msgstr ""
-"Tu exportación de datos familiares está lista.\n\nDescárgala aquí: "
-"%(url)s\n\nEste enlace caduca el %(date)s."
+"Tu exportación de datos familiares está lista.\n"
+"\n"
+"Descárgala aquí: %(url)s\n"
+"\n"
+"Este enlace caduca el %(date)s."
 
 #: templates/tenants/email/tenant_admin_invitation.html:2
 #, python-format
@@ -453,77 +456,95 @@ msgstr ""
 msgid "Family %(name)s permanently deleted."
 msgstr "Familia %(name)s eliminada permanentemente."
 
-#: views/views_settings.py:63
+#: views/views_settings.py:65
 msgid "Family site name"
 msgstr "Nombre del sitio de la familia"
 
-#: views/views_settings.py:65
+#: views/views_settings.py:67
 msgid "Site logo"
 msgstr "Logotipo del sitio"
 
-#: views/views_settings.py:67
+#: views/views_settings.py:69
 msgid "JPEG/PNG image up to 0.5MB. Check the box to reset the default logo."
 msgstr ""
 "Imagen JPEG/PNG de 0,5 MB como máximo. Marque la casilla para restaurar el "
 "logotipo por defecto."
 
-#: views/views_settings.py:70
+#: views/views_settings.py:72
 msgid "Copyright line"
 msgstr "Línea de copyright"
 
-#: views/views_settings.py:71
+#: views/views_settings.py:73
 msgid "Footer text"
 msgstr "Texto del pie de página"
 
-#: views/views_settings.py:72
+#: views/views_settings.py:74
 msgid "PDF page size"
 msgstr "Tamaño de página PDF"
 
-#: views/views_settings.py:73
+#: views/views_settings.py:75
 msgid "Dark mode by default"
 msgstr "Modo oscuro por defecto"
 
-#: views/views_settings.py:74
+#: views/views_settings.py:77
+msgid "Theme CSS"
+msgstr "CSS del tema"
+
+#: views/views_settings.py:80
+msgid ""
+"Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use "
+"the deployment default."
+msgstr "CSS adicional aplicado a las páginas de tu familia (hasta 64 KB). Déjalo vacío para usar el valor predeterminado del despliegue."
+
+#: views/views_settings.py:82
 msgid "Language"
 msgstr "Idioma"
 
-#: views/views_settings.py:75
+#: views/views_settings.py:83
 msgid "Time zone (IANA, e.g. Europe/Paris)"
 msgstr "Zona horaria (IANA, p. ej. Europe/Paris)"
 
-#: views/views_settings.py:76
+#: views/views_settings.py:84
 msgid "Birthday lookahead (days)"
 msgstr "Anticipación de cumpleaños (días)"
 
-#: views/views_settings.py:77
+#: views/views_settings.py:85
 msgid "Members can create members"
 msgstr "Los miembros pueden crear miembros"
 
-#: views/views_settings.py:78
+#: views/views_settings.py:86
 msgid "Members can invite members"
 msgstr "Los miembros pueden invitar a miembros"
 
-#: views/views_settings.py:80
+#: views/views_settings.py:88
 msgid "Genealogy chart root member id (optional)"
 msgstr "Id del miembro raíz del árbol genealógico (opcional)"
 
-#: views/views_settings.py:101
+#: views/views_settings.py:109
 msgid "This member does not belong to your family."
 msgstr "Este miembro no pertenece a tu familia."
 
-#: views/views_settings.py:111
+#: views/views_settings.py:119
 msgid "Unknown time zone."
 msgstr "Zona horaria desconocida."
 
-#: views/views_settings.py:204
+#: views/views_settings.py:125
+msgid "The theme CSS must be at most 64 KB."
+msgstr "El CSS del tema debe ocupar como máximo 64 KB."
+
+#: views/views_settings.py:129
+msgid "The theme CSS cannot contain a </style> tag."
+msgstr "El CSS del tema no puede contener una etiqueta </style>."
+
+#: views/views_settings.py:222
 msgid "Family settings"
 msgstr "Ajustes de la familia"
 
-#: views/views_settings.py:218
+#: views/views_settings.py:236
 msgid "Only family administrators can edit family settings."
 msgstr "Solo los administradores de la familia pueden editar sus ajustes."
 
-#: views/views_settings.py:231
+#: views/views_settings.py:249
 msgid "Family settings updated."
 msgstr "Ajustes de la familia actualizados."
 

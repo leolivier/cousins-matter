@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CousinsMatter 1.6.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 18:52+0100\n"
+"POT-Creation-Date: 2026-12-21 18:01+0100\n"
 "PO-Revision-Date: 2026-09-07 15:31+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Português <LL@li.org>\n"
@@ -160,8 +160,11 @@ msgid ""
 "\n"
 "This link expires on %(date)s."
 msgstr ""
-"A exportação dos dados da sua família está pronta.\n\nBaixe-a aqui: "
-"%(url)s\n\nEste link expira em %(date)s."
+"A exportação dos dados da sua família está pronta.\n"
+"\n"
+"Baixe-a aqui: %(url)s\n"
+"\n"
+"Este link expira em %(date)s."
 
 #: templates/tenants/email/tenant_admin_invitation.html:2
 #, python-format
@@ -379,7 +382,8 @@ msgstr "Link inválido. Por favor, contacte o administrador."
 
 #: views/views_export.py:50
 msgid "Only family administrators can export family data."
-msgstr "Somente os administradores da família podem exportar os dados da família."
+msgstr ""
+"Somente os administradores da família podem exportar os dados da família."
 
 #: views/views_export.py:60
 msgid ""
@@ -450,77 +454,95 @@ msgstr "A confirmação não corresponde ao identificador da família. Abortando
 msgid "Family %(name)s permanently deleted."
 msgstr "Família %(name)s excluída permanentemente."
 
-#: views/views_settings.py:63
+#: views/views_settings.py:65
 msgid "Family site name"
 msgstr "Nome do site da família"
 
-#: views/views_settings.py:65
+#: views/views_settings.py:67
 msgid "Site logo"
 msgstr "Logótipo do site"
 
-#: views/views_settings.py:67
+#: views/views_settings.py:69
 msgid "JPEG/PNG image up to 0.5MB. Check the box to reset the default logo."
 msgstr ""
 "Imagem JPEG/PNG até 0,5 MB. Marque a caixa para restaurar o logótipo "
 "predefinido."
 
-#: views/views_settings.py:70
+#: views/views_settings.py:72
 msgid "Copyright line"
 msgstr "Linha de copyright"
 
-#: views/views_settings.py:71
+#: views/views_settings.py:73
 msgid "Footer text"
 msgstr "Texto do rodapé"
 
-#: views/views_settings.py:72
+#: views/views_settings.py:74
 msgid "PDF page size"
 msgstr "Tamanho da página PDF"
 
-#: views/views_settings.py:73
+#: views/views_settings.py:75
 msgid "Dark mode by default"
 msgstr "Modo escuro por padrão"
 
-#: views/views_settings.py:74
+#: views/views_settings.py:77
+msgid "Theme CSS"
+msgstr "CSS do tema"
+
+#: views/views_settings.py:80
+msgid ""
+"Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use "
+"the deployment default."
+msgstr "CSS adicional aplicado às páginas da sua família (até 64 KB). Deixe vazio para usar o padrão da implantação."
+
+#: views/views_settings.py:82
 msgid "Language"
 msgstr "Idioma"
 
-#: views/views_settings.py:75
+#: views/views_settings.py:83
 msgid "Time zone (IANA, e.g. Europe/Paris)"
 msgstr "Fuso horário (IANA, ex. Europe/Paris)"
 
-#: views/views_settings.py:76
+#: views/views_settings.py:84
 msgid "Birthday lookahead (days)"
 msgstr "Antecedência de aniversários (dias)"
 
-#: views/views_settings.py:77
+#: views/views_settings.py:85
 msgid "Members can create members"
 msgstr "Membros podem criar membros"
 
-#: views/views_settings.py:78
+#: views/views_settings.py:86
 msgid "Members can invite members"
 msgstr "Membros podem convidar membros"
 
-#: views/views_settings.py:80
+#: views/views_settings.py:88
 msgid "Genealogy chart root member id (optional)"
 msgstr "ID do membro raiz da árvore genealógica (opcional)"
 
-#: views/views_settings.py:101
+#: views/views_settings.py:109
 msgid "This member does not belong to your family."
 msgstr "Este membro não pertence à sua família."
 
-#: views/views_settings.py:111
+#: views/views_settings.py:119
 msgid "Unknown time zone."
 msgstr "Fuso horário desconhecido."
 
-#: views/views_settings.py:204
+#: views/views_settings.py:125
+msgid "The theme CSS must be at most 64 KB."
+msgstr "O CSS do tema deve ter no máximo 64 KB."
+
+#: views/views_settings.py:129
+msgid "The theme CSS cannot contain a </style> tag."
+msgstr "O CSS do tema não pode conter uma etiqueta </style>."
+
+#: views/views_settings.py:222
 msgid "Family settings"
 msgstr "Configurações da família"
 
-#: views/views_settings.py:218
+#: views/views_settings.py:236
 msgid "Only family administrators can edit family settings."
 msgstr "Somente administradores da família podem editar as configurações."
 
-#: views/views_settings.py:231
+#: views/views_settings.py:249
 msgid "Family settings updated."
 msgstr "Configurações da família atualizadas."
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 18:52+0100\n"
+"POT-Creation-Date: 2026-12-21 18:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -426,75 +426,93 @@ msgstr ""
 msgid "Family %(name)s permanently deleted."
 msgstr ""
 
-#: views/views_settings.py:63
+#: views/views_settings.py:65
 msgid "Family site name"
 msgstr ""
 
-#: views/views_settings.py:65
+#: views/views_settings.py:67
 msgid "Site logo"
 msgstr ""
 
-#: views/views_settings.py:67
+#: views/views_settings.py:69
 msgid "JPEG/PNG image up to 0.5MB. Check the box to reset the default logo."
 msgstr ""
 
-#: views/views_settings.py:70
+#: views/views_settings.py:72
 msgid "Copyright line"
 msgstr ""
 
-#: views/views_settings.py:71
+#: views/views_settings.py:73
 msgid "Footer text"
 msgstr ""
 
-#: views/views_settings.py:72
+#: views/views_settings.py:74
 msgid "PDF page size"
 msgstr ""
 
-#: views/views_settings.py:73
+#: views/views_settings.py:75
 msgid "Dark mode by default"
 msgstr ""
 
-#: views/views_settings.py:74
-msgid "Language"
-msgstr ""
-
-#: views/views_settings.py:75
-msgid "Time zone (IANA, e.g. Europe/Paris)"
-msgstr ""
-
-#: views/views_settings.py:76
-msgid "Birthday lookahead (days)"
-msgstr ""
-
 #: views/views_settings.py:77
-msgid "Members can create members"
-msgstr ""
-
-#: views/views_settings.py:78
-msgid "Members can invite members"
+msgid "Theme CSS"
 msgstr ""
 
 #: views/views_settings.py:80
+msgid ""
+"Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use "
+"the deployment default."
+msgstr ""
+
+#: views/views_settings.py:82
+msgid "Language"
+msgstr ""
+
+#: views/views_settings.py:83
+msgid "Time zone (IANA, e.g. Europe/Paris)"
+msgstr ""
+
+#: views/views_settings.py:84
+msgid "Birthday lookahead (days)"
+msgstr ""
+
+#: views/views_settings.py:85
+msgid "Members can create members"
+msgstr ""
+
+#: views/views_settings.py:86
+msgid "Members can invite members"
+msgstr ""
+
+#: views/views_settings.py:88
 msgid "Genealogy chart root member id (optional)"
 msgstr ""
 
-#: views/views_settings.py:101
+#: views/views_settings.py:109
 msgid "This member does not belong to your family."
 msgstr ""
 
-#: views/views_settings.py:111
+#: views/views_settings.py:119
 msgid "Unknown time zone."
 msgstr ""
 
-#: views/views_settings.py:204
+#: views/views_settings.py:125
+msgid "The theme CSS must be at most 64 KB."
+msgstr ""
+
+#: views/views_settings.py:129
+msgid "The theme CSS cannot contain a </style> tag."
+msgstr ""
+
+#: views/views_settings.py:222
 msgid "Family settings"
 msgstr ""
 
-#: views/views_settings.py:218
+#: views/views_settings.py:236
 msgid "Only family administrators can edit family settings."
 msgstr ""
 
-#: views/views_settings.py:231
+#: views/views_settings.py:249
 msgid "Family settings updated."
 msgstr ""
 

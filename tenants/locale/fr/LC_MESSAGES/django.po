@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CousinsMatter 1.6.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 18:52+0100\n"
+"POT-Creation-Date: 2026-12-21 18:01+0100\n"
 "PO-Revision-Date: 2026-09-07 15:31+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Français <LL@li.org>\n"
@@ -159,7 +159,12 @@ msgid ""
 "Download it here: %(url)s\n"
 "\n"
 "This link expires on %(date)s."
-msgstr "Votre export de données familiales est prêt.\n\nTéléchargez-le ici : %(url)s\n\nCe lien expire le %(date)s."
+msgstr ""
+"Votre export de données familiales est prêt.\n"
+"\n"
+"Téléchargez-le ici : %(url)s\n"
+"\n"
+"Ce lien expire le %(date)s."
 
 #: templates/tenants/email/tenant_admin_invitation.html:2
 #, python-format
@@ -313,7 +318,10 @@ msgid ""
 "Download a ZIP archive containing a spreadsheet of all your family's data "
 "and its media files. You will receive an email with a download link once it "
 "is ready."
-msgstr "Téléchargez une archive ZIP contenant un tableur de toutes les données de votre famille et ses fichiers médias. Vous recevrez un email contenant un lien de téléchargement dès qu'elle sera prête."
+msgstr ""
+"Téléchargez une archive ZIP contenant un tableur de toutes les données de "
+"votre famille et ses fichiers médias. Vous recevrez un email contenant un "
+"lien de téléchargement dès qu'elle sera prête."
 
 #: templates/tenants/tenant_settings.html:25
 msgid "Export data"
@@ -375,13 +383,17 @@ msgstr "Lien invalide. Merci de contacter l'administrateur."
 
 #: views/views_export.py:50
 msgid "Only family administrators can export family data."
-msgstr "Seuls les administrateurs de la famille peuvent exporter les données de la famille."
+msgstr ""
+"Seuls les administrateurs de la famille peuvent exporter les données de la "
+"famille."
 
 #: views/views_export.py:60
 msgid ""
 "Export requested. You will receive an email with a download link once it is "
 "ready."
-msgstr "Export demandé. Vous recevrez un email contenant un lien de téléchargement dès qu'il sera prêt."
+msgstr ""
+"Export demandé. Vous recevrez un email contenant un lien de téléchargement "
+"dès qu'il sera prêt."
 
 #: views/views_export.py:81
 msgid "Export not found."
@@ -445,78 +457,96 @@ msgstr ""
 msgid "Family %(name)s permanently deleted."
 msgstr "Famille %(name)s définitivement supprimée."
 
-#: views/views_settings.py:63
+#: views/views_settings.py:65
 msgid "Family site name"
 msgstr "Nom du site de la famille"
 
-#: views/views_settings.py:65
+#: views/views_settings.py:67
 msgid "Site logo"
 msgstr "Logo du site"
 
-#: views/views_settings.py:67
+#: views/views_settings.py:69
 msgid "JPEG/PNG image up to 0.5MB. Check the box to reset the default logo."
 msgstr ""
 "Image JPEG/PNG de 0,5 Mo maximum. Cochez la case pour rétablir le logo par "
 "défaut."
 
-#: views/views_settings.py:70
+#: views/views_settings.py:72
 msgid "Copyright line"
 msgstr "Ligne de copyright"
 
-#: views/views_settings.py:71
+#: views/views_settings.py:73
 msgid "Footer text"
 msgstr "Texte du pied de page"
 
-#: views/views_settings.py:72
+#: views/views_settings.py:74
 msgid "PDF page size"
 msgstr "Format des pages PDF"
 
-#: views/views_settings.py:73
+#: views/views_settings.py:75
 msgid "Dark mode by default"
 msgstr "Mode sombre par défaut"
 
-#: views/views_settings.py:74
+#: views/views_settings.py:77
+msgid "Theme CSS"
+msgstr "CSS du thème"
+
+#: views/views_settings.py:80
+msgid ""
+"Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use "
+"the deployment default."
+msgstr "CSS supplémentaire appliqué aux pages de ta famille (64 Ko maximum). Laisse vide pour utiliser la valeur par défaut du déploiement."
+
+#: views/views_settings.py:82
 msgid "Language"
 msgstr "Langue"
 
-#: views/views_settings.py:75
+#: views/views_settings.py:83
 msgid "Time zone (IANA, e.g. Europe/Paris)"
 msgstr "Fuseau horaire (IANA, ex. Europe/Paris)"
 
-#: views/views_settings.py:76
+#: views/views_settings.py:84
 msgid "Birthday lookahead (days)"
 msgstr "Anticipation des anniversaires (jours)"
 
-#: views/views_settings.py:77
+#: views/views_settings.py:85
 msgid "Members can create members"
 msgstr "Les membres peuvent créer des membres"
 
-#: views/views_settings.py:78
+#: views/views_settings.py:86
 msgid "Members can invite members"
 msgstr "Les membres peuvent inviter des membres"
 
-#: views/views_settings.py:80
+#: views/views_settings.py:88
 msgid "Genealogy chart root member id (optional)"
 msgstr "Id du membre racine de l'arbre généalogique (optionnel)"
 
-#: views/views_settings.py:101
+#: views/views_settings.py:109
 msgid "This member does not belong to your family."
 msgstr "Ce membre n'appartient pas à ta famille."
 
-#: views/views_settings.py:111
+#: views/views_settings.py:119
 msgid "Unknown time zone."
 msgstr "Fuseau horaire inconnu."
 
-#: views/views_settings.py:204
+#: views/views_settings.py:125
+msgid "The theme CSS must be at most 64 KB."
+msgstr "Le CSS du thème doit faire au maximum 64 Ko."
+
+#: views/views_settings.py:129
+msgid "The theme CSS cannot contain a </style> tag."
+msgstr "Le CSS du thème ne peut pas contenir de balise </style>."
+
+#: views/views_settings.py:222
 msgid "Family settings"
 msgstr "Paramètres de la famille"
 
-#: views/views_settings.py:218
+#: views/views_settings.py:236
 msgid "Only family administrators can edit family settings."
 msgstr ""
 "Seuls les administrateurs de la famille peuvent modifier ses paramètres."
 
-#: views/views_settings.py:231
+#: views/views_settings.py:249
 msgid "Family settings updated."
 msgstr "Paramètres de la famille mis à jour."
 

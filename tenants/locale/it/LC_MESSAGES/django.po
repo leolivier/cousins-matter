@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CousinsMatter 1.6.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-26 18:52+0100\n"
+"POT-Creation-Date: 2026-12-21 18:01+0100\n"
 "PO-Revision-Date: 2026-09-07 15:31+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Italiano <LL@li.org>\n"
@@ -161,8 +161,11 @@ msgid ""
 "\n"
 "This link expires on %(date)s."
 msgstr ""
-"L'esportazione dei dati della tua famiglia è pronta.\n\nScaricala qui: "
-"%(url)s\n\nQuesto link scade il %(date)s."
+"L'esportazione dei dati della tua famiglia è pronta.\n"
+"\n"
+"Scaricala qui: %(url)s\n"
+"\n"
+"Questo link scade il %(date)s."
 
 #: templates/tenants/email/tenant_admin_invitation.html:2
 #, python-format
@@ -456,78 +459,96 @@ msgstr ""
 msgid "Family %(name)s permanently deleted."
 msgstr "Famiglia %(name)s eliminata definitivamente."
 
-#: views/views_settings.py:63
+#: views/views_settings.py:65
 msgid "Family site name"
 msgstr "Nome del sito della famiglia"
 
-#: views/views_settings.py:65
+#: views/views_settings.py:67
 msgid "Site logo"
 msgstr "Logo del sito"
 
-#: views/views_settings.py:67
+#: views/views_settings.py:69
 msgid "JPEG/PNG image up to 0.5MB. Check the box to reset the default logo."
 msgstr ""
 "Immagine JPEG/PNG fino a 0,5 MB. Seleziona la casella per ripristinare il "
 "logo predefinito."
 
-#: views/views_settings.py:70
+#: views/views_settings.py:72
 msgid "Copyright line"
 msgstr "Riga di copyright"
 
-#: views/views_settings.py:71
+#: views/views_settings.py:73
 msgid "Footer text"
 msgstr "Testo del piè di pagina"
 
-#: views/views_settings.py:72
+#: views/views_settings.py:74
 msgid "PDF page size"
 msgstr "Formato pagina PDF"
 
-#: views/views_settings.py:73
+#: views/views_settings.py:75
 msgid "Dark mode by default"
 msgstr "Modalità scura predefinita"
 
-#: views/views_settings.py:74
+#: views/views_settings.py:77
+msgid "Theme CSS"
+msgstr "CSS del tema"
+
+#: views/views_settings.py:80
+msgid ""
+"Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use "
+"the deployment default."
+msgstr "CSS aggiuntivo applicato alle pagine della tua famiglia (fino a 64 KB). Lascia vuoto per usare l'impostazione predefinita del deployment."
+
+#: views/views_settings.py:82
 msgid "Language"
 msgstr "Lingua"
 
-#: views/views_settings.py:75
+#: views/views_settings.py:83
 msgid "Time zone (IANA, e.g. Europe/Paris)"
 msgstr "Fuso orario (IANA, es. Europe/Paris)"
 
-#: views/views_settings.py:76
+#: views/views_settings.py:84
 msgid "Birthday lookahead (days)"
 msgstr "Anticipo compleanni (giorni)"
 
-#: views/views_settings.py:77
+#: views/views_settings.py:85
 msgid "Members can create members"
 msgstr "I membri possono creare membri"
 
-#: views/views_settings.py:78
+#: views/views_settings.py:86
 msgid "Members can invite members"
 msgstr "I membri possono invitare membri"
 
-#: views/views_settings.py:80
+#: views/views_settings.py:88
 msgid "Genealogy chart root member id (optional)"
 msgstr "ID del membro radice dell'albero genealogico (opzionale)"
 
-#: views/views_settings.py:101
+#: views/views_settings.py:109
 msgid "This member does not belong to your family."
 msgstr "Questo membro non appartiene alla tua famiglia."
 
-#: views/views_settings.py:111
+#: views/views_settings.py:119
 msgid "Unknown time zone."
 msgstr "Fuso orario sconosciuto."
 
-#: views/views_settings.py:204
+#: views/views_settings.py:125
+msgid "The theme CSS must be at most 64 KB."
+msgstr "Il CSS del tema può occupare al massimo 64 KB."
+
+#: views/views_settings.py:129
+msgid "The theme CSS cannot contain a </style> tag."
+msgstr "Il CSS del tema non può contenere un tag </style>."
+
+#: views/views_settings.py:222
 msgid "Family settings"
 msgstr "Impostazioni della famiglia"
 
-#: views/views_settings.py:218
+#: views/views_settings.py:236
 msgid "Only family administrators can edit family settings."
 msgstr ""
 "Solo gli amministratori della famiglia possono modificare le impostazioni."
 
-#: views/views_settings.py:231
+#: views/views_settings.py:249
 msgid "Family settings updated."
 msgstr "Impostazioni della famiglia aggiornate."
 

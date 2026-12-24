@@ -1,0 +1,53 @@
+# Reusable workflow to lint code (pre-commit hooks + audits).
+name: Reusable Lint
+
+on:
+  workflow_call:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+
+      - name: Determine branch ref
+        id: branch
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "ref=${{ github.event.pull_request.head.ref }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.branch.outputs.ref }}
+          fetch-depth: 0
+          lfs: true
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: 'pip'
+
+      - name: Install dev dependencies
+        run: |
+          pip install uv
+          uv sync --dev
+
+      - name: pre-commit checks
+        uses: pre-commit/action@v3.0.1
+        env:
+          SKIP: no-commit-to-branch
+
+      - name: audits
+        run: |
+          # The optional 'ai' group (headroom-ai) is not installed in CI; its
+          # orjson advisories have no fix and are out of scope for the shipped set.
+          # pillow 13.0.0 has an advisory with no fix yet; the flag expires once a fixed release exists.
+          uv audit --no-group ai --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
+          # Django settings require these at import time; mypy never connects.
+          ENVIRONMENT=development SECRET_KEY=ci-dummy POSTGRES_PASSWORD=ci-dummy uv run mypy .

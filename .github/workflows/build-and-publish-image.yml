@@ -27,16 +27,24 @@ env:
 
 jobs:
   # ──────────────────────────────────────────────────────────────────────────────
-  # Job 1 – Lint, build test image and prepare shared artefacts
+  # Job 1a – Lint (runs in parallel with job 1b)
   # ──────────────────────────────────────────────────────────────────────────────
-  lint-and-build:
+  lint:
     # Fork PRs cannot push the vendored-assets commit nor write the registry cache.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    uses: ./.github/workflows/reusable-lint-and-build.yml
+    uses: ./.github/workflows/reusable-lint.yml
+    secrets: inherit
+
+  # ──────────────────────────────────────────────────────────────────────────────
+  # Job 1b – Build test image and prepare shared artefacts
+  # ──────────────────────────────────────────────────────────────────────────────
+  build-test-image:
+    # Fork PRs cannot push the vendored-assets commit nor write the registry cache.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/reusable-build-test-image.yml
     with:
       registry: 'ghcr.io'
       image_name: ${{ github.repository }}
-      tags_def: ${{ github.event_name == 'release' && 'type=semver,pattern={{version}}' || github.event_name == 'pull_request' && 'type=ref,event=pr' || 'type=sha' }}
       test_tag: 'test-${{ github.sha }}'
     secrets: inherit
 
@@ -44,7 +52,7 @@ jobs:
   # Job 2 – Test Docker Image (runs in parallel with jobs 3, 4, 5 & 6)
   # ──────────────────────────────────────────────────────────────────────────────
   test-docker-image:
-    needs: lint-and-build
+    needs: build-test-image
     uses: ./.github/workflows/reusable-test-docker-image.yml
     secrets: inherit
 
@@ -52,7 +60,7 @@ jobs:
   # Job 3 – Test install & migration scripts (runs in parallel with jobs 2, 4, 5 & 6)
   # ──────────────────────────────────────────────────────────────────────────────
   test-install-migrate:
-    needs: lint-and-build
+    needs: build-test-image
     if: ${{ github.actor != 'dependabot[bot]' }}
     uses: ./.github/workflows/reusable-test-install.yml
     secrets: inherit
@@ -61,7 +69,7 @@ jobs:
   # Job 3b – Upgrade a v2 database to v3 (runs in parallel with jobs 2, 3, 4, 5 & 6)
   # ──────────────────────────────────────────────────────────────────────────────
   test-upgrade-v2:
-    needs: lint-and-build
+    needs: build-test-image
     if: ${{ github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     permissions:
@@ -106,7 +114,7 @@ jobs:
   # Job 4 – Test S3 backend (runs in parallel with jobs 2, 3, 5 & 6)
   # ──────────────────────────────────────────────────────────────────────────────
   test-s3:
-    needs: lint-and-build
+    needs: build-test-image
     if: ${{ github.actor != 'dependabot[bot]' }}
     uses: ./.github/workflows/reusable-test-docker-image.yml
     with:
@@ -117,7 +125,7 @@ jobs:
   # Job 5 – Test multi-tenant mode (runs in parallel with jobs 2, 3, 4 & 6)
   # ──────────────────────────────────────────────────────────────────────────────
   test-multi-tenant:
-    needs: lint-and-build
+    needs: build-test-image
     if: ${{ github.actor != 'dependabot[bot]' }}
     uses: ./.github/workflows/reusable-test-docker-image.yml
     with:
@@ -128,7 +136,7 @@ jobs:
   # Job 6 – Test UI (runs in parallel with jobs 2, 3, 4 & 5)
   # ──────────────────────────────────────────────────────────────────────────────
   test-ui:
-    needs: lint-and-build
+    needs: build-test-image
     if: ${{ github.actor != 'dependabot[bot]' }}
     uses: ./.github/workflows/reusable-test-docker-image.yml
     with:
@@ -139,7 +147,7 @@ jobs:
   # Job 7 – Final multiplatform build & push (waits for jobs 2, 3, 4, 5 & 6)
   # ──────────────────────────────────────────────────────────────────────────────
   build-and-push:
-    needs: [test-docker-image, test-install-migrate, test-upgrade-v2, test-s3, test-multi-tenant, test-ui]
+    needs: [lint, test-docker-image, test-install-migrate, test-upgrade-v2, test-s3, test-multi-tenant, test-ui]
     # !failure(): a skipped dependency (test-upgrade-v2 is disabled in some
     # repos) must not skip the build. The implicit success() does.
     if: ${{ !failure() && !cancelled() && github.actor != 'dependabot[bot]' }}

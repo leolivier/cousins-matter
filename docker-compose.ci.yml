@@ -1,5 +1,22 @@
 # specific for CI, mount /tmp/screenshots
 services:
+  # Local S3-compatible store for the S3 test job: the real R2 bucket made the
+  # suite network-bound (~2x slower). MinIO's images are no longer published on
+  # Docker Hub, s3mock covers the S3 API used by django-storages.
+  s3mock:
+    image: adobe/s3mock:latest
+    container_name: ${CONTAINER_NAME:-cousins-matter}.s3mock
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: cousins-matter-test
+    networks:
+      - cousins_matter_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:9090/cousins-matter-test || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
   cousins-matter:
     volumes:
       - ./artifacts/screenshots:/tmp/screenshots

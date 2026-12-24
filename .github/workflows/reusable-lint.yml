@@ -11,19 +11,9 @@ jobs:
       contents: read
     steps:
 
-      - name: Determine branch ref
-        id: branch
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "ref=${{ github.event.pull_request.head.ref }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          ref: ${{ steps.branch.outputs.ref }}
           fetch-depth: 0
           lfs: true
 

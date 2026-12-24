@@ -135,7 +135,8 @@ check:
 	ENVIRONMENT=development SECRET_KEY=ci-dummy POSTGRES_PASSWORD=ci-dummy $(RUN) mypy .
 	# The optional 'ai' group (headroom-ai) is neither installed nor shipped;
 	# its orjson advisories have no fix and would fail every audit.
-	uv audit --no-group ai
+	# pillow 13.0.0 has an advisory with no fix yet; the flag expires once a fixed release exists.
+	uv audit --no-group ai --ignore-until-fixed GHSA-rr9w-vmjp-9cg9
 	ENVIRONMENT="test" $(MANAGE) check_okf docs
 
 install-hooks:

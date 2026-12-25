@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2031-12-19
+stale_after: 2032-12-25
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -97,7 +97,7 @@ never 500s. Probes:
 - **Media storage** — write/read/delete roundtrip of `env_check/<uuid>.txt`
   through `storages["default"]` (the storage replaced by `MEDIA_STORAGE`),
   reporting the backend class path — covers FileSystemStorage as well as
-  S3/dropbox backends in one probe.
+  S3-compatible backends in one probe.
 - **Chat (Channels)** — send/receive roundtrip on
   `get_channel_layer().new_channel()` under `asyncio.wait_for(…, 5)`
   (channels-redis `receive()` has no timeout parameter); missing layer →

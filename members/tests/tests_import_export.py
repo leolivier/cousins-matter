@@ -9,6 +9,7 @@ from django.conf import settings
 from django.core.files.storage import default_storage
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
 from django.utils import translation
 # from django.utils.translation import gettext as _
 
@@ -86,6 +87,21 @@ class TestMemberImport(TestImportMixin, TestMediaResourceMixin, MemberTestCase):
     self.assertEqual(response.status_code, 200)
     self.assertTemplateUsed(response, "members/members/import_members.html")
     self.assertIs(response.resolver_match.func.view_class, CSVImportView)
+
+  @override_settings(ALLOW_MEMBERS_TO_CREATE_MEMBERS=False)
+  def test_regular_member_cannot_import_when_creation_disabled(self):
+    response = self.client.get(reverse("members:csv_import"))
+    self.assertEqual(response.status_code, 403)
+    response = self.do_upload_file("import_members.csv", "en-us")
+    self.assertEqual(response.status_code, 403)
+    self.assertFalse(Member.objects.filter(username="member1").exists())
+
+  @override_settings(ALLOW_MEMBERS_TO_CREATE_MEMBERS=False)
+  def test_superuser_can_import_when_creation_disabled(self):
+    self.client.logout()
+    self.client.login(username=self.superuser.email, password=self.superuser.password)
+    response = self.client.get(reverse("members:csv_import"))
+    self.assertEqual(response.status_code, 200)
 
   def test_import_en(self):
     """test the import in english (create and update)"""

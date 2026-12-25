@@ -51,6 +51,7 @@ class CspExtraSourcesTest(SimpleTestCase):
     self.assertNotIn("https://widget.example", base.SECURE_CSP["script-src"])
     self.assertEqual(base.SECURE_CSP["default-src"], ["'self'"])
     self.assertEqual(base.SECURE_CSP["media-src"], ["'self'"])
+    self.assertEqual(base.SECURE_CSP["form-action"], ["'self'"])
 
   def test_remote_media_endpoint_is_allowed(self):
     base = self._policy(

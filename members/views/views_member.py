@@ -125,6 +125,13 @@ class MemberDetailView(generic.DetailView):
     return reverse("members:detail", kwargs={"username": self.object.username})
 
 
+def check_before_member_creation(request):
+  is_admin = request.user.is_superuser or getattr(request.user, "is_tenant_admin", False)
+  if is_admin or tenant_setting("allow_members_to_create_members"):
+    return None
+  return HttpResponseForbidden(_("Only admins can create members"))
+
+
 class CreateManagedMemberView(generic.CreateView):
   """View used to create a managed member"""
 
@@ -132,10 +139,7 @@ class CreateManagedMemberView(generic.CreateView):
   template_name = "members/members/member_upsert.html"
 
   def check_before_creation(self, request):
-    is_admin = request.user.is_superuser or getattr(request.user, "is_tenant_admin", False)
-    if is_admin or tenant_setting("allow_members_to_create_members"):
-      return None
-    return HttpResponseForbidden(_("Only admins can create members"))
+    return check_before_member_creation(request)
 
   def get(self, request, *args, **kwargs):
     if (ko := self.check_before_creation(request)) is not None:

@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2028-12-19
+stale_after: 2029-12-19
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -148,6 +148,8 @@ A *managed member* is an inactive `Member` whose `member_manager` is another
 account: the manager fills the profile, then activates it.
 
 - `CreateManagedMemberView` (members/views/views_member.py) creates the member;
+  its `check_before_member_creation` gate (admin, or
+  `allow_members_to_create_members`) is shared with the CSV import;
   `do_init_member` (members/services/members.py) forces `is_active=False` and
   sets `member_manager` to the logged-in user.
 - `ManagedMembersView` + "Members I Manage" navbar entry (issue 545) lists the
@@ -199,7 +201,10 @@ Flow (members/views/views_registration.py):
    identical to the invitation's means the mailbox is already proven: the
    member is saved with `is_active=True` and **no** verification email is
    sent; a changed email falls back to the verification-email flow
-   (`is_active=False` until the emailed link is clicked).
+   (`is_active=False` until the emailed link is clicked). GET and POST build
+   the registration form (and the inline address/family forms) inside
+   `tenant_context` for the link's tenant (default tenant for legacy links),
+   so the address/family dropdowns and validation never reach another family.
 3. `TenantJoinRequestView` (`members:register_request`, plus `/<slug>/join/` as
    `tenant-join`) — captcha-protected self-service request routed to the
    matching family (see below).
@@ -218,7 +223,10 @@ Social login is wired through `CustomSocialAccountAdapter`
 `RegistrationLinkManager.check_invitation`, then either links and activates the
 existing inactive member or allows allauth to create the signup with
 `is_active=True` and the invitation's `tenant_id` — no invitation, no signup.
-Exception: an already-active existing member (no `SocialAccount` yet) is
+`get_signup_form_initial_data` also activates that invitation tenant (thread-local
++ RLS) before allauth builds the signup form, so its address/family choices are
+scoped rather than unscoped; the middleware resets both at the end of the
+request. Exception: an already-active existing member (no `SocialAccount` yet) is
 connected via `sociallogin.connect()` and logged in directly, without invitation
 or signup form.
 
@@ -244,7 +252,10 @@ its `tenant-join` URL.
 
 ## CSV import / export
 
-- Import: `CSVImportView` (members/views/views_import_export.py) →
+- Import: `CSVImportView` (members/views/views_import_export.py) gates both GET
+  and POST in `dispatch` with `check_before_member_creation` (the same
+  admin-or-`allow_members_to_create_members` rule as
+  `CreateManagedMemberView`), then →
   `do_import_members_from_csv` (members/services/import_export.py) validates
   the header (`check_fields` against `ALL_FIELD_NAMES`, members/models.py) and
   dispatches **one Django-Q task per row** —

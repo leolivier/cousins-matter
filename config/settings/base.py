@@ -148,6 +148,8 @@ _CSP_POLICY: dict[str, list[str]] = {
   # youtube-nocookie (see Trove.embed_url)
   "frame-src": [CSP.SELF, "https:"],
   "base-uri": [CSP.SELF],
+  # injected/stored HTML cannot post forms to another origin
+  "form-action": [CSP.SELF],
   "object-src": [CSP.NONE],
 }
 

@@ -4,7 +4,7 @@ title: Troves
 description: Troves app (`troves`) — the family's numeric treasures (texts, photos, music, videos…) filed by category, with ownership-based editing and auto-generated thumbnails; documented in apps/troves.md
 tags: ["app", "troves"]
 status: draft
-stale_after: 2027-11-23
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -67,6 +67,13 @@ to anonymous visitors (see [architecture](/architecture.md)):
   validators on `Trove.file` / `Trove.picture`, through
   `core.utils.check_file_size`; `Trove.save()` calls `full_clean()`, so
   creates, updates, admin and forms are all covered;
+- `Trove.file` is also restricted to an extension allowlist
+  (`TROVE_FILE_EXTENSIONS` in troves/models.py, applied by Django's
+  `FileExtensionValidator`; `TreasureForm` mirrors it in the file input's
+  `accept` attribute): documents, images, audio, video and common archives.
+  Anything else (`.html`, `.js`, …) is rejected, and the media view downloads
+  non-image/video files as attachments (see
+  [Protected Media](/modules/protected-media.md));
 - `TROVE_DESCRIPTION_MAX_SIZE` reuses `MESSAGE_MAX_SIZE` as the
   Summernote `maxsize` hint only
   (troves/templates/troves/treasure_form.html); it is not enforced

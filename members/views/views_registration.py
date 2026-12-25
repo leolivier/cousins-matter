@@ -35,6 +35,12 @@ from core.mixins import LoginNotRequiredMixin
 logger = logging.getLogger(__name__)
 
 
+def _invitation_tenant(tenant_id):
+  # Legacy links carry no tenant: the member lands on the default tenant, so
+  # scope the forms there instead of leaving the tenant manager unscoped.
+  return Tenant(pk=tenant_id) if tenant_id else Tenant.get_default()
+
+
 class RegistrationCheckingView(LoginNotRequiredMixin, generic.CreateView):
   title = _("Sign up")
   template_name = "members/members/member_upsert.html"
@@ -90,32 +96,33 @@ class RegistrationCheckingView(LoginNotRequiredMixin, generic.CreateView):
       if len(parts) > 1:
         initial["last_name"] = parts[1]
 
-    return render(
-      request,
-      self.template_name,
-      {
+    # Activate the invitation's tenant before building the forms: their address
+    # and family choice querysets are captured at instantiation time.
+    with tenant_context(_invitation_tenant(invitation_tenant_id)):
+      context = {
         "form": MemberRegistrationForm(initial=initial),
         "addr_form": AddressUpdateForm(),
         "family_form": FamilyUpdateForm(),
         "title": self.title,
-      },
-    )
+      }
+    return render(request, self.template_name, context)
 
   def post(self, request, encoded_email, token):
     if not self.check_before_register(request, encoded_email, token):
       return redirect("/")
 
-    form = MemberRegistrationForm(request.POST, request.FILES)
+    # Create the new member on the invitation's tenant. The request is anonymous,
+    # so the middleware hasn't set a current tenant; activate it explicitly,
+    # before the form is built so its FK choices are tenant-scoped.
+    invitation_tenant_id = RegistrationLinkManager().decrypt_link(encoded_email, token)[0]
+    with tenant_context(_invitation_tenant(invitation_tenant_id)):
+      form = MemberRegistrationForm(request.POST, request.FILES)
 
-    if form.is_valid():
-      # Create the new member on the invitation's tenant. The request is anonymous,
-      # so the middleware hasn't set a current tenant; activate it explicitly.
-      invitation_tenant_id = request.session.get("invitation_tenant_id")
-      activated = False
-      with tenant_context(Tenant(pk=invitation_tenant_id) if invitation_tenant_id else None):
+      if form.is_valid():
         # The invitee proved control of the invitation email by opening the signed
         # link: if they kept it unchanged, no second verification email is needed.
         invitation_email = request.session.get("invitation_email")
+        activated = False
         if invitation_email and form.cleaned_data["email"].lower() == invitation_email.lower():
           member = form.save(commit=False)
           member.is_active = True
@@ -123,33 +130,30 @@ class RegistrationCheckingView(LoginNotRequiredMixin, generic.CreateView):
           activated = True
         else:
           send_verification_email(request, form)  # also saves the member
-      username = form.cleaned_data.get("username")
-      if activated:
-        messages.success(
-          request,
-          _("Hello %(username)s, your account is now active! You can now sign in.") % {"username": username},
-        )
-      else:
-        messages.success(
-          request,
-          _(
-            "Hello %(username)s, your account has been created! You will now receive an email "
-            "to verify your email address. Click in the link inside the mail to finish the registration."
+        username = form.cleaned_data.get("username")
+        if activated:
+          messages.success(
+            request,
+            _("Hello %(username)s, your account is now active! You can now sign in.") % {"username": username},
           )
-          % {"username": username},
-        )
-      return redirect("members:login")
+        else:
+          messages.success(
+            request,
+            _(
+              "Hello %(username)s, your account has been created! You will now receive an email "
+              "to verify your email address. Click in the link inside the mail to finish the registration."
+            )
+            % {"username": username},
+          )
+        return redirect("members:login")
 
-    return render(
-      request,
-      self.template_name,
-      {
+      context = {
         "form": form,
         "addr_form": AddressUpdateForm(),
         "family_form": FamilyUpdateForm(),
         "title": self.title,
-      },
-    )
+      }
+    return render(request, self.template_name, context)
 
 
 class MemberInvitationView(generic.View):

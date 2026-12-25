@@ -273,3 +273,42 @@ class TenantScopedAddressFamilyTests(TestCase):
     with tenant_context(self.tenant_a):
       form = FamilyUpdateForm(instance=self.family_a)
       self.assertEqual(set(form.fields["parent"].queryset.values_list("id", flat=True)), {self.family_a.id})
+
+  def test_invite_registration_form_scopes_choices_to_invitation_tenant(self):
+    from django.test import RequestFactory
+    from members.registration_link_manager import RegistrationLinkManager
+
+    url = RegistrationLinkManager().generate_link(RequestFactory().get("/"), "invitee@test.com", tenant_id=self.tenant_a.id)
+    resp = self.client.get(url)
+    self.assertEqual(resp.status_code, 200)
+    form = resp.context["form"]
+    self.assertEqual(set(form.fields["address"].queryset.values_list("id", flat=True)), {self.address_a.id})
+    self.assertEqual(set(form.fields["family"].queryset.values_list("id", flat=True)), {self.family_a.id})
+    self.assertEqual(
+      set(resp.context["family_form"].fields["parent"].queryset.values_list("id", flat=True)), {self.family_a.id}
+    )
+
+  def test_invite_registration_post_rejects_foreign_address_and_family(self):
+    from django.test import RequestFactory
+    from members.registration_link_manager import RegistrationLinkManager
+
+    url = RegistrationLinkManager().generate_link(RequestFactory().get("/"), "invitee@test.com", tenant_id=self.tenant_a.id)
+    data = {
+      "username": "invitee",
+      "email": "invitee@test.com",
+      "password1": _PWD,
+      "password2": _PWD,
+      "first_name": "In",
+      "last_name": "Vitee",
+      "birthdate": "1990-01-01",
+      "address": self.address_b.id,
+      "family": self.family_b.id,
+      "privacy_consent": True,
+      "email_batch_frequency": "immediate",
+    }
+    resp = self.client.post(url, data)
+    self.assertEqual(resp.status_code, 200)
+    form = resp.context["form"]
+    self.assertIn("address", form.errors)
+    self.assertIn("family", form.errors)
+    self.assertFalse(Member.unscoped.filter(email="invitee@test.com").exists())

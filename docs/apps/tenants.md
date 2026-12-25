@@ -4,7 +4,7 @@ title: Tenants
 description: Shared-schema multi-tenancy — Tenant/TenantSettings models, thread-local scoping, TenantMiddleware, RLS hardening, per-tenant settings and authz helpers
 tags: ["app", "tenants"]
 status: draft
-stale_after: 2028-12-08
+stale_after: 2029-12-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -191,7 +191,9 @@ tenants through the shared cache.
   anonymous self-service creation of a new tenant; inside
   `transaction.atomic` it creates `Tenant` + `TenantSettings` and the creator
   as an inactive `role="admin"` member, then sends the verification email
-  under `tenant_context`. Throttled per IP through the cache
+  under `tenant_context`. The member form is built/validated under an empty
+  tenant context (impossible tenant id) so its address/family choices cannot
+  expose or accept another tenant's rows. Throttled per IP through the cache
   (`SIGNUP_THROTTLE_LIMIT` submissions per `SIGNUP_THROTTLE_SECONDS`).
 - `settings/` — `TenantSettingsUpdateView` (tenants/views/views_settings.py):
   form over `TENANT_SETTINGS_SPEC`; restricted to platform superusers and

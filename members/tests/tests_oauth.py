@@ -127,3 +127,27 @@ class OAuthActivationTests(MemberTestCase):
 
     self.assertTrue(sociallogin.user.is_active)
     self.assertEqual(sociallogin.user.tenant_id, 3)
+
+  def test_social_signup_form_scopes_choices_to_invitation_tenant(self):
+    from members.forms import MemberSocialSignupForm
+    from members.models import Address, Family
+    from tenants.models import Tenant
+    from tenants.scoping import set_current_tenant, tenant_context
+
+    tenant_a = Tenant.objects.create(name="OAuth A", slug="oauth-a")
+    tenant_b = Tenant.objects.create(name="OAuth B", slug="oauth-b")
+    with tenant_context(tenant_a):
+      address_a = Address.objects.create(number_and_street="1 A", zip_code="11111", city="A", country="FR")
+      family_a = Family.objects.create(name="Family A")
+    with tenant_context(tenant_b):
+      Address.objects.create(number_and_street="2 B", zip_code="22222", city="B", country="FR")
+      Family.objects.create(name="Family B")
+
+    user = Member(email="social-new@example.com", tenant_id=tenant_a.pk)
+    sociallogin = SocialLogin(user=user, account=SocialAccount(user=user, provider="google"))
+    try:
+      form = MemberSocialSignupForm(sociallogin=sociallogin)
+      self.assertEqual(set(form.fields["address"].queryset.values_list("id", flat=True)), {address_a.id})
+      self.assertEqual(set(form.fields["family"].queryset.values_list("id", flat=True)), {family_a.id})
+    finally:
+      set_current_tenant(None)

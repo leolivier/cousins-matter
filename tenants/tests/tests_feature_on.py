@@ -122,6 +122,38 @@ class FamilySignupTests(TestCase):
     # form re-renders with the error, nothing created
     self.assertEqual(Tenant.objects.exclude(slug__in=["default", "system"]).count(), 0)
 
+  def test_signup_does_not_expose_or_accept_other_tenants_addresses_or_families(self):
+    from members.models import Address, Family
+
+    other = Tenant.objects.create(name="Other", slug="other-family")
+    with tenant_context(other):
+      address = Address.objects.create(number_and_street="2 B street", zip_code="22222", city="Bville", country="FR")
+      family = Family.objects.create(name="Family B")
+
+    resp = self.client.get(reverse("tenants:family_signup"))
+    self.assertEqual(list(resp.context["form"].fields["address"].queryset), [])
+    self.assertEqual(list(resp.context["form"].fields["family"].queryset), [])
+
+    data = {
+      "name": "Smith",
+      "username": "founder",
+      "email": "founder@example.com",
+      "password1": _PWD,
+      "password2": _PWD,
+      "first_name": "Found",
+      "last_name": "Er",
+      "birthdate": "1990-01-01",
+      "address": address.pk,
+      "family": family.pk,
+      "privacy_consent": "on",
+      "email_batch_frequency": "immediate",
+    }
+    resp = self.client.post(reverse("tenants:family_signup"), data)
+    self.assertEqual(resp.status_code, 200)
+    self.assertIn("address", resp.context["form"].errors)
+    self.assertIn("family", resp.context["form"].errors)
+    self.assertFalse(Tenant.objects.filter(slug="smith").exists())
+
 
 class SlugHelperTests(TestCase):
   def test_uniquify_appends_suffix(self):

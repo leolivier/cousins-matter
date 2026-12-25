@@ -117,13 +117,13 @@ class CrossTenantIsolationE2ETests(TestCase):
 
   # -- helpers -------------------------------------------------------------
 
-  def _assert_denied(self, url, **kwargs):
+  def _assert_denied(self, url, method="get", **kwargs):
     """A cross-family access must not serve the other family's data.
 
     The flow doc accepts 404, 403 or a redirect as a deny; a 200 rendering
     the other family's marker, or a 500, is a failure.
     """
-    response = self.client.get(url, **kwargs)
+    response = getattr(self.client, method)(url, **kwargs)
     self.assertIn(response.status_code, (302, 403, 404), f"{url} answered {response.status_code}")
     self.assertNotContains(response, "IFB", status_code=response.status_code)
 
@@ -203,9 +203,9 @@ class CrossTenantIsolationE2ETests(TestCase):
     for url in (
       reverse("members:detail", args=[self.lena.username]),
       reverse("members:member_edit", args=[self.lena.username]),
-      reverse("members:toggle_follow", args=[self.lena.username]),
     ):
       self._assert_denied(url)
+    self._assert_denied(reverse("members:toggle_follow", args=[self.lena.username]), method="post")
     # the delete confirmation view is HTMX-only
     self._assert_denied(reverse("members:delete", args=[self.lena.username]), HTTP_HX_REQUEST="true")
 

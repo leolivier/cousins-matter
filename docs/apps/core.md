@@ -183,7 +183,8 @@ Generic following of *any* model lives in core/followers.py:
   `FREQUENCY_NEVER` → skipped; `FREQUENCY_IMMEDIATE` → emailed now via
   `generate_emails`; anything else → one `NotificationEvent` row per recipient.
 - `toggle_follow(request, followed_object, owner, url)` is the follow/unfollow
-  entry point used by content apps.
+  entry point used by content apps; its views are POST-only, and HTMX requests
+  receive `HX-Redirect` instead of a 302.
 
 The batch job `process_batched_notifications(frequency)` (core/tasks.py)
 selects the pending events of every member whose

@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, render
 from django.test import tag
 from django.utils.translation import gettext as _
 from django.views import generic
+from django.views.decorators.http import require_POST
 from django_htmx.http import trigger_client_event, HttpResponseClientRefresh
 
 from core.utils import check_edit_permission
@@ -80,6 +81,7 @@ class CommentEditView(generic.UpdateView):
     return JsonResponse({"errors": errors}, status=400)
 
 
+@require_POST
 def delete_comment(request, pk):
   comment = get_object_or_404(Comment, pk=pk)
   check_edit_permission(request, comment.author)

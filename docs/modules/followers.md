@@ -4,7 +4,7 @@ title: Followers
 description: Generic follow/unfollow machinery in core/followers.py — what any model needs to be followable, what a follow triggers, and who gets emailed
 tags: ["module", "followers"]
 status: draft
-stale_after: 2027-03-05
+stale_after: 2028-03-05
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T11:16:06Z }
 ---
 
@@ -45,8 +45,9 @@ beyond the call sites.
   follow/unfollow entry point: adds/removes `request.user` in
   `followed_object.followers`, flashes a message, and on *follow* (not when
   following yourself) emails the object's owner from
-  `core/followers/new_follower.html`. Returns a redirect to
-  `followed_object_url`.
+  `core/followers/new_follower.html`. The calling views are POST-only (GET
+  returns 405); it returns a redirect to `followed_object_url`, or
+  `HX-Redirect` for HTMX requests (the follow buttons are HTMX POSTs).
 
 ## What a follow triggers
 

@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django_htmx.http import HttpResponseClientRedirect
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 from django.utils.text import slugify
 from ..models import ChatRoom
 from .views_room_common import display_chat_room, list_chat_rooms, create_chat_room
@@ -32,6 +32,7 @@ def display_public_chat_room(request, room_slug, page_num=None):
   return display_chat_room(request, room_slug, private=False, page_num=page_num)
 
 
+@require_POST
 def toggle_follow(request, room_slug):
   room = get_object_or_404(ChatRoom, slug=room_slug)
   room_url = reverse("chat:room", args=[room_slug])

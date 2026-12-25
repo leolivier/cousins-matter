@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
 from django.utils.translation import gettext_lazy as _
+from django_htmx.http import HttpResponseClientRedirect
 from django_q.tasks import async_task
 from tenants.models import Tenant
 from tenants.scoping import tenant_context
@@ -248,4 +249,4 @@ def toggle_follow(request, followed_object, owner, followed_object_url):
           },
         ),
       )
-  return redirect(followed_object_url)
+  return HttpResponseClientRedirect(followed_object_url) if request.htmx else redirect(followed_object_url)

@@ -4,7 +4,7 @@ title: Chat
 description: Real-time chat rooms over Django Channels — public and private rooms, websocket consumer, read receipts, follower notifications
 tags: ["app", "chat"]
 status: draft
-stale_after: 2028-12-08
+stale_after: 2029-12-08
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:23:24Z }
 ---
 
@@ -135,6 +135,9 @@ Private rooms under `private/`: listing, create, display, and
 membership management (`add_member/`, `add_admin/`,
 `remove_member/<username>`, `remove_admin/<username>`, `leave/`,
 `admin_leave/`, `members/`, `admins/`, `search_members`).
+Follow toggles and private-room membership mutations are POST-only
+(`@require_POST`); the follow button is an HTMX POST and HTMX follow
+requests answer with `HX-Redirect`, while non-HTMX POSTs get a 302.
 `settings.DEBUG`-only `test/` endpoints generate rooms/messages.
 
 ## Performance

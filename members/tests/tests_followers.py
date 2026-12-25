@@ -25,6 +25,19 @@ class TestMemberFollower(TestFollowersMixin, MemberTestCase):
     self.assertEqual(response.status_code, 200)
     self.assertEqual(followed.followers.count(), 0)
 
+  def test_toggle_follow_get_rejected(self):
+    followed = self.create_member(is_active=True)
+    response = self.client.get(reverse("members:toggle_follow", args=[followed.username]))
+    self.assertEqual(response.status_code, 405)
+    self.assertEqual(followed.followers.count(), 0)
+
+  def test_toggle_follow_htmx_redirects(self):
+    followed = self.create_member(is_active=True)
+    url = reverse("members:toggle_follow", args=[followed.username])
+    response = self.client.post(url, HTTP_HX_REQUEST="true")
+    self.assertEqual(response["HX-Redirect"], reverse("members:detail", args=[followed.username]))
+    self.assertEqual(followed.followers.first(), self.member)
+
   def test_follow_member(self):
     """Tests that the follow member view works correctly."""
     follower = self.member

@@ -4,7 +4,7 @@ title: Tenants
 description: Shared-schema multi-tenancy — Tenant/TenantSettings models, thread-local scoping, TenantMiddleware, RLS hardening, per-tenant settings and authz helpers
 tags: ["app", "tenants"]
 status: draft
-stale_after: 2028-12-08
+stale_after: 2028-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -88,7 +88,7 @@ Two words, two levels:
   path; every media `upload_to` uses it (galleries, avatars, ad photos,
   troves). See [Media Storage](/specs/media-storage.md).
 - `move_file(storage, old, new)` moves one file through the generic Storage
-  API (filesystem or S3/Dropbox); shared by gallery moves and the command.
+  API (filesystem or S3-compatible); shared by gallery moves and the command.
 - `manage.py migrate_media_to_tenant_dirs [--dry-run]` moves files uploaded
   before the feature to `<slug>/…` and rewrites the DB columns; idempotent,
   and a no-op when the flag is off. The command runs unscoped, so each row's

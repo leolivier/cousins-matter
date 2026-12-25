@@ -11,6 +11,7 @@ from django.conf import settings
 from django.db.models import Q
 from django.core.cache import cache
 from django.core.cache.utils import make_template_fragment_key
+from tenants.caching import tenant_cache_key
 from tenants.settings_overrides import tenant_setting
 from .models import Person, Family
 
@@ -332,9 +333,23 @@ def register_genealogy_cache(cache_name: str):
 
 
 def clear_genealogy_caches():
+  from tenants.scoping import get_current_tenant
+
+  tenant = get_current_tenant()
+  tenant_pks: list[int] = []
+  if tenant is None:
+    # Unscoped caller (superuser): also invalidate every tenant-prefixed key.
+    from tenants.models import Tenant
+
+    tenant_pks = list(Tenant.objects.values_list("pk", flat=True))
   for cache_name in genealogy_caches:
-    # Try direct delete
+    # Try direct delete (both global and tenant-prefixed keys)
     cache.delete(cache_name)
+    if tenant is not None:
+      cache.delete(tenant_cache_key(cache_name))
+    else:
+      for pk in tenant_pks:
+        cache.delete(f"t:{pk}:{cache_name}")
     # Try template fragment delete
     fragment_key = make_template_fragment_key(cache_name)
     cache.delete(fragment_key)

@@ -4,7 +4,7 @@ title: Genealogy
 description: Genealogy app (`genealogy`) — family-tree models (Person/Family), interactive family chart, statistics, and GEDCOM 5.5.1 import/export; documented in apps/genealogy.md
 tags: ["app", "genealogy"]
 status: draft
-stale_after: 2027-03-09
+stale_after: 2029-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:53:05Z }
 ---
 
@@ -90,17 +90,20 @@ a different ancestor. Legacy rows were backfilled to the default tenant
 
 ## Family chart, statistics and caching
 
-- `resolve_main_person_id` picks the chart centre: explicit id → the
-  per-tenant `family_chart_root_person_id` setting → first `Person`.
+- `resolve_main_person_id` picks the chart centre: explicit id →
+  the per-tenant `family_chart_root_person_id` setting → first
+  `Person`. A non-integer explicit id is rejected (returns `None`, so
+  the API answers `[]` instead of failing).
 - `build_family_chart_data` bounds the graph with
   `_get_bounded_family_graph` to `FAMILY_CHART_GENERATIONS` (settings
   default 4) generations of parents/spouses/children, then serves each
   person's display data plus `rels` (father/mother/spouses/children)
   for the chart widget and hover tooltips; the JSON comes from
   `genealogy:family_chart_data`.
-- Chart data is cached behind a **versioned key**
-  (`CACHE_KEY_FAMILY_CHART_DATA`, `_v2`): the key holds a generation
-  UUID, so deleting it invalidates every per-person entry at once.
+- Chart data is cached behind a **tenant-prefixed versioned key**
+  (`CACHE_KEY_FAMILY_CHART_DATA`, `_v2`): both the generation UUID key
+  and the per-person key go through `tenant_cache_key(...)`, so one
+  family can never read another family's cached chart.
 - `build_statistics_context` aggregates the statistics page: gender
   distribution, top 10 first/last names, births per decade.
 - List views go through `get_people_queryset` / `get_families_queryset`
@@ -113,7 +116,8 @@ a different ancestor. Legacy rows were backfilled to the default tenant
 Any write (`person_create`/`person_update`/`person_delete`, import) calls
 `clear_genealogy_caches()` (genealogy/utils.py), which deletes every key
 registered by `register_genealogy_cache` (chart + statistics, plus the
-template fragment key). `genealogy:refresh` clears them manually.
+template fragment key and its `tenant_cache_key`-prefixed variant).
+`genealogy:refresh` clears them manually.
 
 ## URLs and access (URL namespace `genealogy`)
 

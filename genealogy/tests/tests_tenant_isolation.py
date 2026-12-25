@@ -6,13 +6,29 @@ using ``@I1@``) — plus tenant derivation from the family partners,
 ``unscoped`` escape hatch, default-tenant fallback.
 """
 
+from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.test import TestCase
+from django.urls import reverse
 
 from genealogy.models import Family, Person
 from genealogy.tests.factories import FamilyFactory, PersonFactory
+from members.models import Member
 from tenants.models import Tenant
 from tenants.scoping import set_current_tenant, tenant_context
+
+
+def _make_member(tenant, username):
+  with tenant_context(tenant):
+    return Member.objects.create_member(
+      username=username,
+      password="pw-12345-Aa",
+      email=f"{username}@example.com",
+      first_name=username,
+      last_name="x",
+      is_active=True,
+      privacy_consent=True,
+    )
 
 
 class GenealogyTenantIsolationTests(TestCase):
@@ -61,3 +77,38 @@ class GenealogyTenantIsolationTests(TestCase):
     p = PersonFactory.build(tenant=None, member=None)
     p.save()
     self.assertEqual(p.tenant.slug, Tenant.get_default().slug)
+
+
+class GenealogyFamilyChartCacheIsolationTests(TestCase):
+  @classmethod
+  def setUpTestData(cls):
+    cls.tenant_a = Tenant.objects.create(name="CacheA", slug="t-gen-cache-a")
+    cls.tenant_b = Tenant.objects.create(name="CacheB", slug="t-gen-cache-b")
+    cls.member_a = _make_member(cls.tenant_a, "gen_cache_a")
+    cls.member_b = _make_member(cls.tenant_b, "gen_cache_b")
+    cls.person_a = PersonFactory(tenant=cls.tenant_a, member=None, first_name="Alice")
+    cls.person_b = PersonFactory(tenant=cls.tenant_b, member=None, first_name="Bob")
+
+  def setUp(self):
+    set_current_tenant(None)
+    cache.clear()
+
+  def tearDown(self):
+    set_current_tenant(None)
+    cache.clear()
+
+  def _chart(self, member, main_person_id):
+    self.client.force_login(member)
+    return self.client.get(reverse("genealogy:family_chart_data"), {"main_person_id": main_person_id})
+
+  def test_chart_cache_is_not_shared_across_tenants(self):
+    # Tenant A caches its chart for person_a.id
+    data_a = self._chart(self.member_a, self.person_a.id).json()
+    self.assertIn(str(self.person_a.id), [item["id"] for item in data_a])
+    # Tenant B asking for the same id must get nothing from A's cache
+    data_b_for_a = self._chart(self.member_b, self.person_a.id).json()
+    self.assertEqual(data_b_for_a, [])
+    # Tenant B's own chart still works
+    data_b = self._chart(self.member_b, self.person_b.id).json()
+    self.assertIn(str(self.person_b.id), [item["id"] for item in data_b])
+    self.assertNotIn(str(self.person_a.id), [item["id"] for item in data_b])

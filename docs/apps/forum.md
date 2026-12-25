@@ -4,7 +4,7 @@ title: Forum
 description: Discussion forum — posts with replies (messages) and comments, follower subscriptions with notifications on new content
 tags: ["app", "forum"]
 status: draft
-stale_after: 2027-11-10
+stale_after: 2028-11-10
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:23:24Z }
 ---
 
@@ -70,11 +70,13 @@ each recipient's `email_batch_frequency`
 ## Subscription (follow/unfollow)
 
 `toggle_follow` view (`<int:pk>/toggle-follow`, name
-`forum:toggle_follow`) delegates to `followers.toggle_follow`, which
-toggles the current member in `Post.followers` and answers HTMX with
-the refreshed button. That same M2M is the notification recipient
-list: `core.followers` reads `followed_object.followers` by
-convention, so following a post is what subscribes you to it.
+`forum:toggle_follow`) is POST-only and delegates to
+`followers.toggle_follow`, which toggles the current member in
+`Post.followers` and redirects back to the post (`HX-Redirect` for
+HTMX requests). The follow button posts via HTMX. That same M2M is the
+notification recipient list: `core.followers` reads
+`followed_object.followers` by convention, so following a post is what
+subscribes you to it.
 
 ## Views and URLs (forum/urls.py, `app_name = "forum"`)
 
@@ -99,7 +101,8 @@ convention, so following a post is what subscribes you to it.
   to replies and comments.
 - Replies: `<int:pk>/reply`, `edit_reply`, `delete_reply`; comments:
   `<int:message_id>/comments`, `edit_comment`, `delete_comment` —
-  creation paths call the matching `check_followers_on_*` helper.
+  creation paths call the matching `check_followers_on_*` helper;
+  `delete_reply`, `delete_comment` and `toggle_follow` are POST-only.
 - `settings.DEBUG`-only test endpoints under `test/`
   (`views_test.py`) to generate posts/replies/comments.
 

@@ -47,6 +47,18 @@ class PostReplyTestCase(ForumTestCase):
     # print("delete reply response:", response.__dict__)
     # TODO: how to check the removal inside the page which is done using HTMX?
 
+  def test_delete_reply_rejects_get(self):
+    msg = Message(content="a reply to keep", post=self.post, author=self.member)
+    msg.save()
+    response = self.client.get(reverse("forum:delete_reply", args=[msg.id]))
+    self.assertEqual(response.status_code, 405)
+    self.assertTrue(Message.objects.filter(pk=msg.pk).exists())
+
+  def test_toggle_follow_rejects_get(self):
+    response = self.client.get(reverse("forum:toggle_follow", args=[self.post.id]))
+    self.assertEqual(response.status_code, 405)
+    self.assertEqual(self.post.followers.count(), 0)
+
   def test_add_reply_invalid(self):
     """Tests adding an empty reply returns an error with a client refresh."""
     url = reverse("forum:reply", args=[self.post.id])

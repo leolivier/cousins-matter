@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from core import followers
 from ..models import Post
@@ -9,6 +10,7 @@ def post_url(post_id):
   return reverse("forum:display", args=[post_id])
 
 
+@require_POST
 def toggle_follow(request, pk):
   post = get_object_or_404(Post, pk=pk)
   return followers.toggle_follow(request, post, post.first_message.author, post_url(pk))

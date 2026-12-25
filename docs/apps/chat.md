@@ -144,6 +144,9 @@ Private rooms under `private/`: listing, create, display, and
 membership management (`add_member/`, `add_admin/`,
 `remove_member/<username>`, `remove_admin/<username>`, `leave/`,
 `admin_leave/`, `members/`, `admins/`, `search_members`).
+Follow toggles and private-room membership mutations are POST-only
+(`@require_POST`); the follow button is an HTMX POST and HTMX follow
+requests answer with `HX-Redirect`, while non-HTMX POSTs get a 302.
 `settings.DEBUG`-only `test/` endpoints generate rooms/messages.
 
 ## Performance

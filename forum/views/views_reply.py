@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django_htmx.http import HttpResponseClientRefresh, trigger_client_event
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 from core.utils import (
   check_edit_permission,
 )
@@ -52,6 +53,7 @@ def edit_reply(request, reply):
     )
 
 
+@require_POST
 def delete_reply(request, reply):
   reply = get_object_or_404(Message, pk=reply)
   check_edit_permission(request, reply.author)

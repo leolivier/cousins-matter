@@ -53,6 +53,13 @@ class CommentCreateTestCase(ForumTestCase):
     self.assertEqual(new_cnt, cnt - 1)
     # TODO: how to check the removal inside the page which is done with htmx?
 
+  def test_delete_comment_rejects_get(self):
+    comment = Comment(content="a comment to keep", message=self.message, author=self.member)
+    comment.save()
+    response = self.client.get(reverse("forum:delete_comment", args=[comment.id]))
+    self.assertEqual(response.status_code, 405)
+    self.assertTrue(Comment.objects.filter(pk=comment.pk).exists())
+
   def test_add_comment_get(self):
     """Tests the GET request for adding a comment returns a form."""
     url = reverse("forum:add_comment", args=[self.message.id])

@@ -91,12 +91,12 @@ class PublicRoomDetailUITest(ChatUITestBase):
     """Clicking the follow/unfollow button should toggle following status."""
     self.login_and_goto_page("chat:room", args=[self.public_room.slug])
 
-    # Find the follow toggle link
-    follow_link = self.page.locator("a[href*='toggle-follow']")
-    self.assertTrue(follow_link.is_visible(), "Follow toggle link should be visible")
+    # Find the follow toggle button
+    follow_button = self.page.locator("button[hx-post*='toggle-follow']")
+    self.assertTrue(follow_button.is_visible(), "Follow toggle button should be visible")
 
     # Click it
-    follow_link.click()
+    follow_button.click()
     self.page.wait_for_timeout(500)
 
     # After toggle, the page should still be accessible

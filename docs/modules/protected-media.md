@@ -4,7 +4,7 @@ title: Protected Media
 description: The two media URL prefixes (/protected_media/, /public_media/), the streaming download views, storage settings, and what makes public media public
 tags: ["module", "media"]
 status: draft
-stale_after: 2027-12-19
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -44,8 +44,13 @@ Both views funnel into `_download_media`:
   caching, `304` when unchanged — answered before the storage is opened or
   signed, so a revalidation costs no remote read) and raises `Http404` on
   missing/unreadable files;
-- **local backends**: streams the file in 64 KB chunks via `default_storage.open`,
-  `Content-Disposition: inline`, guessed MIME type;
+- **local backends**: streams the file in 64 KB chunks via `default_storage.open`.
+  Only plain `image/*` and `video/*` (not SVG) are served inline with their
+  guessed MIME type; every other file (HTML, PDF, archives, SVG…) is sent as
+  `Content-Disposition: attachment` with `application/octet-stream` and
+  `X-Content-Type-Options: nosniff`, so an uploaded file can never render as
+  same-origin markup. The site CSP also restricts `form-action` to `'self'`
+  (config/settings/base.py);
 - **remote backends**: `_direct_media_url()` asks the backend for its own URL;
   when that URL is not served by this view (an absolute URL from S3, Cloudflare
   R2, MinIO, …) the response is a `302` to it with `Cache-Control: private,

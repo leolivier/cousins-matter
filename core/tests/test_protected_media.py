@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.http import StreamingHttpResponse
 from django.test import SimpleTestCase
 
+from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 
 from core.context_processors import override_settings
@@ -92,6 +93,30 @@ class ProtectedMediaTestCase(TestMediaResourceMixin, MemberTestCase):
     # check the content of the response is the content of the file
     self.assertEqual(received, self.uploaded_content)
     self.assertTrue(response["Content-Type"].startswith("image/"))
+    self.assertEqual(response["Content-Disposition"], "inline")
+    self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+
+  def test_html_and_svg_files_are_served_as_attachments(self):
+    """Uploaded HTML/SVG must never render same-origin: download them as opaque bytes."""
+    for name, content in [
+      ("evil.html", b"<script>alert(1)</script>"),
+      ("evil.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+    ]:
+      with self.subTest(name=name):
+        target = Path(self.member.tenant.slug) / "test_protected_media" / name
+        stored = default_storage.save(target, ContentFile(content))
+        try:
+          with patch("core.views.views_general._direct_media_url", return_value=None):
+            response = self.client.get(protected_media_url(stored))
+          self.assertEqual(response.status_code, 200)
+          self.assertEqual(response["Content-Type"], "application/octet-stream")
+          self.assertEqual(
+            response["Content-Disposition"],
+            f'attachment; filename="{name}"',
+          )
+          self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        finally:
+          default_storage.delete(stored)
 
   def test_unauthenticated_user_cannot_access_protected_media(self):
     """test non-authenticated user cannot access protected media.

@@ -15,6 +15,7 @@ from django.http import (
   JsonResponse,
   StreamingHttpResponse,
 )
+from django.utils.http import content_disposition_header
 from django.utils.translation import gettext as _
 from django.views import generic
 from django_q.tasks import async_task, result
@@ -110,9 +111,13 @@ def _download_media(
   try:
     media_file = default_storage.open(media, "rb")
     logger.debug(f"File size: {media_file.size}")
+    mime_type = mimetypes.guess_type(media)[0] or "application/octet-stream"
+    # Only plain images/videos render in the browser; anything else (HTML, SVG,
+    # PDF, ...) is downloaded so an upload cannot run scripts on our origin.
+    inline = mime_type.startswith(("image/", "video/")) and mime_type != "image/svg+xml"
     response = StreamingHttpResponse(
       FileWrapper(media_file, chunk_size),
-      content_type=mimetypes.guess_type(media)[0],
+      content_type=mime_type if inline else "application/octet-stream",
     )
   except FileNotFoundError:
     raise Http404(_("Media not found"))
@@ -120,8 +125,8 @@ def _download_media(
     raise Http404(_("Error when retrieving media: %s") % e)
 
   response["Content-Length"] = media_file.size
-  # response["Content-Disposition"] = f"inline; filename={filename}"
-  response["Content-Disposition"] = "inline"
+  response["Content-Disposition"] = "inline" if inline else content_disposition_header(True, Path(media).name)
+  response["X-Content-Type-Options"] = "nosniff"
   response["ETag"] = media_etag
   response["Cache-Control"] = cache_control
 

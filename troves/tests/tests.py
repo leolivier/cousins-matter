@@ -196,6 +196,16 @@ class TestTroveList(MemberTestCase):
         owner=self.member,
       )
 
+  def test_disallowed_file_extension_is_rejected(self):
+    with self.assertRaises(ValidationError):
+      Trove.objects.create(
+        title="evil file",
+        picture=create_test_image(__file__, "test-image-1.jpg"),
+        file=SimpleUploadedFile("evil.html", b"<script>alert(1)</script>"),
+        category="history",
+        owner=self.member,
+      )
+
   def test_translate_category(self):
     from django.utils.translation import gettext as _
 

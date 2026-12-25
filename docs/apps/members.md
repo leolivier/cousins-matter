@@ -148,6 +148,8 @@ A *managed member* is an inactive `Member` whose `member_manager` is another
 account: the manager fills the profile, then activates it.
 
 - `CreateManagedMemberView` (members/views/views_member.py) creates the member;
+  its `check_before_member_creation` gate (admin, or
+  `allow_members_to_create_members`) is shared with the CSV import;
   `do_init_member` (members/services/members.py) forces `is_active=False` and
   sets `member_manager` to the logged-in user.
 - `ManagedMembersView` + "Members I Manage" navbar entry (issue 545) lists the
@@ -250,7 +252,10 @@ its `tenant-join` URL.
 
 ## CSV import / export
 
-- Import: `CSVImportView` (members/views/views_import_export.py) →
+- Import: `CSVImportView` (members/views/views_import_export.py) gates both GET
+  and POST in `dispatch` with `check_before_member_creation` (the same
+  admin-or-`allow_members_to_create_members` rule as
+  `CreateManagedMemberView`), then →
   `do_import_members_from_csv` (members/services/import_export.py) validates
   the header (`check_fields` against `ALL_FIELD_NAMES`, members/models.py) and
   dispatches **one Django-Q task per row** —

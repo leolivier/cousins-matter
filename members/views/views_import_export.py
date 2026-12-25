@@ -22,6 +22,7 @@ from ..services.import_export import (
   do_export_members_to_csv,
   get_import_progress,
 )
+from .views_member import check_before_member_creation
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +31,11 @@ class CSVImportView(generic.FormView):
   template_name = "members/members/import_members.html"
   form_class = CSVImportMembersForm
   success_url = reverse_lazy("members:members")
+
+  def dispatch(self, request, *args, **kwargs):
+    if (ko := check_before_member_creation(request)) is not None:
+      return ko
+    return super().dispatch(request, *args, **kwargs)
 
   def get_context_data(self, *args, **kwargs):
     optional_fields = {str(s) for s in ALL_FIELD_NAMES.values()} - {str(s) for s in MANDATORY_MEMBER_FIELD_NAMES.values()}

@@ -648,7 +648,7 @@ dependencies = [
     { name = "django-ipware" },
     { name = "django-q2" },
     { name = "django-simple-captcha" },
-    { name = "django-storages", extra = ["dropbox", "s3"] },
+    { name = "django-storages", extra = ["s3"] },
     { name = "fpdf" },
     { name = "nh3" },
     { name = "openpyxl" },
@@ -700,7 +700,7 @@ requires-dist = [
     { name = "django-ipware", specifier = ">=7.0.1,<9.1.0" },
     { name = "django-q2", specifier = ">=1.10,<1.12" },
     { name = "django-simple-captcha", specifier = ">=0.8.0,<0.9.0" },
-    { name = "django-storages", extras = ["dropbox", "s3"], specifier = "~=1.14.6" },
+    { name = "django-storages", extras = ["s3"], specifier = "~=1.14.6" },
     { name = "fpdf", specifier = "~=1.7.2" },
     { name = "nh3", specifier = "~=0.3.2" },
     { name = "openpyxl", specifier = ">=3.1.5" },
@@ -1146,9 +1146,6 @@ wheels = [
 ]
 
 [package.optional-dependencies]
-dropbox = [
-    { name = "dropbox" },
-]
 s3 = [
     { name = "boto3" },
 ]
@@ -1184,19 +1181,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/d9/62/de532d58736d671b9ac0c0467909a9429758ae579d636e868ce74519566b/django_stubs_ext-6.1.2.tar.gz", hash = "sha256:2142da7fffbbe897ccecf9b4c97e09ea1a2e9291760b0a824b4c402b375ce6f9", size = 7221, upload-time = "2026-10-05T06:46:43.717Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/21/bb/393c3c1e24aaf37d62918ea50f3ea22e30d5f3162fc62f4c3bf3275e5ed3/django_stubs_ext-6.1.2-py3-none-any.whl", hash = "sha256:7334e687ab6dc78a6c3da90ab1ccb0e412efd827ea11de8d3f85adbad948abb1", size = 10850, upload-time = "2026-10-05T06:46:42.647Z" },
-]
-
-[[package]]
-name = "dropbox"
-version = "12.2.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "requests" },
-    { name = "stone" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b0/2c/08c98e1d818c07ed051b917c674f755402692af9683c106fedab7e8bb9b3/dropbox-12.2.1.tar.gz", hash = "sha256:61fcb821f7e8585aa4b9e2abc94801aaf8d65ed5ca89313450e56d51c46add7e", size = 1251668, upload-time = "2026-07-20T16:43:20.627Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f4/8d/4dfdb50aa7378cfe8be2820ed375d840340a9dfb4971e76c780883c860d5/dropbox-12.2.1-py3-none-any.whl", hash = "sha256:a0f9cdc3505b104f7a14b35f81a8a0be6f44eb738475ef324243684c25efe1fb", size = 668881, upload-time = "2026-07-20T16:43:19.115Z" },
 ]
 
 [[package]]
@@ -3661,19 +3645,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/d7/dd/04d56c2a5232358df41f3d0f0e31833d378b6c8ed7803a6b1b7867b0eba6/stevedore-5.9.0.tar.gz", hash = "sha256:abbd0af7a38a8bbb1d6adea2e35b17609cf004eaac323e88a8d8963640dd2b3c", size = 514850, upload-time = "2026-07-02T11:38:08.509Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/62/8d/008761f6e1000600e5303db30d05724bdcf3d2d186cbb59fac79b52e39ed/stevedore-5.9.0-py3-none-any.whl", hash = "sha256:e520945d4c257700eddc1eb1d79df04b2ea578eef185e0e3fa5b442fc848d3f7", size = 54463, upload-time = "2026-07-02T11:38:07.43Z" },
-]
-
-[[package]]
-name = "stone"
-version = "3.5.4"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "jinja2" },
-    { name = "packaging" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/93/bd/7eaf2892202c9467f6571f580bffe0249ce1a9680a994d803cebc3d14748/stone-3.5.4.tar.gz", hash = "sha256:4f4f4399e6a7646917716d7dc06f814d32f94f30fb51d61b5c760e8f6d3ba53b", size = 335941, upload-time = "2026-08-03T21:27:28.756Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e5/f7/3e9fe84515c8f3fc25eb62f43156384fc6fb73faaba2a80c7f38f43a909e/stone-3.5.4-py3-none-any.whl", hash = "sha256:987c88b0e3f9f05012030fa08dddc4f8d33cb0ce1d61a5b7a53076f719e1c3b4", size = 203998, upload-time = "2026-08-03T21:27:27.533Z" },
 ]
 
 [[package]]

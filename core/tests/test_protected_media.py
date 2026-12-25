@@ -1,13 +1,14 @@
 from pathlib import Path
-
 import urllib.parse
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.conf import settings
 from django.urls import reverse
-from django.http import StreamingHttpResponse
-from django.test import SimpleTestCase
+from django.http import Http404, StreamingHttpResponse
+from django.test import RequestFactory, SimpleTestCase
 
+from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 
 from core.context_processors import override_settings
@@ -92,6 +93,30 @@ class ProtectedMediaTestCase(TestMediaResourceMixin, MemberTestCase):
     # check the content of the response is the content of the file
     self.assertEqual(received, self.uploaded_content)
     self.assertTrue(response["Content-Type"].startswith("image/"))
+    self.assertEqual(response["Content-Disposition"], "inline")
+    self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+
+  def test_html_and_svg_files_are_served_as_attachments(self):
+    """Uploaded HTML/SVG must never render same-origin: download them as opaque bytes."""
+    for name, content in [
+      ("evil.html", b"<script>alert(1)</script>"),
+      ("evil.svg", b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'),
+    ]:
+      with self.subTest(name=name):
+        target = Path(self.member.tenant.slug) / "test_protected_media" / name
+        stored = default_storage.save(target, ContentFile(content))
+        try:
+          with patch("core.views.views_general._direct_media_url", return_value=None):
+            response = self.client.get(protected_media_url(stored))
+          self.assertEqual(response.status_code, 200)
+          self.assertEqual(response["Content-Type"], "application/octet-stream")
+          self.assertEqual(
+            response["Content-Disposition"],
+            f'attachment; filename="{name}"',
+          )
+          self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        finally:
+          default_storage.delete(stored)
 
   def test_unauthenticated_user_cannot_access_protected_media(self):
     """test non-authenticated user cannot access protected media.
@@ -114,6 +139,16 @@ class ProtectedMediaTestCase(TestMediaResourceMixin, MemberTestCase):
     foreign = self._copy_foreign_file(Path("other-tenant") / "test_protected_media" / "foreign.jpg")
     try:
       response = self.client.get(protected_media_url(foreign), follow=True)
+      self.assertEqual(response.status_code, 404)
+    finally:
+      self.clean_storage(foreign)
+
+  @override_settings(MULTI_TENANT_ENABLED=True)
+  def test_member_cannot_read_another_tenants_media_via_parent_path(self):
+    foreign = self._copy_foreign_file(Path("other-tenant") / "test_protected_media" / "foreign.jpg")
+    try:
+      url = f"{settings.MEDIA_URL}{self.member.tenant.slug}/../other-tenant/test_protected_media/foreign.jpg"
+      response = self.client.get(url)
       self.assertEqual(response.status_code, 404)
     finally:
       self.clean_storage(foreign)
@@ -196,6 +231,36 @@ class PublicMediaCacheControlTestCase(TestMediaResourceMixin, MemberTestCase):
       response = self.client.get(self.rel_url)
     self.assertEqual(response.status_code, 200)
     self.assertEqual(response["Cache-Control"], "public, max-age=86400")
+
+  def test_public_media_rejects_parent_directory(self):
+    response = self.client.get(f"{settings.PUBLIC_MEDIA_URL}../public/test_public_media/test_image.jpg")
+    self.assertEqual(response.status_code, 404)
+
+
+@override_settings(MULTI_TENANT_ENABLED=True)
+class MediaPathTraversalTests(SimpleTestCase):
+  """Traversal is rejected before any storage call, whatever the backend."""
+
+  def setUp(self):
+    self.request = RequestFactory().get("/")
+    self.request.user = SimpleNamespace(username="alice")
+    self.request.tenant = SimpleNamespace(slug="acme")
+
+  def test_protected_media_rejects_parent_directory(self):
+    with self.assertRaises(Http404):
+      views_general.download_protected_media(self.request, "acme/../other-tenant/secret.jpg")
+
+  def test_public_media_rejects_parent_directory(self):
+    with self.assertRaises(Http404):
+      views_general.download_public_media(self.request, "../other-tenant/secret.jpg")
+
+  def test_public_media_rejects_absolute_path(self):
+    with self.assertRaises(Http404):
+      views_general.download_public_media(self.request, "/etc/passwd")
+
+  def test_media_rejects_backslash(self):
+    with self.assertRaises(Http404):
+      views_general.download_public_media(self.request, "..\\other-tenant\\secret.jpg")
 
 
 @override_settings(MEDIA_CDN_URL=None, MEDIA_CDN_SECRET="")

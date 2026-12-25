@@ -7,6 +7,9 @@ from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.utils import has_verified_email
 from allauth.core.exceptions import ImmediateHttpResponse
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from tenants.models import Tenant
+from tenants.rls import set_rls_tenant
+from tenants.scoping import set_current_tenant
 from .account import clear_invitation, ensure_verified_email, get_invitation
 from .models import Member
 from .registration_link_manager import RegistrationLinkManager
@@ -130,6 +133,18 @@ class CustomSocialAccountAdapter(DefaultSocialAccountAdapter):
     if form is None:
       clear_invitation(request)
     return user
+
+  def get_signup_form_initial_data(self, sociallogin):
+    # Activate the invitation's tenant before the signup form is built: its
+    # address/family choice querysets are captured during form __init__ and
+    # would be unscoped (all tenants) otherwise. The request is anonymous, so
+    # the middleware hasn't set a tenant; both layers are restored when the
+    # middleware finishes the request.
+    tenant_id = getattr(sociallogin.user, "tenant_id", None)
+    tenant = Tenant(pk=tenant_id) if tenant_id else Tenant.get_default()
+    set_current_tenant(tenant)
+    set_rls_tenant(tenant.pk)
+    return super().get_signup_form_initial_data(sociallogin)
 
   def _check_invitation(self, request, email, clear=False):
     """Checks for a valid invitation for ``email`` in the session.

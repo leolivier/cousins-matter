@@ -1,10 +1,10 @@
 ---
 type: Feature Spec
 title: Media Storage
-description: Design of the storage layer — the two media roots and their URL prefixes, the STORAGES alias switch driven by MEDIA_STORAGE, the pluggable backend contract, and the Dropbox option
+description: Design of the storage layer — the two media roots and their URL prefixes, the STORAGES alias switch driven by MEDIA_STORAGE, and the pluggable backend contract
 tags: ["spec", "media"]
 status: draft
-stale_after: 2027-12-17
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -12,10 +12,10 @@ generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 
 Media is deliberately served **through Django, never by the web server**: the
 URL prefixes are Django routes, so the default storage backend can be swapped
-for a remote one (S3, Dropbox, …) without changing a single URL or view. The
+for a remote one (S3, …) without changing a single URL or view. The
 mechanics of the two prefixes and the download views are in
 [Protected Media](/modules/protected-media.md); operator setup recipes are in
-[Media storage](https://cousinsmatter.com/en/media-storage/) and [Media storage with Dropbox](https://cousinsmatter.com/en/media-storage-with-dropbox/).
+[Media storage](https://cousinsmatter.com/en/media-storage/).
 This fiche is the contract and the invariants.
 
 ## The two roots, one backend switch (config/settings/base.py)
@@ -133,27 +133,23 @@ when `MULTI_TENANT_ENABLED` is off. Until it runs, tenant members get a 404
 on their own old files (superusers still read them). Renaming a tenant slug
 afterwards invalidates every stored path.
 
-## Dropbox option
+## S3-compatible backends
 
-`django-storages[dropbox,s3]` is already a project dependency
-(pyproject.toml), so **S3 and Dropbox need no extra install** — the Docker
+`django-storages[s3]` is already a project dependency (pyproject.toml), so
+**S3-compatible backends need no extra install** — the Docker
 `pip install django-storages[<backend>]` recipes in the user manual are only
-for *other* backends (Azure, GCS, FTP, …). Enabling either is just:
+for *other* backends (Azure, GCS, FTP, …). Enabling one is just:
 
 ```
-MEDIA_STORAGE=storages.backends.dropbox.DropboxStorage
-MEDIA_STORAGE_OPTIONS='{"app_key":…, "app_secret":…, "oauth2_refresh_token":…}'
+MEDIA_STORAGE=storages.backends.s3.S3Storage
+MEDIA_STORAGE_OPTIONS='{"access_key":…, "secret_key":…, "bucket_name":…, "endpoint_url":…}'
 ```
 
-Status caveat, worth knowing before recommending it: the [media storage page](https://cousinsmatter.com/en/media-storage/)
-banner currently states **only S3-based storage works and Dropbox is broken**
-(attributed to a django-storages issue), even though the Dropbox recipe and
-the dependency are maintained. Cloudflare R2 (S3-compatible) is the tested
-non-default backend.
+Cloudflare R2 (S3-compatible) is the tested non-default backend.
 
 # See also
 
 - [Protected Media](/modules/protected-media.md) — URL prefixes, download views, ETag
 - [Multi-Tenancy](/specs/multi-tenancy.md) — tenant scoping and flags
 - [Architecture](/architecture.md#static-and-media) — static files are a separate story (WhiteNoise)
-- [Media storage](https://cousinsmatter.com/en/media-storage/), [Media storage with Dropbox](https://cousinsmatter.com/en/media-storage-with-dropbox/) — setup and migration recipes
+- [Media storage](https://cousinsmatter.com/en/media-storage/) — setup and migration recipes

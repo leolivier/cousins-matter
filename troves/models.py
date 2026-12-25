@@ -3,13 +3,25 @@ import re
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
-from core.utils import check_file_size, create_thumbnail
+from core.utils import VIDEO_EXTENSIONS, check_file_size, create_thumbnail
 from tenants.scoping import TenantModel
 from tenants.storage import tenant_path
 
 logger = logging.getLogger(__name__)
+
+# Only known document/media/archive types may be attached: arbitrary files (HTML,
+# JS, ...) could be served same-origin by the media view.
+TROVE_FILE_EXTENSIONS = [
+  "pdf", "doc", "docx", "odt", "rtf", "txt", "md", "csv",
+  "xls", "xlsx", "ods", "ppt", "pptx", "odp",
+  "jpg", "jpeg", "png", "gif", "webp", "bmp", "tif", "tiff", "heic",
+  "mp3", "m4a", "wav", "ogg", "flac", "aac",
+  *sorted(ext.lstrip(".") for ext in VIDEO_EXTENSIONS),
+  "zip", "7z", "rar", "tar", "gz",
+]  # fmt: skip
 
 
 def picture_path(trove, filename):
@@ -69,7 +81,7 @@ class Trove(TenantModel):
     verbose_name=_("Treasure file"),
     blank=True,
     null=True,
-    validators=[check_trove_file_size],
+    validators=[check_trove_file_size, FileExtensionValidator(TROVE_FILE_EXTENSIONS)],
   )
   url = models.URLField(
     verbose_name=_("External URL of the treasure (e.g. a YouTube video)"),

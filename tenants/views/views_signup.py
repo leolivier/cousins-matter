@@ -31,6 +31,11 @@ logger = logging.getLogger(__name__)
 SIGNUP_THROTTLE_LIMIT = 5
 SIGNUP_THROTTLE_SECONDS = 3600
 
+# A brand-new family has no addresses/families yet: an impossible tenant id
+# keeps MemberRegistrationForm's choices empty instead of letting the unscoped
+# TenantManager expose every tenant's rows.
+_EMPTY_SIGNUP_TENANT = Tenant(pk=0)
+
 
 def _throttled(request) -> bool:
   from django.core.cache import cache
@@ -54,11 +59,10 @@ class FamilySignupView(LoginNotRequiredMixin, generic.View):
 
   def get(self, request):
     multi_tenant_required()
-    return render(
-      request,
-      self.template_name,
-      {"tenant_form": TenantCreationForm(), "form": MemberRegistrationForm(), "title": self.title},
-    )
+    with tenant_context(_EMPTY_SIGNUP_TENANT):
+      tenant_form = TenantCreationForm()
+      form = MemberRegistrationForm()
+    return self._render(request, tenant_form, form)
 
   def post(self, request):
     multi_tenant_required()
@@ -66,9 +70,13 @@ class FamilySignupView(LoginNotRequiredMixin, generic.View):
       messages.error(request, _("Too many signup attempts, please try again later."))
       return redirect("members:login")
 
-    tenant_form = TenantCreationForm(request.POST)
-    form = MemberRegistrationForm(request.POST, request.FILES)
-    if not tenant_form.is_valid() or not form.is_valid():
+    # Build and validate under an empty tenant so address/family FK choices
+    # cannot reach (or be attached from) another tenant.
+    with tenant_context(_EMPTY_SIGNUP_TENANT):
+      tenant_form = TenantCreationForm(request.POST)
+      form = MemberRegistrationForm(request.POST, request.FILES)
+      valid = tenant_form.is_valid() and form.is_valid()
+    if not valid:
       return self._render(request, tenant_form, form)
 
     email = form.cleaned_data["email"]

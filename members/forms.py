@@ -14,6 +14,8 @@ from django.utils.translation import gettext_lazy as _
 
 from core.utils import check_file_size, privacy_policy_url
 from core.widgets import BulmaCalendar, RichTextarea
+from tenants.models import Tenant
+from tenants.scoping import tenant_context
 
 from .account import clear_invitation, ensure_verified_email, get_invitation
 from .models import Address, Family, Member
@@ -222,7 +224,13 @@ class MemberSignupForm(SignupForm, MemberFormMixin):
         if len(parts) > 1:
           self.initial.setdefault("last_name", parts[1])
     self.instance = Member()
-    self.initialize_fields(*args, **kwargs)
+    # Anonymous signup: activate the invitation's tenant while field querysets
+    # are built, else address/family choices would be unscoped across tenants.
+    tenant = None
+    if invitation:
+      tenant = Tenant(pk=invitation["tenant_id"]) if invitation.get("tenant_id") else Tenant.get_default()
+    with tenant_context(tenant):
+      self.initialize_fields(*args, **kwargs)
     self.init_privacy_field()
 
   def clean_email(self):

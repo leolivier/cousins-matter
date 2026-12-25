@@ -88,7 +88,7 @@ Two words, two levels:
   path; every media `upload_to` uses it (galleries, avatars, ad photos,
   troves). See [Media Storage](/specs/media-storage.md).
 - `move_file(storage, old, new)` moves one file through the generic Storage
-  API (filesystem or S3/Dropbox); shared by gallery moves and the command.
+  API (filesystem or S3-compatible); shared by gallery moves and the command.
 - `manage.py migrate_media_to_tenant_dirs [--dry-run]` moves files uploaded
   before the feature to `<slug>/…` and rewrites the DB columns; idempotent,
   and a no-op when the flag is off. The command runs unscoped, so each row's
@@ -191,7 +191,10 @@ tenants through the shared cache.
   anonymous self-service creation of a new tenant; inside
   `transaction.atomic` it creates `Tenant` + `TenantSettings` and the creator
   as an inactive `role="admin"` member, then sends the allauth confirmation
-  email under `tenant_context`. Throttled per IP through the cache
+  email under `tenant_context`. The member form is built/validated under an
+  empty tenant context (impossible tenant id) so its address/family choices
+  cannot expose or accept another tenant's rows. Throttled per IP through the
+  cache
   (`SIGNUP_THROTTLE_LIMIT` submissions per `SIGNUP_THROTTLE_SECONDS`).
 - `settings/` — `TenantSettingsUpdateView` (tenants/views/views_settings.py):
   form over `TENANT_SETTINGS_SPEC`; restricted to platform superusers and

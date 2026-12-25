@@ -14,6 +14,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.files.storage import default_storage
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views import generic
 
@@ -239,7 +240,7 @@ class TenantSettingsUpdateView(generic.View):
   def get(self, request):
     tenant = self._get_tenant(request)
     form = TenantSettingsForm(tenant=tenant)
-    return render(request, self.template_name, self._context(form, tenant))
+    return render(request, self.template_name, self._context(form, tenant, request))
 
   def post(self, request):
     tenant = self._get_tenant(request)
@@ -248,11 +249,12 @@ class TenantSettingsUpdateView(generic.View):
       form.save()
       messages.success(request, _("Family settings updated."))
       return redirect("tenants:settings")
-    return render(request, self.template_name, self._context(form, tenant))
+    return render(request, self.template_name, self._context(form, tenant, request))
 
-  def _context(self, form, tenant):
+  def _context(self, form, tenant, request):
     from tenants.models import TenantExport
 
     # filter explicitly: TenantExport.objects is unscoped for a platform superuser
     exports = TenantExport.unscoped.filter(tenant=tenant)[:5]
-    return {"form": form, "tenant": tenant, "title": self.title, "exports": exports}
+    family_home_url = request.build_absolute_uri(reverse("tenant-home", args=[tenant.slug]))
+    return {"form": form, "tenant": tenant, "title": self.title, "exports": exports, "family_home_url": family_home_url}

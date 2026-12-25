@@ -207,7 +207,8 @@ tenants through the shared cache.
   (64 KB max, `</style>` rejected because it is inlined unescaped in every
   page through the `settings` context processor). POST is multipart; only
   delta overrides are persisted by `save()` (an untouched logo field returns
-  the effective value, never `None`).
+  the effective value, never `None`). The screen also shows the absolute
+  family home URL (`tenant-home`, `/<slug>/`) as a shareable link for members.
 - list / `create/` / `<slug>/toggle-active/` / `<slug>/delete/` —
   `TenantListView`, `TenantCreateView`, `TenantToggleActiveView`,
   `TenantDeleteView` (tenants/views/views_manage.py): platform-superuser only

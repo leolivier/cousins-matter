@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CousinsMatter 1.6.2\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 18:01+0100\n"
+"POT-Creation-Date: 2026-12-25 19:53+0100\n"
 "PO-Revision-Date: 2026-09-07 15:31+0200\n"
 "Last-Translator: Olivier LEVILLAIN <olivier@levillain.eu>\n"
 "Language-Team: Português <LL@li.org>\n"
@@ -115,7 +115,7 @@ msgid "Token"
 msgstr "Token"
 
 #: models.py:214 templates/tenants/tenant_list.html:21
-#: templates/tenants/tenant_settings.html:32
+#: templates/tenants/tenant_settings.html:35
 msgid "Status"
 msgstr "Status"
 
@@ -305,15 +305,22 @@ msgstr ""
 "Os valores deixados iguais aos padrões globais não são armazenados: uma "
 "alteração global ainda se aplicará à sua família."
 
-#: templates/tenants/tenant_settings.html:16
+#: templates/tenants/tenant_settings.html:11
+#, python-format
+msgid ""
+"Share your family home page with your members: <a href=\"%(url)s\">%(url)s</"
+"a>"
+msgstr "Partilhe a página inicial da sua família com os seus membros: <a href=\"%(url)s\">%(url)s</a>"
+
+#: templates/tenants/tenant_settings.html:19
 msgid "Save"
 msgstr "Salvar"
 
-#: templates/tenants/tenant_settings.html:21
+#: templates/tenants/tenant_settings.html:24
 msgid "Export family data"
 msgstr "Exportar dados da família"
 
-#: templates/tenants/tenant_settings.html:22
+#: templates/tenants/tenant_settings.html:25
 msgid ""
 "Download a ZIP archive containing a spreadsheet of all your family's data "
 "and its media files. You will receive an email with a download link once it "
@@ -323,24 +330,24 @@ msgstr ""
 "e seus arquivos de mídia. Você receberá um e-mail com um link para download "
 "assim que estiver pronto."
 
-#: templates/tenants/tenant_settings.html:25
+#: templates/tenants/tenant_settings.html:28
 msgid "Export data"
 msgstr "Exportar dados"
 
-#: templates/tenants/tenant_settings.html:31
+#: templates/tenants/tenant_settings.html:34
 msgid "Requested on"
 msgstr "Solicitado em"
 
-#: templates/tenants/tenant_settings.html:43
+#: templates/tenants/tenant_settings.html:46
 msgid "Download"
 msgstr "Baixar"
 
-#: templates/tenants/tenant_settings.html:45
+#: templates/tenants/tenant_settings.html:48
 #, python-format
 msgid "Expires on %(date)s"
 msgstr "Expira em %(date)s"
 
-#: tests/tests_onboarding_e2e.py:189 views/views_signup.py:94
+#: tests/tests_onboarding_e2e.py:189 views/views_signup.py:102
 msgid ""
 "Your new family space has been created! You will now receive an email to "
 "verify your email address. Click in the link inside the mail to finish the "
@@ -492,7 +499,9 @@ msgstr "CSS do tema"
 msgid ""
 "Extra CSS applied to your family's pages (up to 64 KB). Leave empty to use "
 "the deployment default."
-msgstr "CSS adicional aplicado às páginas da sua família (até 64 KB). Deixe vazio para usar o padrão da implantação."
+msgstr ""
+"CSS adicional aplicado às páginas da sua família (até 64 KB). Deixe vazio "
+"para usar o padrão da implantação."
 
 #: views/views_settings.py:82
 msgid "Language"
@@ -546,15 +555,15 @@ msgstr "Somente administradores da família podem editar as configurações."
 msgid "Family settings updated."
 msgstr "Configurações da família atualizadas."
 
-#: views/views_signup.py:53
+#: views/views_signup.py:58
 msgid "Create a new space for my family"
 msgstr "Criar um novo espaço para a minha família"
 
-#: views/views_signup.py:66
+#: views/views_signup.py:70
 msgid "Too many signup attempts, please try again later."
 msgstr "Tentativas de cadastro demais, tente novamente mais tarde."
 
-#: views/views_signup.py:77
+#: views/views_signup.py:85
 msgid "A member with this email address already exists."
 msgstr "Já existe um membro com este endereço de e-mail."
 

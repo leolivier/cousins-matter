@@ -4,7 +4,7 @@ title: OAuth Login
 description: End-to-end social login — provider configuration from env, the allauth round trip, and how a pending invitation is consumed by the social adapter
 tags: ["flow", "oauth"]
 status: draft
-stale_after: 2027-03-05
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T11:39:00Z }
 ---
 
@@ -48,9 +48,9 @@ described in [Modules/Feature flags](/modules/feature-flags.md).
    allauth URL roots (its whole reason for overriding the stock middleware).
 2. **Provider round trip.** Allauth redirects to the provider and handles the
    callback `/accounts/<provider>/login/callback/`.
-   `ACCOUNT_EMAIL_VERIFICATION = "none"` disables any local email
-   verification step — the adapter's invitation checks (step 3) are the only
-   gate.
+   `ACCOUNT_EMAIL_VERIFICATION = "mandatory"` applies allauth's email
+   verification; the adapter's invitation check (step 3) decides whether an
+   invited account's `EmailAddress` is already verified.
 3. **Adapter hook.** Before any account is created or connected, allauth
    calls `members/adapter.py: CustomSocialAccountAdapter.pre_social_login`:
    - **No email from the provider** → error message
@@ -61,13 +61,15 @@ described in [Modules/Feature flags](/modules/feature-flags.md).
    - **Existing member, inactive** → `_check_invitation` validates the
      session-stored invitation (below). Valid →
      `sociallogin.connect(request, member)`, `member.is_active = True`,
-     save (the member keeps its own tenant); invalid → "This account is not
-     yet active. Please use the invitation link sent to you by email."
+     save and `ensure_verified_email(member)` (the member keeps its own
+     tenant); invalid → "This account is not yet active. Please use the
+     invitation link sent to you by email."
    - **No member yet** → valid session invitation → the new
      `sociallogin.user` is marked `is_active = True` and placed on
      `invitation_tenant_id` (the request is anonymous, so no middleware
      tenant exists); invalid → "No invitation found for this email address.
-     Please request an invitation first."
+     Please request an invitation first." The invitation is **kept in the
+     session** for the remainder of the signup (see step 5).
 4. **Where the invitation comes from.** The invitee must first have opened
    their email invitation link once:
    `members/views/views_registration.py: RegistrationCheckingView.get`
@@ -76,22 +78,31 @@ described in [Modules/Feature flags](/modules/feature-flags.md).
    `"<tenant_id>:<email>"` and validates it with
    `members/registration_link_manager.py:
    RegistrationLinkManager.check_invitation` (same HMAC + 2-day
-   `MAX_REGISTRATION_AGE` as the link itself), then pops the three session
-   keys — the invitation is single-use.
+   `MAX_REGISTRATION_AGE` as the link itself). For an existing inactive
+   member the session keys are popped immediately; for a brand-new member
+   they stay until the signup form saves (so `is_open_for_signup` and the
+   verified-email hook can read them), then are cleared — single-use.
 5. **Account creation / signup form.** Because
    `SOCIALACCOUNT_AUTO_SIGNUP` is False, a brand-new email lands on the
    social signup form (`MemberSocialSignupForm`: profile fields + privacy
    consent); submitting it creates the `Member` with the values staged in
-   step 3. End state: an **active** `Member` on the invitation's tenant, an
-   allauth `SocialAccount` row linking it to the provider identity, and the
-   user logged in.
+   step 3. `CustomSocialAccountAdapter.save_user` (and the form's `save`)
+   checks the submitted email against the session invitation: matching →
+   `is_active=True` and a verified primary `EmailAddress` (allauth's mandatory
+   verification then logs them in); changed → `is_active=False` and allauth
+   sends a confirmation link. End state: an **active** `Member` on the
+   invitation's tenant, an allauth `SocialAccount` row linking it to the
+   provider identity, and the user logged in.
 
 ## Side effects
 
 - DB writes: `Member` row (new-signup case), `SocialAccount` row on
-  connect/signup, `is_active` flip (inactive-member case).
-- Session: the three invitation keys are consumed and removed.
-- No email is sent by this flow (unlike the email-link path).
+  connect/signup, `is_active` flip (inactive-member case), verified
+  `EmailAddress` row.
+- Session: the invitation keys are consumed at the end of signup.
+- No verification email is sent when the provider email matches the invitation
+  (the signed invitation already proved it); a changed email triggers allauth's
+  confirmation mail.
 
 ## Failure modes visible to the user
 

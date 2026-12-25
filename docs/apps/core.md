@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2031-12-19
+stale_after: 2032-12-19
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -150,23 +150,16 @@ Keep the old `send_mail` for a user who is waiting for the result (the
 environment-check test e-mail in `core/services.py`). Do not call
 `send_mail` directly from an upload, signup or webhook path.
 
-## E-mail verification (django-verify-email)
+## E-mail verification
 
-`verify_email` is installed in production only (config/settings/production.py).
-Its `LinkCounter` model counts the verification links sent to a member
-("resend" rate limit). The package's `increase_count` post_save receiver
-creates that row unconditionally, so a leftover row whose `requester_id` the
-`members_member` sequence later hands to a new member makes member creation
-raise a duplicate-key `IntegrityError` (500). `core/verify_email_app.py`
-replaces the package's AppConfig: it disconnects that receiver, connects an
-idempotent `update_or_create` (which adopts the leftover row, `sent_count=1`),
-and reconnects `save_count` after it. Development and test settings do not
-install the app, so the signal runs in production only.
-
-The package view also raises `UserAlreadyActive` (uncaught → 500) when a valid
-link is opened for an already-active account. `members.views.views_registration.verify_email_link`,
-mounted before the package URLs in cousinsmatter/urls.py, catches it and shows
-the success page — see [Members](/apps/members.md).
+Email verification and signup are delegated to `django-allauth`
+(`ACCOUNT_EMAIL_VERIFICATION = "mandatory"`, mandatory confirmation links
+under `/accounts/confirm-email/<key>/`). The project keeps only the invitation
+gate (`members/adapter.py: CustomAccountAdapter.is_open_for_signup`), the
+`Member.is_active` sync (`members/account.py`: `ensure_verified_email`,
+`ensure_unverified_email`, the `email_confirmed` receiver) and the branded
+HTML templates (`members/templates/allauth/account/email/`). django-verify-email
+and its production-only AppConfig were removed; see [Members](/apps/members.md).
 
 ## Followers and notification batching
 
@@ -280,10 +273,10 @@ would otherwise render inline.
 while anonymous). It sits right after `tenants.middleware.TenantMiddleware` in
 `MIDDLEWARE` (config/settings/base.py) — see
 [Architecture](/architecture.md).
-The list also exempts `/verification/` (django-verify-email): verification
-links mailed at signup must stay reachable while anonymous — missing from the
-list, the links silently redirected to the login page and accounts never got
-activated.
+The list also exempts `/accounts/signup/`, `/accounts/confirm-email/` and the
+other allauth entrance paths: signup (gated by the invitation check in
+`CustomAccountAdapter`) and emailed confirmation links must stay reachable
+while anonymous.
 
 The same `process_view` also enforces the GDPR consent gate: an authenticated
 user with `privacy_consent=False` (see [Members](/apps/members.md)) is

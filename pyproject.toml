@@ -17,7 +17,6 @@ dependencies = [
     "django-allauth[socialaccount]>=65.18,<65.24",
     "django-cors-headers~=4.9.0",
     "django-crispy-forms~=2.6",
-    "django-email-validation~=2.1.1",
     "django-environ~=0.14.0",
     "django-htmx>=1.27",
     "django-ipware>=7.0.1,<9.1.0",

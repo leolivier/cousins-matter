@@ -121,7 +121,7 @@ class TenantOnboardingE2ETests(TestCase):
   def _admin_logged_in(self):
     """Phases 1-2: signup, email activation, then login as the family admin."""
     self._sign_up()
-    activation_url = self._email_link(mail.outbox[0], "/user/verify-email/")
+    activation_url = self._email_link(mail.outbox[0], "/accounts/confirm-email/")
     response = self.anonymous.get(activation_url, follow=True)
     self.assertEqual(response.status_code, 200)
     nora = Member.unscoped.get(email=self.NORA_EMAIL)
@@ -157,10 +157,10 @@ class TenantOnboardingE2ETests(TestCase):
   def _register_invitee(self, email=None):
     """Phase 6: the invited person registers through the signed link."""
     invitation_url = self._invitation_sent()
-    page = self.anonymous.get(invitation_url)
+    page = self.anonymous.get(invitation_url, follow=True)
     self.assertEqual(page.status_code, 200)
     mail.outbox.clear()
-    return self.anonymous.post(invitation_url, self._hugo_data(email), follow=True)
+    return self.anonymous.post(reverse("account_signup"), self._hugo_data(email), follow=True)
 
   # -- email helpers -------------------------------------------------------
 
@@ -257,27 +257,25 @@ class TenantOnboardingE2ETests(TestCase):
 
   def test_06_invitee_registers_prefilled_and_directly_active(self):
     invitation_url = self._invitation_sent()
-    page = self.anonymous.get(invitation_url)
+    page = self.anonymous.get(invitation_url, follow=True)
     self.assertEqual(page.status_code, 200)
     self.assertEqual(page.context["form"].initial.get("email"), self.HUGO_EMAIL)
     self.assertEqual(page.context["form"].initial.get("first_name"), "Hugo")
 
     mail.outbox.clear()
-    response = self.anonymous.post(invitation_url, self._hugo_data(), follow=True)
-    self.assertEqual(response.redirect_chain[-1][0], reverse("members:login"))
-    self.assertContains(
-      response,
-      _("Hello %(username)s, your account is now active! You can now sign in.") % {"username": "hugo"},
-    )
+    response = self.anonymous.post(reverse("account_signup"), self._hugo_data(), follow=True)
+    self.assertEqual(response.status_code, 200)
     self.assertEqual(len(mail.outbox), 0)  # the signed link already proved the email
     hugo = Member.unscoped.get(email=self.HUGO_EMAIL)
     self.assertTrue(hugo.is_active)
     self.assertEqual(hugo.tenant.slug, self.FAMILY_SLUG)
+    self.assertTrue(response.wsgi_request.user.is_authenticated)
+    self.assertEqual(response.wsgi_request.user.pk, hugo.pk)
 
   def test_07_invited_member_logs_in_on_the_family_site(self):
     self._register_invitee()
     # login is by email (ACCOUNT_LOGIN_METHODS = {"email"})
-    response = self.anonymous.post(reverse("members:login"), {"username": self.HUGO_EMAIL, "password": self.PWD}, follow=True)
+    response = self.anonymous.post(reverse("members:login"), {"login": self.HUGO_EMAIL, "password": self.PWD}, follow=True)
     self.assertEqual(response.status_code, 200)
     self.assertTrue(response.wsgi_request.user.is_authenticated)
     self.assertEqual(response.wsgi_request.user.email, self.HUGO_EMAIL)

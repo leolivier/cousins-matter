@@ -2,8 +2,8 @@
 
 A brand-new user (no invitation) creates a new Tenant and becomes its admin
 (``role="admin"``). Mirrors the invited-registration flow: the member is saved
-inactive and receives a verification email (``send_verification_email`` under
-``tenant_context``), exactly like ``RegistrationCheckingView.post``.
+inactive and receives an allauth email confirmation (``send_confirmation`` under
+``tenant_context``).
 """
 
 import logging
@@ -15,9 +15,9 @@ from django.utils.translation import gettext_lazy as _
 from django.views import generic
 
 from core.mixins import LoginNotRequiredMixin
+from members.account import ensure_unverified_email
 from members.forms import MemberRegistrationForm
 from members.models import Member
-from verify_email.email_handler import send_verification_email
 
 from ..forms import TenantCreationForm
 from ..models import Tenant, TenantSettings
@@ -81,12 +81,16 @@ class FamilySignupView(LoginNotRequiredMixin, generic.View):
       tenant = Tenant.objects.create(name=tenant_form.cleaned_data["name"], slug=tenant_form.cleaned_data["slug"])
       TenantSettings.objects.create(tenant=tenant)
       # the creator administers the family they just created
-      form.instance.tenant = tenant
-      form.instance.role = Member.Role.ADMIN
-      # send_verification_email() saves the (inactive) member and emails the
-      # activation link; the tenant context makes it land on the new tenant.
+      member = form.save(commit=False)
+      member.tenant = tenant
+      member.role = Member.Role.ADMIN
+      member.is_active = False
+      # the confirmation link activates the member; tenant context keeps the
+      # write scoped to the new tenant
       with tenant_context(tenant):
-        send_verification_email(request, form)
+        member.save()
+        address = ensure_unverified_email(member)
+        address.send_confirmation(request, signup=True)
 
     messages.success(
       request,

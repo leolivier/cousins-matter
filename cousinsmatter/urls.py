@@ -73,14 +73,6 @@ urlpatterns = (
       auth_views.PasswordResetCompleteView.as_view(template_name="members/login/password_reset_complete.html"),
       name="password_reset_complete",
     ),
-    # Must precede the package include: a second click on a valid link raises
-    # UserAlreadyActive, which the package view does not handle (500).
-    path(
-      "verification/user/verify-email/<useremail>/<usertoken>/",
-      views_registration.verify_email_link,
-      name="verify-email",
-    ),
-    path("verification/", include("verify_email.urls")),
     path(
       "robots.txt",
       TemplateView.as_view(template_name="core/robots.txt", content_type="text/plain"),

@@ -9,7 +9,6 @@ from urllib.parse import quote, urlsplit
 import environ
 from django.utils.csp import CSP
 from django.utils.text import slugify
-from django.utils.translation import gettext_lazy as _
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -470,7 +469,6 @@ LOGIN_REQUIRED_IGNORE_PATHS = [
   "/accounts/password/reset/",  # Password reset request
   "/accounts/password/reset/key/",  # Password reset confirmation
   "/accounts/confirm-email/",  # Email confirmation
-  "/verification/",  # django-verify-email: verification + request-new-link must be reachable anonymously
   "/robots.txt",
   "/jsi18n/",
   "/i18n/",  # set_language (language switcher) — must work unauthenticated, e.g. on the login page
@@ -543,13 +541,7 @@ AVATARS_MINI_SIZE = 64
 DEFAULT_AVATAR_URL = "/static/members/default-avatar.jpg"
 DEFAULT_MINI_AVATAR_URL = "/static/members/default-mini-avatar.jpg"
 
-# Email verification templates
-VERIFICATION_SUCCESS_TEMPLATE = "members/registration/email_verification_successful.html"
-VERIFICATION_FAILED_TEMPLATE = "members/registration/email_verification_failed.html"
-REQUEST_NEW_EMAIL_TEMPLATE = "members/registration/request_new_email.html"
-HTML_MESSAGE_TEMPLATE = "members/email/email_verification_msg.html"
-SUBJECT = _("Email verification")
-
+# Email verification (allauth account email templates)
 CAPTCHA_LENGTH = 6
 
 PDF_SIZE = env.str("PDF_SIZE", "A4")  # or 'letter'
@@ -623,8 +615,6 @@ TROVE_THUMBNAIL_SIZE = env.int("TROVE_THUMBNAIL_SIZE", GALLERIES_THUMBNAIL_SIZE)
 DEFAULT_TROVE_PAGE_SIZE = env.int("DEFAULT_TROVE_PAGE_SIZE", 10)
 TROVE_DESCRIPTION_MAX_SIZE = MESSAGE_MAX_SIZE
 
-EMAIL_FIELD_NAME = "email"  # force name to bypass translation
-
 LOGIN_HISTORY_GEOLOCATION_PLACEHOLDER_IP = env.str("LOGIN_HISTORY_GEOLOCATION_PLACEHOLDER_IP", default=None)
 LOGIN_HISTORY_PURGE_DAYS = env.int("LOGIN_HISTORY_PURGE_DAYS", 365)
 LOGIN_HISTORY_GEOLOCATION_TIMEOUT = env.int("LOGIN_HISTORY_GEOLOCATION_TIMEOUT", default=5)
@@ -674,7 +664,21 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 SOCIALACCOUNT_AUTO_SIGNUP = env.bool("SOCIALACCOUNT_AUTO_SIGNUP", False)
-ACCOUNT_EMAIL_VERIFICATION = "none"
+# allauth owns signup and email verification; the account adapter only opens
+# signup for a validated invitation in session and keeps pending accounts
+# inactive until the email is confirmed.
+ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = 2
+ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+ACCOUNT_SESSION_REMEMBER = False
+ACCOUNT_AUTHENTICATED_LOGIN_REDIRECTS = False
+ACCOUNT_EMAIL_SUBJECT_PREFIX = ""
+ACCOUNT_CHANGE_EMAIL = True
+ACCOUNT_ADAPTER = "members.adapter.CustomAccountAdapter"
+ACCOUNT_FORMS = {
+  "signup": "members.forms.MemberSignupForm",
+  "login": "members.forms.MemberLoginForm",
+}
 # Login by email only: username uniqueness is now (tenant, username), so a
 # username is not a globally unique login key.
 ACCOUNT_LOGIN_METHODS = {"email"}

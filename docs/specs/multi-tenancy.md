@@ -4,7 +4,7 @@ title: Multi-Tenancy
 description: Design rationale and invariants of shared-schema multi-tenancy — isolation layers (ORM scoping, RLS backstop), the default/system tenants, per-tenant settings, and the known gaps
 tags: ["spec", "multi-tenancy"]
 status: draft
-stale_after: 2028-12-08
+stale_after: 2028-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 

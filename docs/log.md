@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-25
+
+- Signup and email verification now run through `django-allauth` (mandatory email verification, allauth `SignupView`/`LoginView`); the custom `django-verify-email` stack (`verify_email` dependency, `core/verify_email_app.py`, `/verification/` URLs and templates) is removed. Invitations remain custom (`RegistrationLinkManager`) and gate allauth's signup through `CustomAccountAdapter.is_open_for_signup`; `/accounts/signup/` without a session invitation is closed (fixes the open-signup bypass). `Member.is_active` stays the activation flag, synced with `EmailAddress` via `members/account.py` and the `email_confirmed` signal; migration `members.0023` backfills verified addresses for existing active members. Email changes move to allauth's `/accounts/email/` page (`ACCOUNT_CHANGE_EMAIL=True`). See [Members](/apps/members.md), [Core](/apps/core.md), [Member Invitation](/flows/member-invitation.md), [OAuth Login](/flows/oauth-login.md).
+
 ## 2026-12-19
 
 - Throughput pass 1: nginx serves `/static/` straight from the mounted `./static` volume (gzipped) instead of routing every asset through WhiteNoise/Daphne; production sessions move to `cached_db` (Redis read, Postgres write-through); `Q_CLUSTER_WORKERS` (default 4) sizes the qcluster workers; the login-trace geolocation lookup runs as a qcluster task (`update_login_trace_geolocation`) with a shared 24h cache and can be disabled with `LOGIN_HISTORY_GEOLOCATION_ENABLED=False`; the GitHub latest-release lookup is cached (1h / 5 min on error) with a 5s timeout. See [Architecture](/architecture.md), [Members](/apps/members.md), [Core](/apps/core.md).

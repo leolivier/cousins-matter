@@ -326,6 +326,11 @@ class TenantSettingsTests(MemberTestCase):
     resp = self.client.post(reverse("tenants:settings"), data, follow=True)
     self.assertContains(resp, "does not belong to your family")
 
+  def test_settings_shows_family_home_share_link(self):
+    self.client.force_login(self.admin)
+    resp = self.client.get(reverse("tenants:settings"))
+    self.assertContains(resp, f"http://testserver{reverse('tenant-home', args=['fam'])}")
+
   def test_non_admin_member_refused(self):
     self.client.login(username=self.member.email, password=self.member.password)  # regular member
     resp = self.client.get(reverse("tenants:settings"))
@@ -336,6 +341,7 @@ class TenantSettingsTests(MemberTestCase):
     resp = self.client.get(reverse("tenants:settings") + "?tenant=fam")
     self.assertEqual(resp.status_code, 200)
     self.assertContains(resp, "Fam")
+    self.assertContains(resp, f"http://testserver{reverse('tenant-home', args=['fam'])}")
 
 
 @test_media_root_decorator(__file__)

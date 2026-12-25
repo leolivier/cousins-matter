@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2031-12-19
+stale_after: 2032-12-25
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -122,8 +122,9 @@ config/settings/base.py); the protected one requires login through
 `core.middleware.LoginRequiredMiddleware` (below) and, in multi-tenant mode
 (`MULTI_TENANT_ENABLED`), rejects with 404 any path whose first segment is
 not `request.tenant.slug` — platform superusers (`request.tenant = None`)
-stay unscoped. Helper: `protected_media_url` (core/utils.py). A configured
-media CDN (`MEDIA_CDN_URL`) takes precedence and is described in
+stay unscoped. Both views reject `..`, absolute paths and backslashes with
+404 before touching storage. Helper: `protected_media_url` (core/utils.py). A
+configured media CDN (`MEDIA_CDN_URL`) takes precedence and is described in
 [Protected Media](/modules/protected-media.md#media-cdn-optional).
 
 ## Transactional e-mail

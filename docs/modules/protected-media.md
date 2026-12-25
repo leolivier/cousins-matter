@@ -4,7 +4,7 @@ title: Protected Media
 description: The two media URL prefixes (/protected_media/, /public_media/), the streaming download views, storage settings, and what makes public media public
 tags: ["module", "media"]
 status: draft
-stale_after: 2027-12-19
+stale_after: 2028-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-27T00:00:00Z }
 ---
 
@@ -79,8 +79,12 @@ Both views funnel into `_download_media`:
   mono-tenant paths have no tenant segment;
 - `download_public_media` is decorated `@login_not_required` and serves
   `PUBLIC_MEDIA_ROOT` only — the path it receives is re-prefixed with
-  `public/` under `MEDIA_ROOT`, so nothing outside `media/public/` can leak
-  through it.
+  `public/` under `MEDIA_ROOT` and traversal is rejected, so nothing outside
+  `media/public/` can leak through it;
+- `_download_media` rejects with 404 any path containing a `..` part, an
+  absolute path, or a backslash (a separator for S3-compatible storages)
+  before any storage call: the tenant/public ACL must not depend on a proxy
+  normalizing the URL.
 
 Protected uploads are tenant-foldered in multi-tenant mode
 (`media/<tenant slug>/…`); see [Media Storage](/specs/media-storage.md) for

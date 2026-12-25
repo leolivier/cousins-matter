@@ -100,31 +100,31 @@ class ChatTenantWSTests(TransactionTestCase):
       self.member_a = _make_member(self.tenant_a, "ws_member_a")
       self.room_a = ChatRoom.objects.create(name="Ws Room")
       self.msg_a = ChatMessage.objects.create(member=self.member_a, room=self.room_a, content="A says hi")
+    with tenant_context(self.tenant_b):
+      self.room_b = ChatRoom.objects.create(name="Ws Room B")
 
   def tearDown(self):
     set_current_tenant(None)
 
-  def _comm(self):
-    communicator = WebsocketCommunicator(URLRouter(websocket_urlpatterns), f"chat/ws/{self.room_a.slug}")
+  def _comm(self, room_slug=None):
+    communicator = WebsocketCommunicator(URLRouter(websocket_urlpatterns), f"chat/ws/{room_slug or self.room_a.slug}")
     communicator.scope["user"] = self.member_b
     return communicator
 
   async def test_ws_cannot_post_cross_tenant(self):
+    # tenant B's member cannot even join tenant A's room slug
     communicator = self._comm()
     connected, _ = await communicator.connect()
-    self.assertTrue(connected)
-    await communicator.send_to(
-      text_data='{"action": "create_chat_message", "args": {"message": "intrusion", '
-      '"member": "%s", "room": "%s"}}' % (self.member_b.pk, self.room_a.slug)
-    )
-    await communicator.disconnect()
+    self.assertFalse(connected)
     # nothing was written into tenant A's room
     found = await ChatMessage.unscoped.filter(room=self.room_a, content="intrusion").aexists()
     self.assertFalse(found)
 
   async def test_ws_cannot_update_cross_tenant_message(self):
-    communicator = self._comm()
-    await communicator.connect()
+    # connected to their own room, tenant B's member still cannot touch A's message
+    communicator = self._comm(self.room_b.slug)
+    connected, _ = await communicator.connect()
+    self.assertTrue(connected)
     await communicator.send_to(
       text_data='{"action": "update_chat_message", "args": {"msgid": "%s", "message": "hacked"}}' % self.msg_a.pk
     )

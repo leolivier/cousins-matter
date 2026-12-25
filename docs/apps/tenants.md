@@ -191,7 +191,9 @@ tenants through the shared cache.
   anonymous self-service creation of a new tenant; inside
   `transaction.atomic` it creates `Tenant` + `TenantSettings` and the creator
   as an inactive `role="admin"` member, then sends the verification email
-  under `tenant_context`. Throttled per IP through the cache
+  under `tenant_context`. The member form is built/validated under an empty
+  tenant context (impossible tenant id) so its address/family choices cannot
+  expose or accept another tenant's rows. Throttled per IP through the cache
   (`SIGNUP_THROTTLE_LIMIT` submissions per `SIGNUP_THROTTLE_SECONDS`).
 - `settings/` — `TenantSettingsUpdateView` (tenants/views/views_settings.py):
   form over `TENANT_SETTINGS_SPEC`; restricted to platform superusers and

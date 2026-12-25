@@ -1,4 +1,4 @@
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import logging
 import mimetypes
 from hashlib import blake2b
@@ -83,6 +83,12 @@ def _download_media(
   :raises Http404: If the file is not found, or if the path is invalid
   """
   logger.debug(f"Downloading media {media}")
+
+  # The ACL must not depend on a proxy normalizing "..": reject traversal here,
+  # and backslashes too since S3-compatible storages treat them as separators.
+  media_path = PurePosixPath(str(media))
+  if media_path.is_absolute() or ".." in media_path.parts or "\\" in str(media):
+    raise Http404(_("Media not found"))
 
   hasher = blake2b()
   tbh = bytes(f"{request.user.username}@{media}", "utf-8")

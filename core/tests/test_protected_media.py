@@ -1,12 +1,12 @@
 from pathlib import Path
-
 import urllib.parse
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.conf import settings
 from django.urls import reverse
-from django.http import StreamingHttpResponse
-from django.test import SimpleTestCase
+from django.http import Http404, StreamingHttpResponse
+from django.test import RequestFactory, SimpleTestCase
 
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
@@ -144,6 +144,16 @@ class ProtectedMediaTestCase(TestMediaResourceMixin, MemberTestCase):
       self.clean_storage(foreign)
 
   @override_settings(MULTI_TENANT_ENABLED=True)
+  def test_member_cannot_read_another_tenants_media_via_parent_path(self):
+    foreign = self._copy_foreign_file(Path("other-tenant") / "test_protected_media" / "foreign.jpg")
+    try:
+      url = f"{settings.MEDIA_URL}{self.member.tenant.slug}/../other-tenant/test_protected_media/foreign.jpg"
+      response = self.client.get(url)
+      self.assertEqual(response.status_code, 404)
+    finally:
+      self.clean_storage(foreign)
+
+  @override_settings(MULTI_TENANT_ENABLED=True)
   def test_superuser_can_read_another_tenants_media(self):
     foreign = self._copy_foreign_file(Path("other-tenant") / "test_protected_media" / "foreign.jpg")
     try:
@@ -221,6 +231,36 @@ class PublicMediaCacheControlTestCase(TestMediaResourceMixin, MemberTestCase):
       response = self.client.get(self.rel_url)
     self.assertEqual(response.status_code, 200)
     self.assertEqual(response["Cache-Control"], "public, max-age=86400")
+
+  def test_public_media_rejects_parent_directory(self):
+    response = self.client.get(f"{settings.PUBLIC_MEDIA_URL}../public/test_public_media/test_image.jpg")
+    self.assertEqual(response.status_code, 404)
+
+
+@override_settings(MULTI_TENANT_ENABLED=True)
+class MediaPathTraversalTests(SimpleTestCase):
+  """Traversal is rejected before any storage call, whatever the backend."""
+
+  def setUp(self):
+    self.request = RequestFactory().get("/")
+    self.request.user = SimpleNamespace(username="alice")
+    self.request.tenant = SimpleNamespace(slug="acme")
+
+  def test_protected_media_rejects_parent_directory(self):
+    with self.assertRaises(Http404):
+      views_general.download_protected_media(self.request, "acme/../other-tenant/secret.jpg")
+
+  def test_public_media_rejects_parent_directory(self):
+    with self.assertRaises(Http404):
+      views_general.download_public_media(self.request, "../other-tenant/secret.jpg")
+
+  def test_public_media_rejects_absolute_path(self):
+    with self.assertRaises(Http404):
+      views_general.download_public_media(self.request, "/etc/passwd")
+
+  def test_media_rejects_backslash(self):
+    with self.assertRaises(Http404):
+      views_general.download_public_media(self.request, "..\\other-tenant\\secret.jpg")
 
 
 @override_settings(MEDIA_CDN_URL=None, MEDIA_CDN_SECRET="")

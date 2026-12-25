@@ -49,8 +49,12 @@ jobs:
 
       - name: Get minimum files
         run: |
-          curl -LO https://raw.githubusercontent.com/${{ github.actor }}/cousins-matter/refs/tags/${{ steps.get_version.outputs.VERSION }}/scripts/manage_cousins_matter.py
-          python manage_cousins_matter.py install -d cm_test_install -r ${{ steps.get_version.outputs.VERSION }} -n
+          # Exercise the published auto-install one-liner, passing install
+          # options after `-s --`. The script is taken from the workflow's
+          # commit so a manual dispatch on main can verify an older tag.
+          set -o pipefail
+          curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/scripts/auto-install.sh \
+            | bash -s -- -d cm_test_install -r ${{ steps.get_version.outputs.VERSION }} -n
 
       # One-run diagnostic: authenticated pull vs anonymous pull on the runner.
       # The package is public, so the workflow never pushes and works anonymously;

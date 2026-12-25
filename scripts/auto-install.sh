@@ -25,15 +25,37 @@ if [ -z "$python" ]; then
     exit 1
 fi
 
-tag_name=$(fetch https://api.github.com/repos/leolivier/cousins-matter/releases/latest \
-    | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
-if [ -z "$tag_name" ]; then
-    echo "Unable to determine the latest release from GitHub" >&2
-    exit 1
+# Parse the release from the forwarded args so the matching manage script is
+# downloaded; everything else is passed through to `manage_cousins_matter.py install`.
+release=
+expect_release=
+for arg in "$@"; do
+    if [ -n "$expect_release" ]; then
+        release=$arg
+        expect_release=
+        continue
+    fi
+    case "$arg" in
+        -r|--release) expect_release=1 ;;
+        --release=*) release=${arg#--release=} ;;
+    esac
+done
+
+tag_name=$release
+if [ -z "$tag_name" ] || [ "$tag_name" = "latest" ]; then
+    tag_name=$(fetch https://api.github.com/repos/leolivier/cousins-matter/releases/latest \
+        | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p')
+    if [ -z "$tag_name" ]; then
+        echo "Unable to determine the latest release from GitHub" >&2
+        exit 1
+    fi
+    if [ -z "$release" ]; then
+        set -- "$@" -r "$tag_name"
+    fi
 fi
 
 script_url="https://raw.githubusercontent.com/leolivier/cousins-matter/refs/tags/$tag_name/scripts/manage_cousins_matter.py"
 script_file=$(mktemp)
 trap 'rm -f "$script_file"' EXIT
 download "$script_url" "$script_file"
-"$python" "$script_file" install -r "$tag_name"
+"$python" "$script_file" install "$@"

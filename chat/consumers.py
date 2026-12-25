@@ -5,7 +5,6 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from asgiref.sync import sync_to_async
 from tenants.models import Tenant
 from tenants.scoping import set_current_tenant, tenant_context
-from urllib.parse import unquote
 from django.urls import reverse
 from django.utils.formats import date_format
 from django.utils import timezone
@@ -96,6 +95,22 @@ class ChatConsumer(AsyncWebsocketConsumer):
     self.tenant_id = None if getattr(user, "is_superuser", False) else getattr(user, "tenant_id", None)
     self.room_group_name = "chat_%s_%s" % (self.tenant_id, self.room_slug)
 
+    if user is None or user.is_anonymous:
+      await self.close()
+      return
+
+    # Tenant-scoped lookup. The thread-local does NOT cross the threads the
+    # async ORM uses, so resolve the room in a sync helper that enters
+    # tenant_context() itself (superusers stay unscoped: cross-tenant admins).
+    room = await self._aget_room(self.room_slug)
+    if room is None:
+      await self.close()
+      return
+    is_public = await room.ais_public()
+    if not is_public and not await self._user_is_room_member(room, user.pk):
+      await self.close()
+      return
+
     # Join room group
     await self.channel_layer.group_add(self.room_group_name, self.channel_name)
 
@@ -103,16 +118,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     # In private rooms, mark all previously received messages as read by the
     # connecting user and broadcast the updated receipts to the room group.
-    user = self.scope.get("user")
-    if user is not None and not user.is_anonymous:
-      # Tenant-scoped lookup. The thread-local does NOT cross the threads the
-      # async ORM uses, so resolve the room in a sync helper that enters
-      # tenant_context() itself (superusers stay unscoped: cross-tenant admins).
-      room = await self._aget_room(self.room_slug)
-      if room is not None and not await room.ais_public():
-        newly_marked = await self._mark_room_read(user, room)
-        if newly_marked:
-          await self._broadcast_read_status(room, newly_marked)
+    if not is_public:
+      newly_marked = await self._mark_room_read(user, room)
+      if newly_marked:
+        await self._broadcast_read_status(room, newly_marked)
 
   async def disconnect(self, close_code):
     """
@@ -164,6 +173,15 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     return await sync_to_async(_get)()
 
+  async def _user_is_room_member(self, room, member_id):
+    """Whether ``member_id`` is a member (follower) of a private room."""
+
+    def _check():
+      with tenant_context(self._tenant()):
+        return room.followers.filter(pk=member_id).exists()
+
+    return await sync_to_async(_check)()
+
   async def _aget_message(self, message_id):
     """Resolve a message for update/delete, tenant-checked.
 
@@ -197,20 +215,26 @@ class ChatConsumer(AsyncWebsocketConsumer):
       return f"{origin}{relative_url}"
 
   async def acreate_message(self, member_id, room_slug, msg_content):
-    room = await self._aget_room(room_slug)
-    if room is None:
-      return None  # room not visible from this tenant
-    member = await Member.objects.aget(pk=member_id)
-
     def _create():
       # the async ORM evaluates on another thread: enter the tenant context
       # there so both the tenant manager and the RLS backstop see the tenant
       with tenant_context(self._tenant()):
+        room = ChatRoom.objects.filter(slug=room_slug).first()
+        if room is None:
+          return None  # room not visible from this tenant
+        member = Member.objects.filter(pk=member_id).first()
+        if member is None or (not room.is_public and not room.followers.filter(pk=member_id).exists()):
+          return None
         return ChatMessage.objects.create(member=member, room=room, content=msg_content, tenant_id=room.tenant_id)
 
     message = await sync_to_async(_create)()
+    if message is None:
+      return None
+    room = message.room
     url = self._build_absolute_url(reverse("chat:room", args=[room_slug]))
-    await sync_to_async(check_followers)(None, room, await room.aowner(), url, new_internal_object=message, author=member)
+    await sync_to_async(check_followers)(
+      None, room, await room.aowner(), url, new_internal_object=message, author=message.member
+    )
     return message
 
   async def aupdate_message(self, message_id, msg_content):
@@ -250,9 +274,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
     """
     Handles the creation of a chat message.
     """
+    user = self.scope.get("user")
+    if user is None or user.is_anonymous:
+      return
     message = data["message"]
-    member_id = str(data["member"])
-    room_slug = unquote(data["room"])
+    member_id = str(user.pk)
+    room_slug = self.room_slug
     # retrieve previous message author (tenant-scoped: slugs repeat per tenant)
 
     def _prev():
@@ -262,12 +289,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
     prev_msg = await sync_to_async(_prev)()
     prev_msg_author_id = str(prev_msg.member_id) if prev_msg else None
     prev_msg_date_added = prev_msg.date_added if prev_msg else None
-    mbr = await Member.objects.aget(pk=member_id)
     # Save the new message
     msg = await self.acreate_message(member_id, room_slug, message)
     if msg is None:
       await self.send(text_data=json.dumps({"action": "error", "error": _("Room not found in your family.")}))
       return
+    mbr = msg.member
     local_date_added = timezone.localtime(msg.date_added)
     # Then send it to room group so each member can receive it and display it in its own browser
     context = {
@@ -284,8 +311,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
     }
     # Read-receipt context: a freshly created message is unread by recipients,
     # and receipts only show in private rooms (the fragment template gates on `private`).
-    room = await self._aget_room(room_slug)
-    context["private"] = not await room.ais_public()
+    context["private"] = not await msg.room.ais_public()
     context["read_status"] = "unread"
     await self.channel_layer.group_send(self.room_group_name, context)
 

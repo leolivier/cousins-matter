@@ -5,6 +5,8 @@ from django.core.cache import cache
 from ..models import Person, Family
 from members.tests.tests_member_base import MemberTestCase
 from ..views.views_family_chart import CACHE_KEY_FAMILY_CHART_DATA
+from tenants.caching import tenant_cache_key
+from tenants.scoping import tenant_context
 
 
 class FamilyChartViewsTest(MemberTestCase):
@@ -79,16 +81,17 @@ class FamilyChartViewsTest(MemberTestCase):
     response = self.client.get(reverse("genealogy:family_chart_data"))
     self.assertEqual(response.status_code, 200)
 
-    # Verify cache is populated
-    cache_version = cache.get(CACHE_KEY_FAMILY_CHART_DATA)
-    self.assertIsNotNone(cache_version)
+    # Verify cache is populated (both keys tenant-prefixed)
+    with tenant_context(self.member.tenant):
+      cache_version = cache.get(tenant_cache_key(CACHE_KEY_FAMILY_CHART_DATA))
+      self.assertIsNotNone(cache_version)
 
-    # We expect p1 to be the main person because p1 is Person.objects.first()
-    first_person_id = str(Person.objects.first().id)
-    specific_cache_key = f"{CACHE_KEY_FAMILY_CHART_DATA}_{first_person_id}_{cache_version}"
-    cached_data = cache.get(specific_cache_key)
-    self.assertIsNotNone(cached_data)
-    self.assertEqual(len(cached_data), Person.objects.count())
+      # We expect p1 to be the main person because p1 is Person.objects.first()
+      first_person_id = str(Person.objects.first().id)
+      specific_cache_key = tenant_cache_key(f"{CACHE_KEY_FAMILY_CHART_DATA}_{first_person_id}_{cache_version}")
+      cached_data = cache.get(specific_cache_key)
+      self.assertIsNotNone(cached_data)
+      self.assertEqual(len(cached_data), Person.objects.count())
 
     # Modify a person in DB
     self.p1.first_name = "Updated_Name"
@@ -111,6 +114,12 @@ class FamilyChartViewsTest(MemberTestCase):
     Person.objects.all().delete()
     cache.clear()
     response = self.client.get(reverse("genealogy:family_chart_data"))
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(response.json(), [])
+
+  def test_family_chart_data_invalid_main_person_id(self):
+    cache.clear()
+    response = self.client.get(reverse("genealogy:family_chart_data") + "?main_person_id=not-an-int")
     self.assertEqual(response.status_code, 200)
     self.assertEqual(response.json(), [])
 

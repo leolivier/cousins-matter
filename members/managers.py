@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING
 
+from asgiref.sync import sync_to_async
 from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.postgres.search import TrigramWordSimilarity
 from django.db.models import Value
@@ -68,6 +69,10 @@ class MemberManager(BaseUserManager["Member"]):
     )
     user.set_password(password)
     user.save()
+    if user.is_active and user.email:
+      from members.account import ensure_verified_email
+
+      ensure_verified_email(user)
     return user
 
   async def acreate_member(self, username, email, password, first_name, last_name, **extra_fields):
@@ -91,6 +96,10 @@ class MemberManager(BaseUserManager["Member"]):
     )
     user.set_password(password)
     await user.asave()
+    if user.is_active and user.email:
+      from members.account import ensure_verified_email
+
+      await sync_to_async(ensure_verified_email)(user)
     return user
 
   def create_superuser(self, username: str, email: str, password: str, first_name: str, last_name: str, **extra_fields):

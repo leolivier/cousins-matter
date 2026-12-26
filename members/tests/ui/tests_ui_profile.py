@@ -12,7 +12,7 @@ class ProfileUITest(MembersUITestBase):
 
     # Core fields
     self.assert_visible("input[name='username']", "Username field should be visible")
-    self.assert_visible("input[name='email']", "Email field should be visible")
+    self.assert_visible("a[href*='/accounts/email/']", "Change email link should be visible")
     self.assert_visible("input[name='first_name']", "First name field should be visible")
     self.assert_visible("input[name='last_name']", "Last name field should be visible")
 

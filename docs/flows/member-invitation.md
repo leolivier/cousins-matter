@@ -4,7 +4,7 @@ title: Member Invitation
 description: End-to-end invitation flow — who may invite, the signed registration link, the invitee's registration, email verification and activation
 tags: ["flow", "members"]
 status: draft
-stale_after: 2027-10-18
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T11:39:00Z }
 ---
 
@@ -58,35 +58,39 @@ end. The moving parts (Member model, tenant scoping, forms) are described in
    returns `(tenant_id, email, name)`). On success the view stores
    `invitation_token`, `invitation_email`, `invitation_tenant_id` and
    `invitation_name` in the session (reused by the OAuth flow, see
-   [OAuth Login](/flows/oauth-login.md)) and renders `MemberRegistrationForm`
-   + address/family forms, **pre-filled** with the invitation's email and the
-   invitee's name (first word → first name, rest → last name).
-7. **Registration submit.** `RegistrationCheckingView.post` re-checks the
-   link, then — inside `tenants/scoping.py: tenant_context(<invitation
-   tenant>)`, because the request is anonymous and no middleware tenant
-   exists — branches on the submitted email:
+   [OAuth Login](/flows/oauth-login.md)) and redirects to allauth's signup
+   view (`/accounts/signup/?email=...`). `CustomAccountAdapter.is_open_for_signup`
+   only opens signup when that session invitation is valid, and
+   `MemberSignupForm` (`ACCOUNT_FORMS["signup"]`, an allauth `SignupForm`
+   subclass) renders the member profile fields **pre-filled** with the
+   invitation's email and name (first word → first name, rest → last name).
+7. **Registration submit.** `MemberSignupForm.save` creates the member on the
+   invitation's tenant (`CustomAccountAdapter.new_user` reads the session
+   invitation) and branches on the submitted email:
    - **Unchanged from the invitation** (the default: the form arrives
      pre-filled): the invitee proved control of that mailbox by opening the
      signed link, so the new `Member` is saved **directly with
-     `is_active=True`** and *no* verification email is sent; the flash reads
-     *"Hello <username>, your account is now active! You can now sign in."*
-   - **Changed** (invitee typed a different address): the old flow applies —
-     `verify_email.email_handler: send_verification_email` saves the member
-     **with `is_active=False`** and emails a verification link.
+     `is_active=True`** and a verified primary allauth `EmailAddress`; no
+     verification email is sent and allauth logs the new member in.
+   - **Changed** (invitee typed a different address): the member is saved
+     **with `is_active=False`** and allauth's mandatory email verification
+     sends the `/accounts/confirm-email/<key>/` link.
    **Side effects:** Member row created on the invitation's tenant (subject
    to the `member_tenant_username_uniq` uniqueness on `(tenant, username)`),
-   0 or 1 verification email, session keys set.
+   0 or 1 verification email, session invitation cleared.
 8. **Email verification / activation (email-changed path only).** Clicking
-   the verification email link flips `is_active=True` (handled by the
-   `verify_email` package). As a fallback, a manager can activate the member
-   manually through `members/views/views_member.py: activate_member`
-   (`/members/<username>/activate/`). End state: an active member who can log
-   in by email (`ACCOUNT_LOGIN_METHODS = {"email"}`).
+   the allauth confirmation link verifies the `EmailAddress` and fires
+   `email_confirmed`; the receiver in `members/account.py` sets
+   `is_active=True`. As a fallback, a manager can activate the member manually
+   through `members/views/views_member.py: activate_member`
+   (`/members/<username>/activate/`), which sends an allauth confirmation link
+   (or activates immediately for admins). End state: an active member who can
+   log in by email (`ACCOUNT_LOGIN_METHODS = {"email"}`).
 
 ## Variant: registration request (no invitation yet)
 
 An anonymous visitor at `GET/POST /members/register/request`
-(`members/views/views_registration.py: RegistrationRequestView`) fills
+(`members/views/views_registration.py: TenantJoinRequestView`) fills
 `members/forms.py: RegistrationRequestForm` — including a captcha — and the
 message is emailed to the first **active superuser**
 (`Member.unscoped.filter(is_superuser=True, is_active=True)`; anonymous
@@ -107,7 +111,7 @@ the invite URL).
 - Inviting without the rights: 403.
 - Logging in with valid credentials while the account is still inactive:
   "This account is not yet active. Please use the invitation link sent to
-  you by email" (`members/forms.py: MemberAuthenticationForm`) instead of
+  you by email" (`members/forms.py: MemberLoginForm`) instead of
   the generic "invalid credentials"; a wrong password still gets the generic
   message (no user-enumeration leak).
 - Duplicate email at invitation time: error message, no email sent.

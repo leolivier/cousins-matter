@@ -4,7 +4,7 @@ title: Tenant Onboarding E2E (Manual Test)
 description: Manual end-to-end test scenario — family self-signup, first tenant admin, managed member creation, join request, invitation, registration and login
 tags: ["flow", "tenants", "members", "testing", "manual"]
 status: draft
-stale_after: 2027-11-18
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-10-17T00:00:00Z }
 ---
 
@@ -63,8 +63,9 @@ check. Run it with `scripts/tests/run_tenant_onboarding_e2e.sh` (or
    page. (Internally: `Tenant` + `TenantSettings` created, slug auto-derived
    `test-family-eta`; member `nora` with `role=admin`, inactive.)
 5. In the `make run` terminal, open the verification email for
-   `nora@example.com` and click its activation link. **Expect**: activation
-   confirmation page.
+   `nora@example.com` and click its `/accounts/confirm-email/<key>/`
+   confirmation link. **Expect**: redirect to the login page; Nora is now
+   active.
 
 ## Phase 2 — First login as tenant admin
 
@@ -113,16 +114,15 @@ check. Run it with `scripts/tests/run_tenant_onboarding_e2e.sh` (or
 ## Phase 6 — Registration of the invited person
 
 16. Private window: open the link from the invitation email. **Expect**:
-    *Sign up* form (registration + address + family sections) with first
-    name `Hugo`, last name and email `hugo@example.com` **pre-filled** —
-    the invited name and email travel inside the signed token. Only fill
-    username `hugo`, password, etc. Submit.
-17. **Expect**: flash *"Hello hugo, your account is now active! You can now
-    sign in."*, redirect to login. **No verification email is sent**: the
-    invitee opened the signed link from their own mailbox, so their email is
-    already proven — the account is created directly **active**. (If the
-    submitted email differs from the invitation, the old flow applies: see
-    edge checks.)
+    allauth's *Sign up* form (profile fields) with first name `Hugo`, last
+    name and email `hugo@example.com` **pre-filled** — the invited name and
+    email travel inside the signed token. Only fill username `hugo`, password,
+    etc. Submit.
+17. **Expect**: the new member is created directly **active** and logged in
+    (no verification email is sent: the invitee opened the signed link from
+    their own mailbox, so their email is already proven). (If the submitted
+    email differs from the invitation, the account stays inactive and an
+    allauth confirmation email is sent: see edge checks.)
 
 ## Phase 7 — Login of the new member
 
@@ -134,10 +134,9 @@ check. Run it with `scripts/tests/run_tenant_onboarding_e2e.sh` (or
 
 - Expired/tampered invitation link → *"Invalid link. Please contact the
   administrator."* + redirect home (max age 2 days, `MAX_REGISTRATION_AGE`).
-- Register through the invitation link but change the email → old flow: a
-  verification email is sent and the account stays inactive until its link
-  is clicked (*"…your account has been created! You will now receive an
-  email to verify your email address…"*).
+- Register through the invitation link but change the email → the account
+  stays inactive and allauth sends a `/accounts/confirm-email/<key>/` link;
+  clicking it activates the account.
 - Join request with an email that already exists → *"A member with this email
   already exists."*
 - Slug collision: create a second family with the same name → slug becomes

@@ -304,9 +304,10 @@ Feb 28th in non-leap years.
 `Member.followers` / `following` is the people-to-people graph.
 `toggle_follow` (members/views/views_followers.py) → `do_toggle_follow`
 (members/services/members.py) adds/removes the edge and emails the followed
-member (`members/email/new_follower.html`). Following of *content* (chat rooms,
-posts, ...) is a separate generic mechanism documented in
-[Followers](/modules/followers.md).
+member (`members/email/new_follower.html`). The view is POST-only (GET returns
+405); the follow/unfollow button posts via HTMX (`HX-Redirect` back to the
+profile for HTMX requests). Following of *content* (chat rooms, posts, ...) is
+a separate generic mechanism documented in [Followers](/modules/followers.md).
 
 ## Permissions
 

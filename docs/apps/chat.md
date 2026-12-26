@@ -4,7 +4,7 @@ title: Chat
 description: Real-time chat rooms over Django Channels — public and private rooms, websocket consumer, read receipts, follower notifications
 tags: ["app", "chat"]
 status: draft
-stale_after: 2028-12-08
+stale_after: 2029-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:23:24Z }
 ---
 
@@ -51,7 +51,9 @@ to every member of the tenant.
 
 ## Channels plumbing
 
-- ASGI: `cousinsmatter/asgi.py` (`ASGI_APPLICATION`), channel layer
+- ASGI: `cousinsmatter/asgi.py` (`ASGI_APPLICATION`), websocket router
+  wrapped in `AllowedHostsOriginValidator` (Origin must match
+  `ALLOWED_HOSTS`) and `AuthMiddlewareStack`; channel layer
   `channels_redis.core.RedisChannelLayer` on Redis
   (config/settings/base.py; `socket_timeout` is deliberately `None`
   to avoid racing channels-redis' `BZPOPMIN`).
@@ -73,7 +75,10 @@ to every member of the tenant.
 
 ### `ChatConsumer` (chat/consumers.py)
 
-- `connect` — joins the room group; in private rooms marks all
+- `connect` — refuses anonymous/missing users, resolves the room in the
+  connection's tenant (unknown room → close), and refuses private rooms
+  unless the user is in `room.followers` (`_user_is_room_member`). Only
+  then joins the room group and accepts; in private rooms marks all
   previously received messages read for the connecting user and
   broadcasts a `read_status_update`.
 - `receive` dispatches JSON `{action, args}` to
@@ -84,8 +89,12 @@ to every member of the tenant.
   "Room not found in family"), then `group_send`s the event; each
   consumer renders the message fragment server-side
   (`chat/room_detail.html#message_div`) and sends it to its own
-  websocket. Delete is soft: content is replaced by a
-  "This message has been deleted" notice.
+  websocket. The author is always `self.scope["user"]` and the room is
+  always the connection's `self.room_slug` — client-supplied `member`
+  and `room` fields are ignored. `acreate_message` looks up member and
+  room inside `tenant_context` and re-checks private-room membership.
+  Delete is soft: content is replaced by a "This message has been
+  deleted" notice.
 - `check_user_permission` — only the author may edit/delete, and a
   message belonging to another tenant is refused (returns `error`
   frames rather than mutating).
@@ -135,6 +144,9 @@ Private rooms under `private/`: listing, create, display, and
 membership management (`add_member/`, `add_admin/`,
 `remove_member/<username>`, `remove_admin/<username>`, `leave/`,
 `admin_leave/`, `members/`, `admins/`, `search_members`).
+Follow toggles and private-room membership mutations are POST-only
+(`@require_POST`); the follow button is an HTMX POST and HTMX follow
+requests answer with `HX-Redirect`, while non-HTMX POSTs get a 302.
 `settings.DEBUG`-only `test/` endpoints generate rooms/messages.
 
 ## Performance

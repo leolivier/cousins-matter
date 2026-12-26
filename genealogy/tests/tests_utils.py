@@ -159,3 +159,18 @@ class GenealogyCacheTests(TestCase):
 
     clear_genealogy_caches()
     self.assertIsNone(cache.get(cache_name))
+
+  def test_unscoped_clearing_also_clears_tenant_prefixed_keys(self):
+    from tenants.caching import tenant_cache_key
+    from tenants.models import Tenant
+    from tenants.scoping import tenant_context
+
+    cache_name = "test_genealogy_cache_tenant"
+    register_genealogy_cache(cache_name)
+    tenant = Tenant.get_default()
+    with tenant_context(tenant):
+      prefixed = tenant_cache_key(cache_name)
+      cache.set(prefixed, "some_data")
+    self.assertEqual(cache.get(prefixed), "some_data")
+    clear_genealogy_caches()
+    self.assertIsNone(cache.get(prefixed))

@@ -28,13 +28,13 @@ class ChatRoomTests(MemberTestCase):
     self.assertContains(
       response,
       f"""
-<a class="button ml-auto mr-5" href="{reverse("chat:toggle_follow", args=[slug])}"
+<button type="button" class="button ml-auto mr-5" hx-post="{reverse("chat:toggle_follow", args=[slug])}"
    aria-label="{follow}" title="{follow}">
   <span class="icon is-large">
     <i class="mdi mdi-24px mdi-link-variant" aria-hidden="true"></i>
   </span>
   <span>{follow}</span>
-</a>""",
+</button>""",
       html=True,
     )
     rooms = ChatRoom.objects.filter(slug=slug)
@@ -98,11 +98,11 @@ class ChatRoomTests(MemberTestCase):
     <a class="title is-size-6" href="{reverse("chat:room", args=[rooms[0].slug])}">{rooms[0].name}</a>
   </div>
   <div class="mr-1">
-    <a class="button is-pulled-right" href="{reverse("chat:toggle_follow", args=[rooms[0].slug])}"
+    <button type="button" class="button is-pulled-right" hx-post="{reverse("chat:toggle_follow", args=[rooms[0].slug])}"
       aria-label="{follow}" title="{follow}">
       <span class="icon is-large"><i class="mdi mdi-24px mdi-link-variant" aria-hidden="true"></i></span>
       <span class="is-hidden-mobile">{follow}</span>
-    </a>
+    </button>
   </div>
 </div>
 """,
@@ -129,11 +129,11 @@ class ChatRoomTests(MemberTestCase):
     <a class="title is-size-6" href="{reverse("chat:room", args=[rooms[i].slug])}">{rooms[i].name}</a>
   </div>
   <div class="mr-1">
-    <a class="button is-pulled-right" href="{reverse("chat:toggle_follow", args=[rooms[i].slug])}"
+    <button type="button" class="button is-pulled-right" hx-post="{reverse("chat:toggle_follow", args=[rooms[i].slug])}"
       aria-label="{follow}" title="{follow}">
       <span class="icon is-large"><i class="mdi mdi-24px mdi-link-variant" aria-hidden="true"></i></span>
       <span class="is-hidden-mobile">{follow}</span>
-    </a>
+    </button>
   </div>
 </div>""",
         html=True,
@@ -157,6 +157,12 @@ class ChatRoomTests(MemberTestCase):
     self.assertEqual(response["HX-Redirect"], reverse("chat:room", args=[slugify(new_name)]))
     room.refresh_from_db()
     self.assertEqual(room.name, new_name)
+
+  def test_toggle_follow_rejects_get(self):
+    room = ChatRoom.objects.create(name="a room to follow")
+    response = self.client.get(reverse("chat:toggle_follow", args=[room.slug]))
+    self.assertEqual(response.status_code, 405)
+    self.assertEqual(room.followers.count(), 0)
 
   def test_delete_room(self):
     """Tests deleting a chat room and verifying it is removed from the database."""

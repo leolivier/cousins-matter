@@ -55,8 +55,11 @@ def resolve_main_person_id(explicit_id):
   """Resolve which person to center the family chart on: the explicitly
   requested id, the configured root person (FAMILY_CHART_ROOT_PERSON_ID), or
   the first person in the DB. Returns None when there is nobody to chart."""
-  if explicit_id:
-    return explicit_id
+  if explicit_id is not None and explicit_id != "":
+    try:
+      return int(explicit_id)
+    except (TypeError, ValueError):
+      return None
   main_person_id = tenant_setting("family_chart_root_person_id")
   if main_person_id:
     return main_person_id

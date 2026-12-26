@@ -6,6 +6,7 @@ from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
 from members.models import Member
 from ..models import PrivateChatRoom
@@ -157,6 +158,7 @@ def add_member_to_private_room(request, room_slug):
   return redirect(reverse("chat:private_room_members", args=[room.slug]))
 
 
+@require_POST
 def remove_member_from_private_room(request, room_slug, username):
   """
   Remove a member from a private chat room.
@@ -191,6 +193,7 @@ def remove_member_from_private_room(request, room_slug, username):
   return redirect(reverse("chat:private_room_members", args=[room.slug]))
 
 
+@require_POST
 def leave_private_room(request, room_slug):
   """
   Leave a private chat room.
@@ -284,6 +287,7 @@ def add_admin_to_private_room(request, room_slug):
   return redirect(reverse("chat:private_room_admins", args=[room.slug]))
 
 
+@require_POST
 def remove_admin_from_private_room(request, room_slug, username):
   """
   Removes an admin from a private chat room.
@@ -321,6 +325,7 @@ def remove_admin_from_private_room(request, room_slug, username):
   return redirect(reverse("chat:private_room_admins", args=[room.slug]))
 
 
+@require_POST
 def leave_private_room_admins(request, room_slug):
   """
   Removes the authenticated user from the admins of a private chat room.

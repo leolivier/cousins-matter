@@ -361,7 +361,7 @@ class TestPrivateMembersAndAdmins(PrivateChatRoomTestsMixin, MemberTestCase):
     self.assertEqual(self.room.followers.count(), 1)
     first_member = self.room.followers.first()
     self.assertEqual(first_member, self.member)
-    response = self.client.get(
+    response = self.client.post(
       reverse(
         "chat:remove_member_from_private_room",
         args=[self.room.slug, first_member.username],
@@ -380,7 +380,7 @@ class TestPrivateMembersAndAdmins(PrivateChatRoomTestsMixin, MemberTestCase):
     self.room.save()
     self.assertEqual(self.room.followers.count(), 2)
     # and retest
-    response = self.client.get(
+    response = self.client.post(
       reverse(
         "chat:remove_member_from_private_room",
         args=[self.room.slug, second_member.username],
@@ -407,7 +407,7 @@ class TestPrivateMembersAndAdmins(PrivateChatRoomTestsMixin, MemberTestCase):
     self.assertEqual(first_member, auth_member)
     self.assertEqual(first_member, self.room.admins.first())
 
-    response = self.client.get(reverse("chat:leave_private_room", args=[self.room.slug]), follow=True)
+    response = self.client.post(reverse("chat:leave_private_room", args=[self.room.slug]), follow=True)
     # self.print_response(response)
     self.assertContainsMessage(
       response,
@@ -420,7 +420,7 @@ class TestPrivateMembersAndAdmins(PrivateChatRoomTestsMixin, MemberTestCase):
     self.room.save()
     self.assertEqual(self.room.followers.count(), 2)
     # and retest
-    response = self.client.get(reverse("chat:leave_private_room", args=[self.room.slug]), follow=True)
+    response = self.client.post(reverse("chat:leave_private_room", args=[self.room.slug]), follow=True)
     self.assertContainsMessage(
       response,
       "error",
@@ -434,10 +434,25 @@ class TestPrivateMembersAndAdmins(PrivateChatRoomTestsMixin, MemberTestCase):
     self.room.admins.add(second_member)
     self.room.save()
     # and retest
-    response = self.client.get(reverse("chat:leave_private_room", args=[self.room.slug]), follow=True)
+    response = self.client.post(reverse("chat:leave_private_room", args=[self.room.slug]), follow=True)
     # self.print_response(response)
     self.assertContainsMessage(response, "success", _("You have left the room"))
     self.assertEqual(PrivateChatRoom.objects.filter(name=self.room.name).count(), 1)
+
+  def test_private_room_actions_reject_get(self):
+    other = self.created_members[0]
+    self.room.followers.add(other)
+    urls = [
+      reverse("chat:remove_member_from_private_room", args=[self.room.slug, other.username]),
+      reverse("chat:leave_private_room", args=[self.room.slug]),
+      reverse("chat:remove_admin_from_private_room", args=[self.room.slug, other.username]),
+      reverse("chat:leave_private_room_admins", args=[self.room.slug]),
+    ]
+    for url in urls:
+      response = self.client.get(url)
+      self.assertEqual(response.status_code, 405)
+    self.assertIn(self.member, self.room.followers.all())
+    self.assertIn(self.member, self.room.admins.all())
 
   def test_permissions(self):
     """Tests permissions for private chat rooms."""

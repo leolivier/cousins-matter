@@ -7,18 +7,16 @@ The snapshot is a ``.tar.gz`` containing:
 * ``media/<path>`` — the tenant's media files, read from the configured
   storage; the shared ``public/`` tree is excluded except the tenant logo.
 
-Primary keys and the foreign keys pointing at them are renumbered above the
-highest id retained in the source database (other tenants' rows) plus a safety
-gap, inside a transaction that is rolled back, so the same rows can be
-reloaded beside other tenants without colliding. The tenant column is kept
-as-is: the loader replaces it with the target tenant id.
+Rows are exported with the source database's real primary and foreign keys;
+the tenant column is kept as-is (the loader replaces it with the target tenant
+id). An importer reloading the archive beside other tenants re-bases ids
+against the target database.
 """
 
 import csv
 import json
 import os
 import posixpath
-import re
 import shutil
 import tarfile
 import tempfile
@@ -29,18 +27,13 @@ from django.conf import settings
 from django.core.exceptions import FieldDoesNotExist
 from django.core.files.storage import default_storage
 from django.core.management.base import CommandError
-from django.db import connection, transaction
+from django.db import connection
 
 from .models import Tenant
 
 # Tenant configuration, exports and billing are never part of a snapshot.
 EXCLUDED_TABLES = {"tenants_tenantsettings", "tenants_tenantexport", "saas_tenantsubscription"}
 FILE_FIELD_TYPES = ("FileField", "ImageField")
-IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
-# Headroom above retained ids for rows inserted concurrently on the target.
-ID_GAP = 1_000_000
-PG_INT4_MAX = 2_147_483_647
-INT_MAX_BY_TYPE = {"smallint": 32_767, "integer": PG_INT4_MAX, "bigint": 9_223_372_036_854_775_807}
 
 
 def tenant_models():
@@ -236,140 +229,17 @@ class TenantSnapshotExporter:
   def _export_rows(self, tables: dict[str, dict], data_dir: Path) -> dict[str, int]:
     data_dir.mkdir(parents=True, exist_ok=True)
     counts: dict[str, int] = {}
-    with transaction.atomic():
-      with connection.cursor() as cursor:
-        cursor.execute("SET LOCAL session_replication_role = replica")
-        self._shift_ids(cursor, tables)
-        self._restore_emails(cursor)
-        for name, meta in tables.items():
-          where, params = meta["filter"]
-          path = data_dir / f"{name}.csv"
-          sql = f'COPY (SELECT * FROM "{name}" WHERE {where}) TO STDOUT WITH (FORMAT csv, HEADER true)'  # nosec B608
-          # Django's CursorWrapper.copy() does not forward params; use the driver cursor.
-          with cursor.cursor.copy(sql, params) as copy, open(path, "wb") as handle:
-            for chunk in copy:
-              handle.write(chunk)
-          counts[name] = self._count_csv(path)
-        # Do not leak replica mode if the caller runs inside a wider transaction (tests).
-        cursor.execute("SET LOCAL session_replication_role = origin")
-        transaction.set_rollback(True)
+    with connection.cursor() as cursor:
+      for name, meta in tables.items():
+        where, params = meta["filter"]
+        path = data_dir / f"{name}.csv"
+        sql = f'COPY (SELECT * FROM "{name}" WHERE {where}) TO STDOUT WITH (FORMAT csv, HEADER true)'  # nosec B608
+        # Django's CursorWrapper.copy() does not forward params; use the driver cursor.
+        with cursor.cursor.copy(sql, params) as copy, open(path, "wb") as handle:
+          for chunk in copy:
+            handle.write(chunk)
+        counts[name] = self._count_csv(path)
     return counts
-
-  def _restore_emails(self, cursor) -> None:
-    """Strip importer collision suffixes so snapshots keep the original addresses."""
-    pk = self.tenant.pk
-    cursor.execute(
-      'UPDATE "members_member" SET "email" = regexp_replace("email", %s, %s, \'i\') '  # nosec B608
-      'WHERE tenant_id = %s AND "email" ~* %s',
-      [r"([+](tenant|demo)[0-9]+)+@", "@", pk, r"[+](tenant|demo)[0-9]+@"],
-    )
-
-  def _shifted_columns(self, tables: dict[str, dict]) -> tuple[dict[str, set[str]], dict[tuple[str, str], str]]:
-    fks = self._foreign_keys()
-    linked = {name for name, meta in tables.items() if meta["kind"] in ("tenant", "parent")}
-    columns: dict[str, set[str]] = {name: set() for name in tables}
-    for name, meta in tables.items():
-      if meta.get("pk"):
-        columns[name].add(meta["pk"])
-    targets: dict[tuple[str, str], str] = {}
-    for table, table_fks in fks.items():
-      if table not in tables:
-        continue
-      for src_col, dst_table, _ in table_fks:
-        if dst_table in linked:
-          columns[table].add(src_col)
-          targets[(table, src_col)] = dst_table
-    return columns, targets
-
-  def _build_id_maps(
-    self, cursor, tables: dict[str, dict], columns: dict[str, set[str]], pk_targets: dict[str, str]
-  ) -> dict[str, str]:
-    """Create temp tables mapping each exported row's old PK to its dense new PK."""
-    maps: dict[str, str] = {}
-    pending = set(columns)
-    while pending:
-      ready = sorted(name for name in pending if pk_targets.get(name) not in pending)
-      if not ready:
-        raise CommandError("Cyclic primary-key foreign keys between snapshot tables")
-      for name in ready:
-        meta = tables[name]
-        pk, (where, params) = meta["pk"], meta["filter"]
-        map_name = f"id_map_{len(maps)}"
-        if target := pk_targets.get(name):
-          sql = (
-            f'CREATE TEMP TABLE "{map_name}" AS '  # nosec B608
-            f'SELECT c."{pk}" AS old_pk, m.new_pk AS new_pk '
-            f'FROM "{name}" c JOIN "{maps[target]}" m ON m.old_pk = c."{pk}" WHERE {where}'
-          )
-          cursor.execute(sql, params)
-        else:
-          cursor.execute(f'SELECT COALESCE(MAX("{pk}"), 0) FROM "{name}" WHERE NOT ({where})', params)  # nosec B608
-          base = cursor.fetchone()[0] + ID_GAP
-          sql = (
-            f'CREATE TEMP TABLE "{map_name}" AS '  # nosec B608
-            f'SELECT "{pk}" AS old_pk, %s + row_number() OVER (ORDER BY "{pk}") AS new_pk '
-            f'FROM "{name}" WHERE {where}'
-          )
-          cursor.execute(sql, [base, *params])
-        maps[name] = map_name
-        pending.remove(name)
-    return maps
-
-  def _pk_targets(self, tables: dict[str, dict], columns: dict[str, set[str]]) -> dict[str, str]:
-    targets: dict[str, str] = {}
-    for name in columns:
-      pk = tables[name].get("pk")
-      for src_col, dst_table, _ in self._foreign_keys().get(name, []):
-        if src_col == pk and dst_table in columns and dst_table != name:
-          targets[name] = dst_table
-    return targets
-
-  def _validate_columns(self, tables: dict[str, dict], columns: dict[str, set[str]]) -> None:
-    for name in columns:
-      pk = tables[name].get("pk")
-      if not pk:
-        raise CommandError(f"Cannot scope exported rows of {name}: no primary key")
-      if not IDENT_RE.match(name) or not IDENT_RE.match(pk):
-        raise CommandError(f"Unexpected identifier: {name}.{pk}")
-      for column in columns[name]:
-        if not IDENT_RE.match(column):
-          raise CommandError(f"Unexpected identifier: {name}.{column}")
-
-  def _shift_ids(self, cursor, tables: dict[str, dict]) -> None:
-    """Renumber exported rows above the highest retained id, remapping their FKs."""
-    columns, targets = self._shifted_columns(tables)
-    self._validate_columns(tables, columns)
-    maps = self._build_id_maps(cursor, tables, columns, self._pk_targets(tables, columns))
-    self._check_new_ids(cursor, tables, maps)
-    for name in sorted(columns):
-      pk, map_name = tables[name]["pk"], maps[name]
-      # Update FKs before the PK, which locates the exported rows.
-      for column in sorted(columns[name] - {pk}):
-        cursor.execute(
-          f'UPDATE "{name}" t SET "{column}" = m.new_pk '  # nosec B608
-          f'FROM "{map_name}" mt, "{maps[targets[(name, column)]]}" m '
-          f'WHERE t."{pk}" = mt.old_pk AND t."{column}" = m.old_pk'
-        )
-      cursor.execute(
-        f'UPDATE "{name}" t SET "{pk}" = mt.new_pk FROM "{map_name}" mt WHERE t."{pk}" = mt.old_pk'  # nosec B608
-      )
-    for map_name in maps.values():
-      cursor.execute(f'DROP TABLE "{map_name}"')
-
-  def _check_new_ids(self, cursor, tables: dict[str, dict], maps: dict[str, str]) -> None:
-    cursor.execute(
-      "SELECT table_name, column_name, data_type FROM information_schema.columns "
-      "WHERE table_schema = 'public' AND data_type IN ('smallint', 'integer', 'bigint')"
-    )
-    int_max = {(table, column): INT_MAX_BY_TYPE[data_type] for table, column, data_type in cursor.fetchall()}
-    for name, map_name in maps.items():
-      limit = int_max.get((name, tables[name]["pk"]))
-      if limit is None:
-        continue
-      cursor.execute(f'SELECT MAX(new_pk) FROM "{map_name}"')  # nosec B608
-      max_new = cursor.fetchone()[0]
-      if max_new is not None and max_new > limit:
-        raise CommandError(f"Cannot renumber {name}: new ids reach {max_new}, above {limit} for {tables[name]['pk']}")
 
   def _count_csv(self, path: Path) -> int:
     with open(path, newline="", encoding="utf-8") as handle:

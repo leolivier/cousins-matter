@@ -258,11 +258,10 @@ policy (migration `0012_rls_tenant_export`).
 
 `manage.py export_tenant_snapshot --tenant <slug> --out <file.tar.gz> [--media <archive>]`
 exports any tenant as a portable `.tar.gz` containing `manifest.json`,
-`data/<table>.csv` (PostgreSQL `COPY` format) and `media/...`. Primary keys and
-their foreign keys are renumbered above other tenants' retained ids inside a
-rolled-back transaction, so the archive can be reloaded beside existing
-tenants; the command needs the database owner (it sets
-`session_replication_role`). `--tenant` defaults to
+`data/<table>.csv` (PostgreSQL `COPY` format) and `media/...`. Rows keep the
+source database's real primary and foreign keys (read-only `COPY`, no
+renumbering or id gap); an importer reloading the archive beside other tenants
+must reserve fresh ids and rewrite the keys. `--tenant` defaults to
 `settings.DEFAULT_TENANT_SLUG`, which is the whole data set on a mono-tenant
 install (`MULTI_TENANT_ENABLED=False`); media paths are unprefixed in that
 mode. The manifest carries each table's tenant flag, kind, primary key, file
@@ -270,8 +269,8 @@ columns and MTI links; `TenantSettings` and `TenantExport` (and the SaaS
 subscription table when the optional `saas` app is installed) are excluded.
 `TenantSnapshotExporter` owns the table introspection, CSV/media collection
 and bundle writing, and `_media_files`/`_walk` live in the same module (shared
-with the admin XLSX export in `tenants/tasks.py`). Exported member emails have
-importer collision suffixes (`+tenant<id>` and legacy `+demo<id>`) stripped.
+with the admin XLSX export in `tenants/tasks.py`). Member emails are exported
+as stored; importers handle any collision suffix on load.
 
 ## Family home (anonymous)
 

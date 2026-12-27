@@ -67,6 +67,22 @@ class TestMemberFormEmailValidation(TestCase):
     self.assertIn("email", form.errors)
 
 
+class TestAvatarMaxSize(TestCase):
+  """clean_avatar rejects avatars over settings.AVATAR_MAX_SIZE."""
+
+  def test_avatar_over_max_size_rejected(self):
+    from django.conf import settings
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    member = Member.objects.create_member(**get_new_member_data(), is_active=True)
+    form = MemberUpdateForm(instance=member)
+    form.cleaned_data = {"avatar": SimpleUploadedFile("avatar.jpg", b"x" * (settings.AVATAR_MAX_SIZE + 1))}
+    form.__dict__["changed_data"] = ["avatar"]
+    with self.assertRaises(ValidationError) as cm:
+      form.clean_avatar()
+    self.assertIn("MB", str(cm.exception))
+
+
 class TestBirthdateFieldRequired(TestCase):
   """Tests for issue #379: birthdate field must be required in member forms."""
 

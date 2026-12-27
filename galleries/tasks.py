@@ -1,6 +1,9 @@
 import logging
 import os
+import shutil
 import sys
+import tempfile
+import time
 
 # import time
 from dataclasses import dataclass, field
@@ -52,6 +55,23 @@ class ZipImport:
 # visible to every process. The TTL bounds orphaned entries.
 _ZIP_IMPORT_KEY = "galleries:zip_import:{}"
 _ZIP_IMPORT_TTL = 24 * 60 * 60
+
+# All bulk-import extractions live under one base directory so orphaned ones
+# (browser stopped polling, qcluster down) can be swept without a registry.
+ZIP_IMPORT_TMP_DIR = os.path.join(tempfile.gettempdir(), "cmm-zip-imports")
+
+
+def cleanup_stale_zip_imports(max_age: int = _ZIP_IMPORT_TTL):
+  """Remove zip import temp dirs older than max_age."""
+  if not os.path.isdir(ZIP_IMPORT_TMP_DIR):
+    return
+  cutoff = time.time() - max_age
+  for entry in os.scandir(ZIP_IMPORT_TMP_DIR):
+    try:
+      if entry.is_dir() and entry.stat().st_mtime < cutoff:
+        shutil.rmtree(entry.path, ignore_errors=True)
+    except OSError:
+      logger.warning(f"Could not clean stale zip import directory {entry.path}", exc_info=True)
 
 
 def create_photo(filename, filepath, zimport: ZipImport, gallery_id: str):

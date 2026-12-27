@@ -116,10 +116,15 @@ helper (`core.utils`), as `cover_url()` does.
 `bulk_upload`) accepts a zip file and hands it to `handle_zip()`
 (`galleries/services.py`):
 
-1. The zip is extracted to a temp directory; `ZipImport` (a dataclass
-   in `galleries/tasks.py`) is created and, once every task is submitted,
-   registered in the shared cache keyed by a `task_group` uuid (24 h TTL,
-   so it survives a web restart and is visible to every process).
+1. The summed declared uncompressed size of the zip entries is checked
+   against `MAX_GALLERY_BULK_UPLOAD_UNCOMPRESSED_SIZE` (200 MB default,
+   zip bomb guard) before extraction; a larger archive raises
+   `ValidationError`. The zip is extracted to a temp directory under
+   `ZIP_IMPORT_TMP_DIR` (shared base so orphans can be swept); `ZipImport`
+   (a dataclass in `galleries/tasks.py`) is created and, once every task
+   is submitted, registered in the shared cache keyed by a `task_group`
+   uuid (24 h TTL, so it survives a web restart and is visible to every
+   process). A failed extraction removes the temp directory immediately.
 2. Directory tree → gallery tree: `_get_or_create_gallery()` creates
    missing galleries recursively inside one `transaction.atomic()`
    (paths are normalized and checked for `..`, raising
@@ -141,7 +146,12 @@ Progress is polled by HTMX: `upload_progress/<group_id>` reads
 `ZipImport.get(group)` plus Django-Q's `count_group`/`result_group`,
 renders `core/common/progress-bar.html` and, when finished, cleans the
 temp directory, unregisters the `ZipImport` and shows a summary
-(galleries and photos created, per-photo errors).
+(galleries and photos created, per-photo errors). A zip with no photos
+is intercepted in `BulkUploadPhotosView.post`, cleaned up and reported
+as "Nothing to import" instead of rendering a division by zero. The
+hourly `cleanup_stale_zip_imports` schedule (core `post_migrate`) sweeps
+`ZIP_IMPORT_TMP_DIR` directories older than the 24 h cache TTL left
+behind by a stopped poller or a down qcluster.
 
 ## Performance
 

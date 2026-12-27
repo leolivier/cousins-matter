@@ -54,6 +54,10 @@ class CSVImportView(generic.FormView):
         activate_users = form.cleaned_data["activate_users"]
 
         import_data = do_import_members_from_csv(csv_file, request.user.id, activate_users)
+        if import_data.rows_num == 0:
+          import_data.unregister()
+          messages.info(request, _("Nothing to import: the CSV file contains no rows."))
+          return redirect(reverse("members:csv_import"))
 
         hx_get_url = reverse("members:import_progress", args=(import_data.task_group,))
         logger.debug(f"rendering first progress-bar url: {hx_get_url} task group: {import_data.task_group}")
@@ -79,24 +83,26 @@ def import_progress(request, id):
   except ObjectDoesNotExist:
     raise Http404(_("Import not found"))
 
-  import_data.rows_num = import_data.rows_num
-
+  rows_num = import_data.rows_num
   context = {
     "hx_get": request.get_full_path(),
     "frequency": "1s",
     "value": import_data.current_count,
-    "max": import_data.rows_num,
-    "text": str(int(import_data.current_count * 100 / import_data.rows_num)) + "%",
+    "max": rows_num,
+    "text": (str(int(import_data.current_count * 100 / rows_num)) + "%") if rows_num else "100%",
     "processed_objects": import_data.users,
     "errors": import_data.errors,
     "warnings": import_data.warnings,
   }
-  if import_data.current_count == import_data.rows_num:  # reached the end
+  if import_data.current_count == rows_num:  # reached the end
     context["back_url"] = reverse("members:members")
     context["back_text"] = _("Back to members list")
-    context["success"] = _(
-      "CSV file uploaded: %(rows_num)i lines read, %(created_num)i members created and %(updated_num)i updated."
-    ) % {"rows_num": import_data.rows_num, "created_num": import_data.created_num, "updated_num": import_data.updated_num}
+    context["success"] = (
+      _("CSV file uploaded: %(rows_num)i lines read, %(created_num)i members created and %(updated_num)i updated.")
+      % {"rows_num": rows_num, "created_num": import_data.created_num, "updated_num": import_data.updated_num}
+      if rows_num
+      else _("Nothing to import: the CSV file contains no rows.")
+    )
   logger.debug(
     f"upload progress bar value: {import_data.current_count}, "
     + f"max: {import_data.rows_num}, "

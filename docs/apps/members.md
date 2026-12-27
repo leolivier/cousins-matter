@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2030-06-19
+stale_after: 2030-06-27
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -279,7 +279,9 @@ its `tenant-join` URL.
   RLS backstop resolve the importer's tenant (otherwise imported members fall
   back to the default tenant and RLS rejects the write). Progress is polled through
   `get_import_progress` (`count_group` / `result_group`) via the
-  `import_progress` view.
+  `import_progress` view. A header-only CSV (`rows_num == 0`) is
+  intercepted in `CSVImportView.post` and reported as "Nothing to
+  import"; `import_progress` guards the percentage against a zero total.
 - Row handling helpers live in members/tasks.py: `manage_avatar`,
   `manage_family`, `get_valid_manager`, `handle_managed_by`, `update_address`,
   `create_member` / `update_member`. `manage_avatar` reads source images from

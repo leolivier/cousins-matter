@@ -261,7 +261,7 @@ class TenantSnapshotExporter:
     cursor.execute(
       'UPDATE "members_member" SET "email" = regexp_replace("email", %s, %s, \'i\') '  # nosec B608
       'WHERE tenant_id = %s AND "email" ~* %s',
-      [rf"([+](tenant|demo){pk})+@", "@", pk, rf"[+](tenant|demo){pk}@"],
+      [r"([+](tenant|demo)[0-9]+)+@", "@", pk, r"[+](tenant|demo)[0-9]+@"],
     )
 
   def _shifted_columns(self, tables: dict[str, dict]) -> tuple[dict[str, set[str]], dict[tuple[str, str], str]]:

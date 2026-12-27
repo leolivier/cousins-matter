@@ -59,7 +59,7 @@ class ExportTenantSnapshotTest(SnapshotTenantsMixin, TestCase):
   def test_exports_emails_without_collision_suffixes(self):
     demo_suffix = f"+demo{self.demo.id}"
     tenant_suffix = f"+tenant{self.demo.id}"
-    original = f"demo{demo_suffix}{tenant_suffix}@example.com"
+    original = f"demo{demo_suffix}+demo99+tenant42{tenant_suffix}@example.com"
     Member.unscoped.filter(pk=self.member.pk).update(email=original)
     with tempfile.TemporaryDirectory() as tmp:
       out = Path(tmp) / "snapshot.tar.gz"

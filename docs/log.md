@@ -2,6 +2,7 @@
 
 ## 2026-12-27
 
+- `export_tenant_snapshot` now exports the source rows with their real primary and foreign keys (read-only `COPY`, no renumbering and no id gap), so re-exporting a tenant is stable and does not need the database owner. Importers reserve fresh ids against their target instead. See [Tenants](/apps/tenants.md).
 - Added `manage.py export_tenant_snapshot` (`tenants/snapshot.py`): exports any tenant's rows and media as a portable `.tar.gz` snapshot (`manifest.json`, `data/<table>.csv`, `media/...`) with primary/foreign keys renumbered above other tenants' retained ids, so the archive can be reloaded beside existing tenants. Works on mono-tenant installs (tenant `default`, unprefixed media) and multi-tenant installs; `_media_files`/`_walk` moved to `tenants/snapshot.py` and are shared with the admin XLSX export. See [Tenants](/apps/tenants.md).
 
 ## 2026-12-25

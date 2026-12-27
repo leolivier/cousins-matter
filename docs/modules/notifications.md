@@ -4,7 +4,7 @@ title: Notifications
 description: How followers notifications become emails — Django-Q2 async execution, immediate vs batched delivery, schedules, and the notification kinds each app produces
 tags: ["module", "notifications"]
 status: draft
-stale_after: 2027-03-05
+stale_after: 2027-12-27
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T11:16:06Z }
 ---
 
@@ -28,8 +28,9 @@ described in [Followers](/modules/followers.md) and
   the request (easy to debug, no cluster needed). Set `Q_SYNC=False` locally to
   exercise the real queue.
 - In production a `qcluster` process must run — the Docker image ships one
-  (make target `make up4run` starts it locally), and `qhealth` hits the
-  cluster through a task round-trip.
+  (make target `make up4run` starts it locally), and `/health` verifies it
+  through the one-minute `Django-Q heartbeat` schedule
+  (`core.services.q_heartbeat` writing a 180 s Redis key).
 
 ## Batching
 

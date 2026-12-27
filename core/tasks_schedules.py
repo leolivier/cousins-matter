@@ -89,6 +89,22 @@ def setup_gallery_zip_cleanup_schedule():
     logger.debug(f"Could not setup gallery zip cleanup schedule: {e}")
 
 
+def setup_q_heartbeat_schedule():
+  """Register the one-minute heartbeat task /health relies on."""
+  try:
+    Schedule.objects.get_or_create(
+      name="Django-Q heartbeat",
+      defaults={
+        "func": "core.services.q_heartbeat",
+        "schedule_type": Schedule.MINUTES,
+        "minutes": 1,
+        "repeats": -1,
+      },
+    )
+  except Exception as e:  # the database may not be ready yet
+    logger.debug(f"Could not setup the Django-Q heartbeat schedule: {e}")
+
+
 def remove_obsolete_backup_schedule():
   """Drop the qcluster database backup schedule, replaced by the host backup command.
 

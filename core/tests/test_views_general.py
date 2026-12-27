@@ -67,6 +67,7 @@ class HealthCheckTestCase(TestCase):
     """Test health view returns 200 status when everything is OK."""
     with patch("core.services.redis_client") as mock_redis:
       mock_redis.ping.return_value = True
+      mock_redis.get.return_value = "1"
       response = self.client.get(reverse("health"))
       self.assertEqual(response.status_code, 200)
       self.assertEqual(response.json(), {"status": "ok"})
@@ -90,32 +91,14 @@ class HealthCheckTestCase(TestCase):
       # /health is anonymous: the message must stay generic (no internal host/port)
       self.assertEqual(response.json()["msg"], "redis error, see logs")
 
-
-class QHealthCheckTestCase(TestCase):
-  @patch("core.views.views_general.async_task")
-  @patch("core.views.views_general.result")
-  def test_qhealth_ok(self, mock_result, mock_async_task):
-    """Test qhealth view returns 200 status when everything is OK."""
-    mock_async_task.return_value = "task_id"
-    mock_result.return_value = {"status": "ok"}
-    response = self.client.get(reverse("qhealth"))
-    self.assertEqual(response.status_code, 200)
-    self.assertEqual(response.json(), {"status": "ok"})
-    self.assertEqual(self.client.get("/qhealth").status_code, 200)
-
-  @patch("core.views.views_general.async_task")
-  @patch("core.views.views_general.result")
-  def test_qhealth_error(self, mock_result, mock_async_task):
-    """Test qhealth view returns 503 status when task fails or returns error."""
-    mock_async_task.return_value = "task_id"
-    mock_result.return_value = {"status": "db_error"}
-    response = self.client.get(reverse("qhealth"))
-    self.assertEqual(response.status_code, 503)
-    self.assertEqual(response.json()["status"], "db_error")
-
-    mock_result.return_value = None
-    response = self.client.get(reverse("qhealth"))
-    self.assertEqual(response.status_code, 503)
+  def test_health_q_error(self):
+    """Test health view returns 503 status when the Django-Q heartbeat is missing."""
+    with patch("core.services.redis_client") as mock_redis:
+      mock_redis.ping.return_value = True
+      mock_redis.get.return_value = None
+      response = self.client.get(reverse("health"))
+      self.assertEqual(response.status_code, 503)
+      self.assertEqual(response.json(), {"status": "q_error", "msg": "task queue error, see logs"})
 
 
 class TestJsCatalogMinLength(MemberTestCase):

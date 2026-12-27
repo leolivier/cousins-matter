@@ -53,7 +53,6 @@ RESERVED_TENANT_SLUGS = frozenset({
   "captcha",
   "i18n",
   "health",
-  "qhealth",
   "tenants",
   "saas",
   "troves",

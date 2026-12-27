@@ -20,10 +20,7 @@ class HealthcheckTest(SimpleTestCase):
     ):
       self.assertEqual(healthcheck.main(), 0)
 
-    self.assertEqual(
-      [req.full_url for req in calls],
-      ["http://127.0.0.1:9001/health/", "http://127.0.0.1:9001/qhealth/"],
-    )
+    self.assertEqual([req.full_url for req in calls], ["http://127.0.0.1:9001/health/"])
     for req in calls:
       headers = {key.lower(): value for key, value in req.header_items()}
       self.assertEqual(headers["host"], "example.com")

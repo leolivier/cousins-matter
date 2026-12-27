@@ -33,15 +33,14 @@ def main() -> int:
   site_domain = env_value("SITE_DOMAIN").split("://", 1)[-1].split("/", 1)[0]
   headers = {"Host": site_domain or "127.0.0.1", "X-Forwarded-Proto": "https"}
 
-  for path in ["health", "qhealth"]:
-    url = f"http://127.0.0.1:{port}/{path}/"
-    logger.info(f"url = {url}")
-    # test the health check
-    request = urllib.request.Request(url, headers=headers)
-    r = urllib.request.urlopen(request, timeout=5)  # nosec
-    if r.getcode() != 200:
-      logger.error(f"url= {url} code= {r.getcode()} msg= {r.read().decode('utf-8')}")
-      return 1
+  url = f"http://127.0.0.1:{port}/health/"
+  logger.info(f"url = {url}")
+  # test the health check (database + redis + django-q heartbeat)
+  request = urllib.request.Request(url, headers=headers)
+  r = urllib.request.urlopen(request, timeout=5)  # nosec
+  if r.getcode() != 200:
+    logger.error(f"url= {url} code= {r.getcode()} msg= {r.read().decode('utf-8')}")
+    return 1
   return 0
 
 

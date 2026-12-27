@@ -12,10 +12,12 @@
     <div class="level-right">
         <div class="level-item">
             <div class="buttons">
+                {% if user.is_superuser or user.is_tenant_admin %}
                 <a href="{% url 'genealogy:import_gedcom' %}" class="button is-info">
                     {%icon "upload"%}
                     <span>{% trans "Import GEDCOM" %}</span>
                 </a>
+                {% endif %}
                 <a href="{% url 'genealogy:export_gedcom' %}" class="button is-info">
                     {%icon "download"%}
                     <span>{% trans "Export GEDCOM" %}</span>

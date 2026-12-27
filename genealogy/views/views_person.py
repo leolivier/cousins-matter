@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
+from core.mixins import admin_required
 from core.utils import PageOutOfBounds, Paginator
 
 from ..forms import PersonForm
@@ -55,6 +56,7 @@ def person_detail(request, pk):
   return render(request, "genealogy/person_detail.html", {"person": person})
 
 
+@admin_required
 def person_create(request):
   if request.method == "POST":
     form = PersonForm(request.POST)
@@ -68,6 +70,7 @@ def person_create(request):
   return render(request, "genealogy/person_form.html", {"form": form, "title": _("Add Person")})
 
 
+@admin_required
 def person_update(request, pk):
   person = get_object_or_404(Person, pk=pk)
   if request.method == "POST":
@@ -82,6 +85,7 @@ def person_update(request, pk):
   return render(request, "genealogy/person_form.html", {"form": form, "title": _("Edit Person")})
 
 
+@admin_required
 def person_delete(request, pk):
   person = get_object_or_404(Person, pk=pk)
   if request.method == "POST":

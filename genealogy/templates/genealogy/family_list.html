@@ -27,12 +27,14 @@
                     </div>
                 </div>
             </div>
+            {% if user.is_superuser or user.is_tenant_admin %}
             <div class="level-item">
                 <a href="{% url 'genealogy:family_create' %}" class="button is-primary">
                     {%icon "new"%}
                     <span>{% trans "Add Family" %}</span>
                 </a>
             </div>
+            {% endif %}
         </div>
     </div>
     <div class="level">
@@ -74,6 +76,7 @@
                 <td>{{ family.get_union_type_display }}</td>
                 <td>{{ family.union_date|default:"-" }}</td>
                 <td>
+                    {% if user.is_superuser or user.is_tenant_admin %}
                     <div class="buttons are-small">
                         <a href="{% url 'genealogy:family_update' family.id %}" class="button is-warning is-light">
                             {%icon "edit" %}
@@ -82,6 +85,7 @@
                             {%icon "delete" %}
                         </a>
                     </div>
+                    {% endif %}
                 </td>
             </tr>
             {% empty %}

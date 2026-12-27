@@ -4,7 +4,7 @@ title: Genealogy
 description: Genealogy app (`genealogy`) — family-tree models (Person/Family), interactive family chart, statistics, and GEDCOM 5.5.1 import/export; documented in apps/genealogy.md
 tags: ["app", "genealogy"]
 status: draft
-stale_after: 2029-12-25
+stale_after: 2030-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:53:05Z }
 ---
 
@@ -125,9 +125,14 @@ template fragment key and its `tenant_cache_key`-prefixed variant).
 `families/` CRUD, `import/`, `export/`, `download-gedcom/` +
 `download.ged`, `family-chart/`, `api/family-chart-data/`,
 `statistics/`, `refresh/`. Every view is behind the global
-`LoginRequiredMiddleware` (core/middleware.py) and nothing else — any
-logged-in member can import, export and edit the tree; there is no
-admin-only gate in this app.
+`LoginRequiredMiddleware` (core/middleware.py). The destructive views —
+`person_create`/`person_update`/`person_delete`,
+`family_create`/`family_update`/`family_delete`, and `import_gedcom` —
+carry `@admin_required` (core/mixins.py), so only platform superusers
+and tenant admins (`Member.role == "admin"`) may write to the tree;
+everyone else gets a 403 and the templates hide the add/edit/delete and
+import buttons. Read views (lists, detail, chart, statistics, export)
+stay open to any logged-in member.
 
 ## Performance
 

@@ -50,8 +50,10 @@
                 </div>
             </div>
             <footer class="card-footer">
+                {% if user.is_superuser or user.is_tenant_admin %}
                 <a href="{% url 'genealogy:person_update' person.pk %}" class="card-footer-item" title="{% trans 'Edit' %}">{% icon "edit" %}</a>
                 <a href="{% url 'genealogy:person_delete' person.pk %}" class="card-footer-item has-text-danger" title="{% trans 'Delete' %}">{% icon "delete" %}</a>
+                {% endif %}
                 <a href="{% url 'genealogy:person_chart' person.id %}" class="card-footer-item has-text-primary" title="{% trans 'View family tree' %}">{% icon "family-tree" %}</a>
             </footer>
         </div>

@@ -4,7 +4,7 @@ title: GEDCOM Import/Export
 description: End-to-end GEDCOM round trip — upload and parse into Person/Family, error rollback, and in-memory export back to GEDCOM 5.5.1
 tags: ["flow", "genealogy"]
 status: draft
-stale_after: 2027-03-05
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T11:39:00Z }
 ---
 
@@ -22,8 +22,10 @@ back to GEDCOM 5.5.1. The data model (`Person`, `Family`) is covered in
    `genealogy/import_gedcom.html` with
    `genealogy/forms.py: GedcomImportForm` (single `gedcom_file` field,
    `.ged` accept attribute). Login is enforced globally by
-   `core/middleware.py: LoginRequiredMiddleware` — there is no per-view
-   permission check, so any logged-in member can import.
+   `core/middleware.py: LoginRequiredMiddleware`, and `import_gedcom` is
+   decorated with `@admin_required` (core/mixins.py): only platform
+   superusers and tenant admins can import; other members get a 403 and
+   the dashboard hides the import button.
 2. **Upload.** `POST /genealogy/import/` →
    `genealogy/views/views_gedcom.py: import_gedcom` validates the form and
    hands the upload to `genealogy/services.py: do_import_gedcom`.

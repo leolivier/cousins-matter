@@ -3,11 +3,14 @@ from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
+from core.mixins import admin_required
+
 from ..forms import GedcomImportForm
 from ..services import do_import_gedcom
 from ..utils import GedcomExporter
 
 
+@admin_required
 def import_gedcom(request):
   if request.method == "POST":
     form = GedcomImportForm(request.POST, request.FILES)

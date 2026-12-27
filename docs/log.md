@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-27
+
+- Added `manage.py export_tenant_snapshot` (`tenants/snapshot.py`): exports any tenant's rows and media as a portable `.tar.gz` snapshot (`manifest.json`, `data/<table>.csv`, `media/...`) with primary/foreign keys renumbered above other tenants' retained ids, so the archive can be reloaded beside existing tenants. Works on mono-tenant installs (tenant `default`, unprefixed media) and multi-tenant installs; `_media_files`/`_walk` moved to `tenants/snapshot.py` and are shared with the admin XLSX export. See [Tenants](/apps/tenants.md).
+
 ## 2026-12-25
 
 - Signup and email verification now run through `django-allauth` (mandatory email verification, allauth `SignupView`/`LoginView`); the custom `django-verify-email` stack (`verify_email` dependency, `core/verify_email_app.py`, `/verification/` URLs and templates) is removed. Invitations remain custom (`RegistrationLinkManager`) and gate allauth's signup through `CustomAccountAdapter.is_open_for_signup`; `/accounts/signup/` without a session invitation is closed (fixes the open-signup bypass). `Member.is_active` stays the activation flag, synced with `EmailAddress` via `members/account.py` and the `email_confirmed` signal; migration `members.0023` backfills verified addresses for existing active members. Email changes move to allauth's `/accounts/email/` page (`ACCOUNT_CHANGE_EMAIL=True`). See [Members](/apps/members.md), [Core](/apps/core.md), [Member Invitation](/flows/member-invitation.md), [OAuth Login](/flows/oauth-login.md).

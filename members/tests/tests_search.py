@@ -23,6 +23,17 @@ class MemberSearchTests(MemberTestCase):
     self.assertContains(response, self.other_member.full_name)
     self.assertContains(response, reverse("members:detail", args=[self.other_member.username]))
 
+  def test_disallowed_render_with_falls_back_to_default(self):
+    """render_with is allowlisted: an arbitrary template name is ignored."""
+    url = reverse("members:search_members")
+    response = self.client.get(
+      url,
+      {"q": self.other_member.first_name, "render_with": "does/not/exist.html"},
+      HTTP_HX_REQUEST="true",
+    )
+    self.assertEqual(response.status_code, 200)
+    self.assertTemplateUsed(response, "members_content")
+
   def test_search_by_username(self):
     """#491: searching by username finds member even if username contains neither first nor last name"""
     member = self.create_member(

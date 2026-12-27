@@ -7,6 +7,10 @@ from members.tests.tests_member_base import MemberTestCase
 
 
 class GedcomViewsTest(MemberTestCase):
+  def setUp(self):
+    super().setUp()
+    self.client.login(username=self.superuser.email, password=self.superuser.password)
+
   def test_import_gedcom_get(self):
     response = self.client.get(reverse("genealogy:import_gedcom"))
     self.assertEqual(response.status_code, 200)

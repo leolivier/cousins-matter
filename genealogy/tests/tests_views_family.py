@@ -9,6 +9,7 @@ from members.tests.tests_member_base import MemberTestCase
 class FamilyViewsTest(MemberTestCase):
   def setUp(self):
     super().setUp()
+    self.client.login(username=self.superuser.email, password=self.superuser.password)
     self.p1 = Person.objects.create(
       first_name="Alice",
       last_name="Smith",

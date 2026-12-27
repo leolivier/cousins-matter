@@ -27,12 +27,14 @@
                     </div>
                 </div>
             </div>
+            {% if user.is_superuser or user.is_tenant_admin %}
             <div class="level-item">
                 <a href="{% url 'genealogy:person_create' %}" class="button is-primary">
                     {%icon "new" %}
                     <span>{% trans "Add Person" %}</span>
                 </a>
             </div>
+            {% endif %}
         </div>
     </div>
     <div class="level">
@@ -70,9 +72,11 @@
                         <a href="{% url 'genealogy:person_detail' person.id %}" class="button is-info is-light">
                             {%icon "details" %}
                         </a>
+                        {% if user.is_superuser or user.is_tenant_admin %}
                         <a href="{% url 'genealogy:person_update' person.id %}" class="button is-warning is-light">
                             {%icon "edit" %}
                         </a>
+                        {% endif %}
                     </div>
                 </td>
             </tr>

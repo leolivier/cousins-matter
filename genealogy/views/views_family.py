@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 
+from core.mixins import admin_required
 from core.utils import PageOutOfBounds, Paginator
 
 from ..forms import FamilyForm
@@ -34,6 +35,7 @@ def family_list(request, page_num=1):
     return redirect(exc.redirect_to)
 
 
+@admin_required
 def family_create(request):
   if request.method == "POST":
     form = FamilyForm(request.POST)
@@ -48,6 +50,7 @@ def family_create(request):
   return render(request, "genealogy/family_form.html", {"form": form, "title": _("Add Family")})
 
 
+@admin_required
 def family_update(request, pk):
   family = get_object_or_404(Family, pk=pk)
   if request.method == "POST":
@@ -62,6 +65,7 @@ def family_update(request, pk):
   return render(request, "genealogy/family_form.html", {"form": form, "title": _("Edit Family")})
 
 
+@admin_required
 def family_delete(request, pk):
   family = get_object_or_404(Family, pk=pk)
   if request.method == "POST":

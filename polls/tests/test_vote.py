@@ -2,7 +2,7 @@ from django.urls import reverse
 from django.utils import formats
 from django.utils.translation import gettext as _
 from .test_base import PollTestMixin
-from ..models import Question
+from ..models import PollAnswer, Question
 
 
 class TestVoteView(PollTestMixin):
@@ -102,3 +102,19 @@ class TestVoteView(PollTestMixin):
     member = self.create_member(is_active=True)
     self.client.login(username=member.email, password=member.password)
     self.create_and_check_answers(poll, expected_poll_answers=2)
+
+  def _post_yesno_vote(self, poll):
+    question = self.create_question(poll, "q", Question.YESNO_QUESTION)
+    return self.client.post(reverse("polls:vote", args=(poll.id,)), {f"q{question.id}-answer": "on"})
+
+  def test_vote_closed_poll_rejected(self):
+    poll = self.create_poll("Closed poll", "Test description", pub_days=-5, duration=2)
+    response = self._post_yesno_vote(poll)
+    self.assertEqual(response.status_code, 403)
+    self.assertEqual(PollAnswer.objects.count(), 0)
+
+  def test_vote_unpublished_poll_rejected(self):
+    poll = self.create_poll("Future poll", "Test description", pub_days=1, duration=2)
+    response = self._post_yesno_vote(poll)
+    self.assertEqual(response.status_code, 403)
+    self.assertEqual(PollAnswer.objects.count(), 0)

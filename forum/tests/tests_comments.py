@@ -3,8 +3,10 @@ from django.urls import reverse
 from core.tests.tests_followers import TestFollowersMixin
 from forum.tests.tests_post import ForumTestCase
 from core.tests.test_django_q import django_q_sync_class
+from tenants.models import Tenant
 
 from ..models import Comment
+from .factories import MessageFactory
 
 
 @tag("followers")
@@ -27,6 +29,20 @@ class CommentCreateTestCase(ForumTestCase):
     comment = Comment.objects.filter(message=self.message.id)
     self.assertEqual(comment.count(), 1)
     self.assertEqual(comment.first().content, content)
+
+  def test_add_comment_unknown_message(self):
+    before = Comment.unscoped.count()
+    response = self.client.post(reverse("forum:add_comment", args=[999999]), {"content": "a comment"})
+    self.assertEqual(response.status_code, 404)
+    self.assertEqual(Comment.unscoped.count(), before)
+
+  def test_add_comment_other_tenant_message(self):
+    tenant = Tenant.objects.create(name="Other", slug="t-forum-comment-other")
+    message = MessageFactory(tenant=tenant)
+    before = Comment.unscoped.count()
+    response = self.client.post(reverse("forum:add_comment", args=[message.id]), {"content": "a comment"})
+    self.assertEqual(response.status_code, 404)
+    self.assertEqual(Comment.unscoped.count(), before)
 
   def test_edit_comment(self):
     comment = Comment(content="a comment to be modified", message=self.message, author=self.member)

@@ -16,9 +16,10 @@ from ..forms import MessageForm
 
 
 def add_reply(request, pk):
+  post = get_object_or_404(Post, pk=pk)
   replyForm = MessageForm(request.POST)
   if replyForm.is_valid():
-    replyForm.instance.post_id = pk
+    replyForm.instance.post = post
     replyForm.instance.author_id = request.user.id
     reply = replyForm.save()
     check_followers_on_message(request, reply)

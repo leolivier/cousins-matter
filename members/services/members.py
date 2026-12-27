@@ -93,9 +93,19 @@ def get_birthdays(ndays):
   return bdays
 
 
+# Allowlist of sortable columns: maps the GET `member_sort` value to the model
+# fields used for ordering. Also guards against arbitrary order_by fields.
+MEMBER_SORT_FIELDS = {
+  "first_name": ["first_name"],
+  "last_name": ["last_name"],
+  "birthdate": ["birthdate"],
+  "is_active": ["is_active"],
+}
+
+
 def get_members_page_queryset(query, sort_by: str | None, order: str):
   members = Member.objects.fuzzy_search(query) if query else Member.objects.all()
-  lsort_by = [sort_by] if sort_by else ["last_name", "first_name"]  # default sort
+  lsort_by = MEMBER_SORT_FIELDS.get(sort_by or "", ["last_name", "first_name"])  # default sort
   if order:
     lsort_by = [order + s for s in lsort_by]
   return members.order_by(*lsort_by)

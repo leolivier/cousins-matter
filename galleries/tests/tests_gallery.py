@@ -224,6 +224,16 @@ class CreateGalleryViewTest(GalleryBaseTestCase):
     rg.refresh_from_db()
     self.assertEqual(rg.name, gal_name)
 
+  def test_gallery_detail_invalid_page_size(self):
+    """Invalid or huge page_size values must not 500 or bypass the allowed page sizes."""
+    gal = Gallery(name=get_gallery_name())
+    gal.save()
+    url = reverse("galleries:detail", args=[gal.slug])
+    for page_size in ("abc", "1000000"):
+      response = self.client.get(url, {"page_size": page_size})
+      self.assertEqual(response.status_code, 200)
+      self.assertEqual(response.context["page_size"], settings.DEFAULT_GALLERY_PAGE_SIZE)
+
   def rec_build_tree(self, n, N=0, parent=None):
     if n == 0:
       return ""

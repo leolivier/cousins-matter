@@ -73,14 +73,16 @@ class Trove(TenantModel):
     verbose_name=_("Treasure photo"),
     null=False,
     blank=False,
+    max_length=1000,
     validators=[check_trove_picture_size],
   )
-  thumbnail = models.ImageField(upload_to=thumbnail_path, blank=True)
+  thumbnail = models.ImageField(upload_to=thumbnail_path, blank=True, max_length=1000)
   file = models.FileField(
     upload_to=file_path,
     verbose_name=_("Treasure file"),
     blank=True,
     null=True,
+    max_length=1000,
     validators=[check_trove_file_size, FileExtensionValidator(TROVE_FILE_EXTENSIONS)],
   )
   url = models.URLField(

@@ -163,7 +163,7 @@ class Member(AbstractUser):
     default=None,
   )
 
-  avatar = models.ImageField(upload_to=avatar_path, blank=True, null=True)
+  avatar = models.ImageField(upload_to=avatar_path, blank=True, null=True, max_length=1000)
 
   address = models.ForeignKey(Address, verbose_name=_("Address"), null=True, blank=True, on_delete=models.SET_NULL)
 

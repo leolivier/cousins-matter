@@ -4,7 +4,7 @@ title: Classified Ads
 description: Classified ads app (`classified_ads`, documented as apps/classified-ads.md) — member-to-member sale listings with photos and owner contact by email
 tags: ["app", "classified_ads"]
 status: draft
-stale_after: 2028-05-23
+stale_after: 2029-12-27
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -34,7 +34,7 @@ and photos to the default tenant). Ads are invisible cross-tenant.
   `item_status` (new → parts), `ad_status`
   (`for_sale`/`sold`/`closed`), `owner` FK `Member`. Indexed on
   (`owner`, `category`, `subcategory`), ordered by `-date_created`.
-- `AdPhoto` — `image` + generated `thumbnail`
+- `AdPhoto` — `image` + generated `thumbnail` (paths up to 1000 characters)
   (`create_thumbnail`, size `GALLERIES_THUMBNAIL_SIZE`), FK `ad`
   (`related_name="photos"`). Files land under
   `MEDIA_ROOT/[<tenant slug>/]classified_ads/<ad id>/` via

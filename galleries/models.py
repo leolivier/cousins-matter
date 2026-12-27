@@ -57,7 +57,7 @@ class Photo(TenantModel):
     max_length=1000,
     null=False,
   )
-  thumbnail = models.ImageField(upload_to=thumbnail_path, blank=True)
+  thumbnail = models.ImageField(upload_to=thumbnail_path, blank=True, max_length=1000)
   name = models.CharField(_("Name"), max_length=70, blank=True)
   description = models.TextField(_("Description"), max_length=3000, blank=True)
   slug = models.SlugField(max_length=70, blank=True, null=False)

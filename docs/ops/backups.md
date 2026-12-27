@@ -4,7 +4,7 @@ title: Database Backups
 description: Host-scheduled pg_dump inside the postgres container, verified archive, optional R2 upload, retention, and the restore drill
 tags: ["ops", "backup", "postgres", "r2"]
 status: draft
-stale_after: 2028-12-07
+stale_after: 2029-12-07
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-07T00:00:00Z }
 ---
 
@@ -139,8 +139,8 @@ Then follow the same `pg_restore` steps on a fresh stack. Restore into a
   (or it lands in `backup/backup.log`). Alert on staleness independently:
   `find backup -name 'cmm-*.dump' -mtime +2` returning nothing means no
   successful dump in two days.
-- The application exposes `/health` (database + Redis) and `/qhealth`
-  (Django-Q round trip); point an external uptime monitor at both.
+- The application exposes `/health` (database + Redis + the Django-Q
+  heartbeat, 503 when qcluster stops); point an external uptime monitor at it.
 - `SENTRY_DSN` enables error tracking in production (no personal data is
   sent). Without it, Django exceptions only reach `docker compose logs`.
 

@@ -18,12 +18,11 @@ from django.http import (
 from django.utils.http import content_disposition_header
 from django.utils.translation import gettext as _
 from django.views import generic
-from django_q.tasks import async_task, result
 
 from core.forms import PasswordResetForm
 from core.media_cdn import cdn_media_url
 from core.mixins import LoginNotRequiredMixin
-from core.services import health_check
+from core.services import health_check, is_q_heartbeat_alive
 
 logger = logging.getLogger(__name__)
 
@@ -167,32 +166,17 @@ def health(request) -> JsonResponse:
   """
   Health check view.
 
-  This view checks if the database connection and the redis connection are working.
+  This view checks if the database connection, the redis connection and the Django-Q
+  qcluster heartbeat are working.
 
   :return: A JsonResponse object containing a single key-value pair with the key 'status' and the value 'ok'
-           if both connections are working, or 'db_error' if the database connection is not working , or
-           'redis_error' if the redis connection is not working.
+           if all checks pass, or 'db_error' if the database connection is not working, or
+           'redis_error' if the redis connection is not working, or 'q_error' if no recent
+           Django-Q heartbeat was found.
   :rtype: JsonResponse
   :status: 200 (OK) or 503 (Service Unavailable)
   """
   check: dict[str, str] = health_check()
+  if check["status"] == "ok" and not is_q_heartbeat_alive():
+    check = {"status": "q_error", "msg": "task queue error, see logs"}
   return JsonResponse(check, status=200 if check["status"] == "ok" else 503)
-
-
-@login_not_required
-def qhealth(request) -> JsonResponse:
-  """
-  Django Q Health check view.
-
-  This view checks through Django Q if the database connection and the redis connection are working.
-
-  :return: A JsonResponse object containing a single key-value pair with the key 'status' and the value 'ok'
-           if both connections are working, or 'db_error' if the database connection is not working , or
-           'redis_error' if the redis connection is not working.
-  :rtype: JsonResponse
-  :status: 200 (OK) or 503 (Service Unavailable)
-  """
-  task_id = async_task("core.services.health_check")
-  check = result(task_id, 1000)
-  status = 200 if check and "status" in check and check["status"] == "ok" else 503
-  return JsonResponse(check, status=status, safe=False)

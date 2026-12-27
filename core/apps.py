@@ -9,12 +9,14 @@ def setup_notification_schedules_handler(sender, **kwargs):
   """
   from .tasks_schedules import (
     remove_obsolete_backup_schedule,
-    setup_notification_schedules,
     setup_gallery_zip_cleanup_schedule,
+    setup_notification_schedules,
+    setup_q_heartbeat_schedule,
   )
 
   setup_notification_schedules()
   setup_gallery_zip_cleanup_schedule()
+  setup_q_heartbeat_schedule()
   remove_obsolete_backup_schedule()
 
 

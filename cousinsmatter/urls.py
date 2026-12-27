@@ -21,7 +21,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 from django.views.generic.base import TemplateView
-from core.views.views_general import download_protected_media, download_public_media, health, qhealth
+from core.views.views_general import download_protected_media, download_public_media, health
 from pages.views import flatpage as tenant_flatpage
 from core.views.views_general import PasswordResetView
 from members.views import views_registration
@@ -103,8 +103,6 @@ urlpatterns = (
     # uptime monitors probe these without a trailing slash and do not follow the 301
     path("health/", health, name="health"),
     path("health", health),
-    path("qhealth/", qhealth, name="qhealth"),
-    path("qhealth", qhealth),
   ]
   # Multi-tenancy is an opt-in product feature: the whole /tenants/ surface
   # (family signup + management UI) 404s at URL resolution when the flag is off.

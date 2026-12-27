@@ -122,7 +122,7 @@ jobs:
           done
 
           # Start services with production environment.
-          # 300s covers start_period 15s + 3x30s healthcheck + first-install migrations.
+          # 300s covers start_period 60s + 3x10s healthcheck + first-install migrations.
           docker compose -f docker-compose.yml --env-file .env up -d --wait --wait-timeout 300
 
           # Check that the main container is running

@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2033-06-25
+stale_after: 2033-12-25
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -46,10 +46,15 @@ cousinsmatter/urls.py):
   timeout so an unreachable GitHub never holds the request thread.
 - `/jsi18n/core/<lang>` — `JavaScriptCatalog`, `last_modified`-cached.
 
-Infrastructure endpoints (cousinsmatter/urls.py): `health` and `qhealth`
-(login not required; served with or without a trailing slash) both call
-`health_check` (core/services.py) — a `SELECT 1` on the database plus a Redis
-`PING` — the latter running it through Django-Q to prove the broker works.
+Infrastructure endpoint `health` (cousinsmatter/urls.py; login not required;
+served with or without a trailing slash) calls `health_check`
+(core/services.py) — a `SELECT 1` on the database plus a Redis `PING` — then
+checks the Django-Q heartbeat: the `Django-Q heartbeat` schedule (registered
+on `post_migrate` by `setup_q_heartbeat_schedule`) runs
+`core.services.q_heartbeat` every minute, writing `qhealth:heartbeat` in
+Redis with a 180 s TTL; a missing key reports `q_error` (503) without
+enqueuing any task per request. The superuser `/env-check/` page keeps the
+live `async_task` round-trip probe (`_probe_django_q`).
 
 ## Error pages
 

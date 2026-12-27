@@ -64,9 +64,9 @@ jobs:
           docker compose -f docker-compose.yml down -v || true
           docker volume prune -f || true
 
-          # Start containers
+          # Start containers (120s: container init + the Django-Q heartbeat's first ~30s scheduler tick)
           mkdir -p ${{ github.workspace }}/artifacts/screenshots
-          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --wait --wait-timeout 60
+          docker compose -f docker-compose.yml -f docker-compose.ci.yml up -d --wait --wait-timeout 120
 
           # Verify container exists and is running
           docker ps | grep "$CONTAINER_NAME" || (docker ps && exit 1)

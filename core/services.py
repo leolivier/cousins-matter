@@ -55,6 +55,22 @@ def health_check() -> dict[str, str]:
   return {"status": "ok"}
 
 
+QHEALTH_HEARTBEAT_KEY = "qhealth:heartbeat"
+QHEALTH_HEARTBEAT_TTL = 180  # 3 missed one-minute beats -> qcluster considered down
+
+
+def q_heartbeat() -> None:
+  """Periodic Django-Q task proving scheduler, broker and worker are alive."""
+  redis_client.set(QHEALTH_HEARTBEAT_KEY, "1", ex=QHEALTH_HEARTBEAT_TTL)
+
+
+def is_q_heartbeat_alive() -> bool:
+  try:
+    return bool(redis_client.get(QHEALTH_HEARTBEAT_KEY))
+  except redis.exceptions.ConnectionError:
+    return False
+
+
 # --------------------------------------------------------------------------------------
 # site statistics
 # --------------------------------------------------------------------------------------

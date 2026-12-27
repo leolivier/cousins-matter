@@ -1,10 +1,10 @@
 ---
 type: Module Reference
 title: Management Commands
-description: Inventory of the project's manage.py commands (check_okf, generate_test_data, import_test_data, seed_loadtest_data, delete_tenant, migrate_media_to_tenant_dirs) and the scripts/manage_cousins_matter.py operations
+description: Inventory of the project's manage.py commands (check_okf, generate_test_data, import_test_data, seed_loadtest_data, delete_tenant, migrate_media_to_tenant_dirs, export_tenant_snapshot) and the scripts/manage_cousins_matter.py operations
 tags: ["module", "management-commands"]
 status: draft
-stale_after: 2031-12-19
+stale_after: 2032-12-27
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -25,6 +25,7 @@ Django or dependencies. Remember to export the settings environment first
 | `seed_loadtest_data [--tenant SLUG]` | core/management/commands/seed_loadtest_data.py | Seed a dedicated load-test tenant with realistic content: members (active, common password exported to `--users-file`), families/addresses/avatars, galleries with generated JPEG photos, forum threads, public/private chat rooms, polls with votes, classified ads, troves, login traces and notifications. Options scale each volume (`--members`, `--galleries`, `--photos-per-gallery`, `--threads`, `--chat-rooms`, `--messages-per-room`, `--polls`, `--ads`, `--troves`, `--logins`, `--notifications`, `--seed`); refuses reserved or existing slugs unless `--reset`. Upgrades the tenant to the highest `saas.Plan` level when the optional `saas` app is installed. Production-image safe (Django + Pillow only). |
 | `delete_tenant <slug> [--yes]` | tenants/management/commands/delete_tenant.py | Hard-delete a tenant and all its data; refuses the system and currently-active tenants, and asks for confirmation unless `--yes`. |
 | `migrate_media_to_tenant_dirs [--dry-run]` | tenants/management/commands/migrate_media_to_tenant_dirs.py | Move every protected media file under its `<tenant slug>/` folder and rewrite the DB file names (galleries, avatars + mini avatars, ad photos, troves). Idempotent, `--dry-run` only reports; no-op when `MULTI_TENANT_ENABLED` is off. Run it before rolling containers that enforce the tenant media ACL. |
+| `export_tenant_snapshot --tenant S --out F [--media M]` | tenants/management/commands/export_tenant_snapshot.py | Export any tenant's rows and storage media as a portable `.tar.gz` snapshot (`manifest.json`, `data/<table>.csv`, `media/...`), with primary/foreign keys renumbered above other tenants' ids inside a rolled-back transaction so the archive can be reloaded beside existing tenants. Reads the tenant's storage prefix (unprefixed in mono-tenant mode) and logo; `--media` takes an external tarball instead. Needs the database owner (`session_replication_role`). |
 
 Commands provided by dependencies that matter operationally: `qcluster`,
 `qmonitor`, `qinfo` (django-q2 — the cluster that runs notifications), and

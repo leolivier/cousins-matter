@@ -8,8 +8,6 @@ The ZIP is pruned once ``TENANT_EXPORT_TTL_DAYS`` have passed.
 
 import json
 import logging
-import os
-import posixpath
 import re
 import shutil
 import tempfile
@@ -34,6 +32,7 @@ from .models import Tenant, TenantExport
 from .rls import set_rls_bypass
 from .scoping import tenant_context
 from .settings_overrides import tenant_setting
+from .snapshot import _media_files
 
 logger = logging.getLogger(__name__)
 
@@ -159,37 +158,6 @@ def _sheet_name(model, used_names: set[str]) -> str:
     index += 1
   used_names.add(name)
   return name
-
-
-def _media_files(tenant: Tenant):
-  """Yield ``(storage name, archive name)`` for the tenant's media files.
-
-  In multi-tenant mode media live under ``<slug>/``; the export's own
-  ``exports/`` folder is skipped so old ZIPs never embed themselves. The
-  tenant's public logo (``public/logos/<slug>.*``) is included too.
-  """
-  prefix = tenant.slug if settings.MULTI_TENANT_ENABLED else ""
-  for name in _walk(default_storage, prefix, skip={"exports"} if prefix else set()):
-    arcname = name[len(prefix) + 1 :] if prefix and name.startswith(prefix + "/") else name
-    yield name, f"media/{arcname}"
-  for name in _walk(default_storage, "public/logos"):
-    # exact stem match: tenant "smith" must not pick up "smith-cousins.png"
-    if os.path.splitext(os.path.basename(name))[0] == tenant.slug:
-      yield name, f"media/{name}"
-
-
-def _walk(storage, prefix: str, skip: set[str] | None = None):
-  skip = skip or set()
-  try:
-    dirs, files = storage.listdir(prefix)
-  except (FileNotFoundError, NotImplementedError):
-    return
-  for filename in files:
-    yield posixpath.join(prefix, filename) if prefix else filename
-  for dirname in dirs:
-    if dirname in skip:
-      continue
-    yield from _walk(storage, posixpath.join(prefix, dirname) if prefix else dirname)
 
 
 def _prune_expired() -> None:

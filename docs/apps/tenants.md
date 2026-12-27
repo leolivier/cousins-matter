@@ -4,7 +4,7 @@ title: Tenants
 description: Shared-schema multi-tenancy — Tenant/TenantSettings models, thread-local scoping, TenantMiddleware, RLS hardening, per-tenant settings and authz helpers
 tags: ["app", "tenants"]
 status: draft
-stale_after: 2028-12-25
+stale_after: 2029-12-27
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -253,6 +253,25 @@ a tenant's expired exports are pruned whenever its next export is built — no
 scheduled job. The worker reads its row through `set_rls_bypass` before
 activating the tenant, and `tenants_tenantexport` carries the strict RLS
 policy (migration `0012_rls_tenant_export`).
+
+## Portable tenant snapshot (tenants/snapshot.py, tenants/management/commands/export_tenant_snapshot.py)
+
+`manage.py export_tenant_snapshot --tenant <slug> --out <file.tar.gz> [--media <archive>]`
+exports any tenant as a portable `.tar.gz` containing `manifest.json`,
+`data/<table>.csv` (PostgreSQL `COPY` format) and `media/...`. Primary keys and
+their foreign keys are renumbered above other tenants' retained ids inside a
+rolled-back transaction, so the archive can be reloaded beside existing
+tenants; the command needs the database owner (it sets
+`session_replication_role`). `--tenant` defaults to
+`settings.DEFAULT_TENANT_SLUG`, which is the whole data set on a mono-tenant
+install (`MULTI_TENANT_ENABLED=False`); media paths are unprefixed in that
+mode. The manifest carries each table's tenant flag, kind, primary key, file
+columns and MTI links; `TenantSettings` and `TenantExport` (and the SaaS
+subscription table when the optional `saas` app is installed) are excluded.
+`TenantSnapshotExporter` owns the table introspection, CSV/media collection
+and bundle writing, and `_media_files`/`_walk` live in the same module (shared
+with the admin XLSX export in `tenants/tasks.py`). Exported member emails have
+importer collision suffixes (`+tenant<id>` and legacy `+demo<id>`) stripped.
 
 ## Family home (anonymous)
 

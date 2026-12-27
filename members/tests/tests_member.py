@@ -500,6 +500,11 @@ class TestDisplayMembers(MemberTestCase):
     self.assertEqual(response.status_code, 200)
     ms = Member.objects.all().order_by("-birthdate")
     self._check_member_order(response, ms)
+    # invalid sort field falls back to default order instead of raising FieldError
+    response = self.client.get(reverse("members:members"), {"member_sort": "not_a_field"})
+    self.assertEqual(response.status_code, 200)
+    ms = Member.objects.all().order_by("last_name", "first_name")
+    self._check_member_order(response, ms)
 
 
 class TestActivateManagedMember(MemberTestCase):

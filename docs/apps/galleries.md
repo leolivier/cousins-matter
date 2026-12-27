@@ -5,7 +5,7 @@ description: Photo/video galleries — nested gallery tree, photo import (single
 tags: ["app", "galleries"]
 status: draft
 stale_after: 2028-11-28
-generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-28T12:00:00Z }
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-27T12:00:00Z }
 ---
 
 # Galleries
@@ -90,6 +90,10 @@ helper (`core.utils`), as `cover_url()` does.
 - `"<slug:slug>"` (+ `/<page>`) — `GalleryDetailView` on
   `get_gallery_detail_queryset()` (owner/parent/cover selected, photo
   count annotated, children prefetched); paginated photo grid.
+  `page_size` is normalized through `Paginator.normalize_page_size`
+  (core.utils): invalid or out-of-list values fall back to
+  `settings.DEFAULT_GALLERY_PAGE_SIZE`, so a bad query string never 500s
+  or materializes every photo at once.
 - Every slug-addressed view goes through `resolve_gallery()`
   (services.py): the URL carries no tenant, so an unscoped request
   (platform superuser, anonymous) prefers the default tenant's gallery,

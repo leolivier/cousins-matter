@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from django_htmx.http import HttpResponseClientRedirect
 from django.http import Http404
 
-from core.utils import check_edit_permission, confirm_delete_modal
+from core.utils import Paginator, check_edit_permission, confirm_delete_modal
 from ..models import Gallery
 from ..forms import GalleryForm
 from ..services import build_gallery_tree, get_gallery_detail_queryset, resolve_gallery
@@ -56,7 +56,7 @@ class GalleryDetailView(generic.DetailView):
 
   def get(self, request, slug, page=1):
     gallery = resolve_gallery(slug, get_gallery_detail_queryset())
-    page_size = int(request.GET["page_size"]) if "page_size" in request.GET else settings.DEFAULT_GALLERY_PAGE_SIZE
+    page_size = Paginator.normalize_page_size(request.GET.get("page_size"), settings.DEFAULT_GALLERY_PAGE_SIZE)
 
     return render(
       request,

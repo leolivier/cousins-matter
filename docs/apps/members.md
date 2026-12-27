@@ -5,7 +5,7 @@ description: The custom user model, families and addresses, managed members, inv
 tags: ["app", "members"]
 status: draft
 stale_after: 2030-06-27
-generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-27T12:00:00Z }
 ---
 
 # Members
@@ -326,6 +326,11 @@ members/views/views_member.py.
 
 `FamilyDetailView` selects `parent`; `MemberAdmin`, `FamilyAdmin` and `LoginTraceAdmin` use
 `list_select_related` on their FK columns.
+
+The members list's `member_sort` parameter is validated by the
+`MEMBER_SORT_FIELDS` allowlist in `members/services/members.py` (same
+pattern as genealogy's `PERSON_SORT_FIELDS`): unknown values fall back to
+the default `last_name, first_name` ordering instead of raising `FieldError`.
 
 # See also
 

@@ -72,6 +72,14 @@ class Paginator(paginator.Paginator):
   possible_per_pages = [10, 25, 50, 100]
   max_pages = 2  # on both sides of the current page link
 
+  @staticmethod
+  def normalize_page_size(value, default_page_size):
+    try:
+      page_size = int(value)
+    except (TypeError, ValueError):
+      return default_page_size
+    return page_size if page_size in Paginator.possible_per_pages else default_page_size
+
   def __init__(self, query_set, per_page, reverse_link=None, compute_link=None):
     # example of compute_link=lambda page: reverse('members:members_page', args=[gallery_id, page]))
     if not reverse_link and not callable(compute_link):
@@ -126,12 +134,7 @@ class Paginator(paginator.Paginator):
     default_page_size=100,
     group_by=None,
   ):
-    try:
-      page_size = int(request.GET["page_size"]) if "page_size" in request.GET else default_page_size
-    except ValueError:
-      page_size = default_page_size
-    if page_size not in Paginator.possible_per_pages:
-      page_size = default_page_size
+    page_size = Paginator.normalize_page_size(request.GET.get("page_size"), default_page_size)
     ptor = Paginator(object_list, page_size, reverse_link=reverse_link, compute_link=compute_link)
     page_num = int(page_num) if page_num else ptor.num_pages
     if page_num > ptor.num_pages:

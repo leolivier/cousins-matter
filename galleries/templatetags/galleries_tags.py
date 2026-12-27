@@ -55,6 +55,7 @@ def complete_photos_data(page, page_num, num_pages):
 
 @register.inclusion_tag("galleries/photos_gallery.html", takes_context=True)
 def include_photos(context, gallery, page_num, page_size):
+  page_size = Paginator.normalize_page_size(page_size, settings.DEFAULT_GALLERY_PAGE_SIZE)
   photos = get_gallery_photos(gallery)
   ptor = Paginator(
     photos,

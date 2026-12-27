@@ -5,7 +5,7 @@ description: Site-wide plumbing — NotificationEvent, contact form, site stats,
 tags: ["app", "core"]
 status: draft
 stale_after: 2033-12-25
-generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
+generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-27T12:00:00Z }
 ---
 
 # Core
@@ -299,7 +299,10 @@ including admins and superusers.
 Also in core: `core.mixins` (`LoginNotRequiredMixin`, `OnlyAdminMixin`) and
 `core.utils` (paginator, thumbnails `create_thumbnail` /
 `create_video_thumbnail`, date parsing helpers `parse_locale_date`,
-`storage_rmtree`, `confirm_delete_modal`, ...).
+`storage_rmtree`, `confirm_delete_modal`, ...). The paginator's
+`normalize_page_size` helper is the single validation point for
+`page_size`: non-integer or values outside `possible_per_pages` fall back
+to the caller's default.
 
 ## Management commands
 

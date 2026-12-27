@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2030-12-27
+stale_after: 2031-12-27
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-27T12:00:00Z }
 ---
 
@@ -88,7 +88,8 @@ Model behaviour worth knowing:
   rejects cross-tenant writes.
 - Avatar storage: `avatar_path` puts files at
   `MEDIA_ROOT/[<tenant slug>/]avatars/<file>` (tenant segment only in
-  multi-tenant mode, via `tenants.storage.tenant_path`); the mini avatar is
+  multi-tenant mode, via `tenants.storage.tenant_path`); the field accepts
+  paths up to 1000 characters so the tenant prefix never overflows it; the mini avatar is
   written next to it as `mini_<file>` by the same `save()`.
 - `avatar_url` / `avatar_mini_url` go through
   `core.utils.protected_media_url` (`/protected_media/…`), never the storage

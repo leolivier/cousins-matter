@@ -125,8 +125,8 @@ def get_thumbnail_path(photo, filename):
 
 
 class AdPhoto(TenantModel):
-  image = models.ImageField(upload_to=get_photo_path)
-  thumbnail = models.ImageField(upload_to=get_thumbnail_path, blank=True)
+  image = models.ImageField(upload_to=get_photo_path, max_length=1000)
+  thumbnail = models.ImageField(upload_to=get_thumbnail_path, blank=True, max_length=1000)
 
   ad = models.ForeignKey(ClassifiedAd, related_name="photos", on_delete=models.CASCADE)
 

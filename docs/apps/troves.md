@@ -4,7 +4,7 @@ title: Troves
 description: Troves app (`troves`) — the family's numeric treasures (texts, photos, music, videos…) filed by category, with ownership-based editing and auto-generated thumbnails; documented in apps/troves.md
 tags: ["app", "troves"]
 status: draft
-stale_after: 2027-12-25
+stale_after: 2028-12-27
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -61,7 +61,8 @@ to anonymous visitors (see [architecture](/architecture.md)):
   upload is prefixed with the tenant slug
   (`<slug>/troves/...` via the `picture_path` / `thumbnail_path` /
   `file_path` callables and `tenants.storage.tenant_path`), and
-  `_thumbnail_path()` / `delete_picture()` use the same prefix;
+  `_thumbnail_path()` / `delete_picture()` use the same prefix; picture/thumbnail/file
+  fields accept paths up to 1000 characters so the tenant prefix fits;
 - `TROVE_FILE_MAX_SIZE` (20 MB by default) and
   `TROVE_PICTURE_FILE_MAX_SIZE` are enforced server-side by model
   validators on `Trove.file` / `Trove.picture`, through

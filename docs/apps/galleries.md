@@ -4,7 +4,7 @@ title: Galleries
 description: Photo/video galleries — nested gallery tree, photo import (single and bulk zip via Django-Q), thumbnails, protected storage
 tags: ["app", "galleries"]
 status: draft
-stale_after: 2028-11-28
+stale_after: 2029-12-27
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-27T12:00:00Z }
 ---
 
@@ -39,7 +39,8 @@ and automatic thumbnail generation. Both models inherit
 ### Photo
 
 - `image` `FileField` (photos **and** videos, `is_video_file()` from
-  `core.utils` decides), `thumbnail` `ImageField`, `name`, `slug`,
+  `core.utils` decides), `thumbnail` `ImageField` (both accept paths up to
+  1000 characters, covering the tenant prefix), `name`, `slug`,
   `description`, `date`, `gallery` FK (`CASCADE`),
   `uploaded_by` FK `Member`.
 - **Render-time sanitization:** `Photo.description` (and

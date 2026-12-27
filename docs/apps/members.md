@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2030-06-27
+stale_after: 2030-12-27
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-12-27T12:00:00Z }
 ---
 

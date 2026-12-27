@@ -291,10 +291,20 @@ def delete_member(request, username):
   return confirm_delete_modal(request, delete_title, delete_msg, member.full_name)
 
 
+DEFAULT_SEARCH_MEMBERS_TEMPLATE = "members/members/members.html#members_content"
+SEARCH_MEMBERS_TEMPLATES = {
+  DEFAULT_SEARCH_MEMBERS_TEMPLATE,
+  "chat/private/add-member.html#member_search_results",
+  "members/members/manager_search_results.html",
+}
+
+
 def search_members(request):
   assert request.htmx  # nosec B101
   query = get_search_query(request)
-  render_with = request.GET.get("render_with", "members/members/members.html#members_content")
+  render_with = request.GET.get("render_with", DEFAULT_SEARCH_MEMBERS_TEMPLATE)
+  if render_with not in SEARCH_MEMBERS_TEMPLATES:
+    render_with = DEFAULT_SEARCH_MEMBERS_TEMPLATE
   page_num = request.GET.get("page_num", 1)
   render_empty_query = request.GET.get("render_empty_query", "true")
   logger.debug(f"search_members: query={query}, render_with={render_with}, page_num={page_num}")

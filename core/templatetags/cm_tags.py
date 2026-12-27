@@ -132,7 +132,7 @@ class TitleNode(Node):
       context[self.var_name] = title
       # print(f"context[{self.var_name}]={context[self.var_name]}")
       return ""
-    return mark_safe(title)  # nosec
+    return mark_safe(escape(title))  # nosec
 
 
 @register.tag(name="title")

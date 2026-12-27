@@ -18,7 +18,7 @@
 				</figure>
 				<span class="title is-4">{{gallery.name}}</span>
 				{% include "galleries/photo_counter.html" %}
-				<p>{{ gallery.description|safe }}</p>
+				<p>{% autoescape off %}{{ gallery.description|sanitize }}{% endautoescape %}</p>
 			</div>
 		</div>
 		{% with sub_galleries=gallery.children.all %}

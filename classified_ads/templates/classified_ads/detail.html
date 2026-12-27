@@ -30,7 +30,7 @@
     </div>
     <div class="panel-block">
 			<div class="content">
-      {{ ad.description|safe }}
+      {% autoescape off %}{{ ad.description|sanitize }}{% endautoescape %}
 			</div>
     </div>
 		<div class="panel-block is-flex">

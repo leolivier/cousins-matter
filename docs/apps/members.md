@@ -4,7 +4,7 @@ title: Members
 description: The custom user model, families and addresses, managed members, invitations and registration links, CSV import/export, following
 tags: ["app", "members"]
 status: draft
-stale_after: 2029-12-19
+stale_after: 2030-06-19
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -33,7 +33,9 @@ Fields that matter beyond `AbstractUser`:
   member itself when it manages itself.
 - `family` — FK to `Family` (below), plus `address` FK to `Address`.
 - `birthdate`, `is_dead` / `deathdate`, `phone`, `website`, `avatar`,
-  `description`, `hobbies`, `privacy_consent`. `privacy_consent` is the GDPR
+  `description`, `hobbies`, `privacy_consent`. `description` (rich-text
+  "Who I am") is rendered through the `sanitize` template filter in
+  `members/member_detail.html`. `privacy_consent` is the GDPR
   consent: it belongs to the member themself — the checkbox only appears on
   forms where the member consents for themself (profile `EditProfileView`,
   registration, social signup), never when an admin creates or edits another

@@ -4,7 +4,7 @@ title: Classified Ads
 description: Classified ads app (`classified_ads`, documented as apps/classified-ads.md) — member-to-member sale listings with photos and owner contact by email
 tags: ["app", "classified_ads"]
 status: draft
-stale_after: 2027-11-23
+stale_after: 2028-05-23
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -26,7 +26,9 @@ and photos to the default tenant). Ads are invisible cross-tenant.
 ## Models (classified_ads/models.py)
 
 - `ClassifiedAd` — `title`, `category`/`subcategory` (free-form char
-  fields validated against the catalogue, see below), `description`,
+  fields validated against the catalogue, see below), `description`
+  (rich text, rendered through the `sanitize` template filter in
+  `classified_ads/detail.html`),
   `price` (CharField — free text, e.g. "50 €" or "free"),
   `shipping_method` (`pickup`/`shipping`/`both`), optional `location`,
   `item_status` (new → parts), `ad_status`

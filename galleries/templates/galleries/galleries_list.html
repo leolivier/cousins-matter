@@ -16,7 +16,7 @@
       <strong>{{gallery.name}}</strong>
       {% include "galleries/photo_counter.html" %}
       <br />
-      {{ gallery.description|safe }}
+      {% autoescape off %}{{ gallery.description|sanitize }}{% endautoescape %}
     </p>
   </a>
 </div>

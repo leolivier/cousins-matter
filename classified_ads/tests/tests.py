@@ -323,6 +323,16 @@ class DetailAdTestCase(ClassifiedAdBaseTestCase):
         html=True,
       )
 
+  def test_detail_ad_sanitizes_description(self):
+    self.ad["owner"] = self.member
+    self.ad["description"] = '<p>note</p><script>alert(1)</script><img src=x onerror="alert(2)">'
+    ad = ClassifiedAd.objects.create(**self.ad)
+    response = self.client.get(reverse("classified_ads:detail", kwargs={"pk": ad.id}))
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "<p>note</p>")
+    self.assertNotContains(response, "<script>")
+    self.assertNotContains(response, "onerror")
+
 
 class SendMessageTestCase(ClassifiedAdBaseTestCase):
   def test_send_message(self):

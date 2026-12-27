@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2032-12-25
+stale_after: 2033-06-25
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -347,8 +347,11 @@ single cleaning point for rich-text HTML rendered with
 `href/src/alt/class` attributes, `http/https/mailto` schemes only, and
 forces `rel="noopener noreferrer"` on links. Used today by
 [forum](/apps/forum.md), [galleries](/apps/galleries.md),
-[troves](/apps/troves.md) and the admin flatpage banner in
-core/templates/core/base.html. Plain-text surfaces that used to disable
+[troves](/apps/troves.md), [members](/apps/members.md),
+[classified ads](/apps/classified-ads.md) and the admin flatpage banner
+in core/templates/core/base.html. The `{% title %}` tag escapes object
+titles before `mark_safe` so user-supplied names (chat rooms, polls) are
+rendered as text. Plain-text surfaces that used to disable
 escaping (framework messages in base.html, the upload
 progress-bar.html, followers/contact e-mails) now use default
 autoescaping instead.

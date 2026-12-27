@@ -63,7 +63,7 @@
 				</tr>
 				<tr>
 					<td class="content has-text-right">{% translate "Who I am" %}</td>
-					<td class="content">{%if member.description%}{{ member.description|safe }}{%endif%}</td>
+					<td class="content">{%if member.description%}{% autoescape off %}{{ member.description|sanitize }}{% endautoescape %}{%endif%}</td>
 				</tr>
 				<tr>
 					<td class="content has-text-right">{% translate "Hobbies" %}</td>

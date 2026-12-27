@@ -34,6 +34,11 @@ class BulkUploadPhotosView(generic.FormView):
         # task_group = request.POST.get("csrfmiddlewaretoken")  # not generated in test context
         task_group = uuid.uuid4().hex
         zimport = handle_zip(zip_file, task_group, request.user.id, form.cleaned_data.get("gallery"), request.user.tenant_id)
+        if zimport.nbPhotos == 0:
+          shutil.rmtree(zimport.root, ignore_errors=True)
+          zimport.unregister()
+          messages.info(request, _("Nothing to import: the zip file does not contain any photo."))
+          return HttpResponseClientRefresh()
         hx_get_url = reverse("galleries:upload_progress", args=(task_group,))
         logger.debug(f"rendering first progress-bar url: {hx_get_url}")
         return render(
@@ -81,17 +86,19 @@ def upload_progress(request, id):
     "frequency": "1s",
     "value": value,
     "max": max,
-    "text": str(int(value * 100 / max)) + "%",
+    "text": (str(int(value * 100 / max)) + "%") if max else "100%",
     "processed_objects": zimport.photos,
     "errors": zimport.errors,
   }
   if value == max:  # reached the end
     context["back_url"] = reverse("galleries:galleries")
     context["back_text"] = _("Back to galleries list")
-    context["success"] = _("Zip file uploaded: %(lg)d galleries and %(nbp)d photos created") % {
-      "lg": zimport.nbGalleries,
-      "nbp": len(zimport.photos),
-    }
+    context["success"] = (
+      _("Zip file uploaded: %(lg)d galleries and %(nbp)d photos created")
+      % {"lg": zimport.nbGalleries, "nbp": len(zimport.photos)}
+      if max
+      else _("Nothing to import: the zip file does not contain any photo.")
+    )
     # clean temp directory (a concurrent/retried poll may already have done it)
     shutil.rmtree(zimport.root, ignore_errors=True)
     # remove zimport from the cache

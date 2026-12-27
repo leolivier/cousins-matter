@@ -468,6 +468,36 @@ class TestSelectViews(TestMemberImport):
 
     import_ctx.unregister()
 
+  def test_import_csv_header_only_reports_nothing_to_import(self):
+    with open(get_test_file("import_members.csv"), newline="") as f:
+      header = f.readline()
+    url = reverse("members:csv_import")
+    response = self.client.post(
+      url,
+      {
+        "csv_file": SimpleUploadedFile("empty.csv", header.encode("utf-8"), content_type="text/csv"),
+        "activate_users": True,
+      },
+      follow=True,
+    )
+    self.assertRedirects(response, url)
+    self.assertContains(response, "Nothing to import")
+
+  @patch("members.services.import_export.result_group")
+  @patch("members.services.import_export.count_group")
+  def test_import_progress_zero_rows(self, mock_count, mock_result):
+    task_id = uuid.uuid4().hex
+    import_ctx = ImportContext(group=task_id, rows_num=0, default_manager=self.member)
+    import_ctx.register()
+    mock_count.return_value = 0
+    mock_result.return_value = None
+
+    response = self.client.get(reverse("members:import_progress", args=[task_id]))
+
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "Nothing to import")
+    self.assertIsNone(ImportContext.get(task_id))
+
   def test_export_invalid_method(self):
     from django.core.exceptions import ValidationError
 

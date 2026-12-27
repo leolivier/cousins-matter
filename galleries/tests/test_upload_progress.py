@@ -71,6 +71,23 @@ class UploadProgressViewTest(MemberTestCase):
     # Verify zimport is unregistered
     self.assertIsNone(ZipImport.get(self.task_group_id))
 
+  @patch("galleries.views.views_bulk.count_group")
+  @patch("galleries.views.views_bulk.result_group")
+  @patch("galleries.views.views_bulk.shutil.rmtree")
+  def test_upload_progress_zero_photos(self, mock_rmtree, mock_result_group, mock_count_group):
+    self.zimport.unregister()
+    zimport = ZipImport(owner_id=self.member.id, root="/tmp/test_root", group="zero_group", nbPhotos=0, nbGalleries=0)
+    zimport.register()
+    mock_count_group.return_value = 0
+    mock_result_group.return_value = None
+
+    response = self.client.get(reverse(self.url_name, args=["zero_group"]), HTTP_HX_REQUEST="true")
+
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "Nothing to import")
+    mock_rmtree.assert_called_once_with("/tmp/test_root", ignore_errors=True)
+    self.assertIsNone(ZipImport.get("zero_group"))
+
   def test_upload_progress_not_found(self):
     # Test with a non-existent group ID
     url = reverse(self.url_name, args=["non_existent_id"])

@@ -72,6 +72,23 @@ def _repair_args(name, frequency):
   Schedule.objects.filter(name=name, args=frequency).update(args=json.dumps(frequency))
 
 
+def setup_gallery_zip_cleanup_schedule():
+  """Hourly sweep of zip import temp dirs left behind by an interrupted upload."""
+  if any(arg in sys.argv for arg in ["makemigrations", "migrate", "test", "collectstatic"]):
+    return
+  try:
+    Schedule.objects.get_or_create(
+      name="Gallery Zip Import Cleanup",
+      defaults={
+        "func": "galleries.tasks.cleanup_stale_zip_imports",
+        "schedule_type": Schedule.HOURLY,
+        "repeats": -1,
+      },
+    )
+  except Exception as e:
+    logger.debug(f"Could not setup gallery zip cleanup schedule: {e}")
+
+
 def remove_obsolete_backup_schedule():
   """Drop the qcluster database backup schedule, replaced by the host backup command.
 

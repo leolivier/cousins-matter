@@ -4,7 +4,7 @@ title: Core
 description: Site-wide plumbing — NotificationEvent, contact form, site stats, protected media, followers batching, feature flags, context processors, management commands
 tags: ["app", "core"]
 status: draft
-stale_after: 2032-12-25
+stale_after: 2033-06-25
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-29T00:00:00Z }
 ---
 
@@ -189,7 +189,9 @@ events. It is scheduled by `setup_notification_schedules`
 rows (monthly falls back to cron `"0 0 1 * *"` on Django-Q versions without
 `Schedule.MONTHLY`), created `get_or_create` so manual admin edits survive.
 `core/apps.py` connects it to `post_migrate`; the handler no-ops during
-`migrate`/`test`/`collectstatic`.
+`migrate`/`test`/`collectstatic`. The same handler creates the hourly
+`Gallery Zip Import Cleanup` schedule (`galleries.tasks.cleanup_stale_zip_imports`)
+that sweeps stale bulk-upload temp directories.
 
 See [Followers](/modules/followers.md) for the end-to-end flow.
 

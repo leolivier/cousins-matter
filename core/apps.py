@@ -7,9 +7,14 @@ def setup_notification_schedules_handler(sender, **kwargs):
   """
   Signal handler to setup notification schedules after migration.
   """
-  from .tasks_schedules import remove_obsolete_backup_schedule, setup_notification_schedules
+  from .tasks_schedules import (
+    remove_obsolete_backup_schedule,
+    setup_notification_schedules,
+    setup_gallery_zip_cleanup_schedule,
+  )
 
   setup_notification_schedules()
+  setup_gallery_zip_cleanup_schedule()
   remove_obsolete_backup_schedule()
 
 

@@ -2,9 +2,11 @@ import logging
 import mimetypes
 import os
 import pathlib
+import shutil
 import tempfile
 import zipfile
 
+from django.conf import settings
 from django.core.exceptions import SuspiciousFileOperation
 from django.db import transaction
 from django.db.models import Count, ObjectDoesNotExist, Prefetch
@@ -19,7 +21,7 @@ from django_q.tasks import async_task
 from tenants.scoping import current_or_default_tenant, get_current_tenant
 
 from .models import Gallery, Photo
-from .tasks import ZipImport, handle_photo_file, post_create_photo
+from .tasks import ZIP_IMPORT_TMP_DIR, ZipImport, cleanup_stale_zip_imports, handle_photo_file, post_create_photo
 
 logger = logging.getLogger(__name__)
 
@@ -197,6 +199,17 @@ def _get_or_create_gallery(path: str, zimport: ZipImport):
   return gallery
 
 
+def _check_zip_size(zip_ref):
+  """Refuse archives whose declared uncompressed size exceeds the configured cap (zip bomb)."""
+  limit = settings.MAX_GALLERY_BULK_UPLOAD_UNCOMPRESSED_SIZE
+  total = sum(info.file_size for info in zip_ref.infolist())
+  if total > limit:
+    raise ValidationError(
+      _("The zip file expands to %(size)dMB, maximum allowed is %(limit)dMB.")
+      % {"size": total // (1024 * 1024), "limit": limit // (1024 * 1024)}
+    )
+
+
 def handle_zip(zip_file, task_group, owner_id, root_gallery=None, tenant_id=None):
   """
   reads a zip file and creates galleries for each folder
@@ -204,41 +217,49 @@ def handle_zip(zip_file, task_group, owner_id, root_gallery=None, tenant_id=None
   Galleries are named by the folder names and photos by the image file names.
   Files which are not photos are simply ignored.
 
-  ``tenant_id`` activates the importer's tenant for the galleries created here and
-  for the per-photo Q-worker tasks (which run with no request/middleware).
+  ``tenant_id`` activates the importer's tenant for the galleries created here
+  and for the per-photo Q-worker tasks (which run with no request/middleware).
   """
   if not zipfile.is_zipfile(zip_file):
     raise zipfile.BadZipFile(f"{zip_file} is not a zip file")
 
-  tmpdir = tempfile.mkdtemp()
-  zimport = ZipImport(owner_id=owner_id, root=tmpdir, group=task_group, root_gallery=root_gallery)
-  broker = get_broker()
+  cleanup_stale_zip_imports()
   # extract the zip file to a temporary directory
   with zipfile.ZipFile(zip_file, "r") as zip_ref:
-    zip_ref.extractall(tmpdir)
-  for dir, subdirs, files in os.walk(tmpdir):
-    images = [file for file in files if mimetypes.guess_type(file)[0].startswith("image/")]
-    if len(images) == 0:  # create galleries only if there are photos inside
-      continue
-    gallery_path = os.path.relpath(dir, tmpdir)  # get relative path from temp to see the galleries path
-    gallery = _get_or_create_gallery(gallery_path, zimport)
-    for image in images:
-      async_task(
-        handle_photo_file,
-        zimport,
-        dir,
-        image,
-        gallery.id,
-        tenant_id,
-        group=task_group,
-        cached=False,
-        hook=post_create_photo,
-        broker=broker,
-      )
-      zimport.nbPhotos += 1
-      logger.debug(f"created task for {image} group: {task_group}")
+    _check_zip_size(zip_ref)
+    os.makedirs(ZIP_IMPORT_TMP_DIR, exist_ok=True)
+    tmpdir = tempfile.mkdtemp(dir=ZIP_IMPORT_TMP_DIR)
+    zimport = ZipImport(owner_id=owner_id, root=tmpdir, group=task_group, root_gallery=root_gallery)
+    broker = get_broker()
+    try:
+      zip_ref.extractall(tmpdir)
+      for dir, subdirs, files in os.walk(tmpdir):
+        images = [file for file in files if mimetypes.guess_type(file)[0].startswith("image/")]
+        if len(images) == 0:  # create galleries only if there are photos inside
+          continue
+        gallery_path = os.path.relpath(dir, tmpdir)  # get relative path from temp to see the galleries path
+        gallery = _get_or_create_gallery(gallery_path, zimport)
+        for image in images:
+          async_task(
+            handle_photo_file,
+            zimport,
+            dir,
+            image,
+            gallery.id,
+            tenant_id,
+            group=task_group,
+            cached=False,
+            hook=post_create_photo,
+            broker=broker,
+          )
+          zimport.nbPhotos += 1
+          logger.debug(f"created task for {image} group: {task_group}")
 
-  # register only once nbPhotos/nbGalleries are populated: the cached snapshot
-  # is what the progress poll reads.
-  zimport.register()
+      # register only once nbPhotos/nbGalleries are populated: the cached snapshot
+      # is what the progress poll reads.
+      zimport.register()
+    except Exception:
+      shutil.rmtree(tmpdir, ignore_errors=True)
+      zimport.unregister()
+      raise
   return zimport

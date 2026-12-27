@@ -31,10 +31,11 @@ class CommentCreateView(generic.CreateView):
     return render(request, "forum/comment_list.html#forum_add_comment", {"message": message, "comment_form": form})
 
   def post(self, request, message_id):
+    message = get_object_or_404(Message, pk=message_id)
     form = CommentForm(request.POST)
     if form.is_valid():
       form.instance.author_id = request.user.id
-      form.instance.message_id = message_id
+      form.instance.message = message
       comment = form.save()
       check_followers_on_comment(request, comment)
       response = render(request, "forum/comment_list.html#display_comment", {"comment": comment})

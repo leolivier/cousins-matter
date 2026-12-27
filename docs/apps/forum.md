@@ -4,7 +4,7 @@ title: Forum
 description: Discussion forum — posts with replies (messages) and comments, follower subscriptions with notifications on new content
 tags: ["app", "forum"]
 status: draft
-stale_after: 2028-11-10
+stale_after: 2028-12-27
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:23:24Z }
 ---
 
@@ -101,7 +101,9 @@ subscribes you to it.
   to replies and comments.
 - Replies: `<int:pk>/reply`, `edit_reply`, `delete_reply`; comments:
   `<int:message_id>/comments`, `edit_comment`, `delete_comment` —
-  creation paths call the matching `check_followers_on_*` helper;
+  creation paths resolve the parent `Post`/`Message` tenant-scoped
+  with `get_object_or_404` (unknown or foreign-tenant ids give 404)
+  and then call the matching `check_followers_on_*` helper;
   `delete_reply`, `delete_comment` and `toggle_follow` are POST-only.
 - `settings.DEBUG`-only test endpoints under `test/`
   (`views_test.py`) to generate posts/replies/comments.

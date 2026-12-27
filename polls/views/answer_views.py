@@ -1,7 +1,9 @@
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views import generic
 
@@ -59,6 +61,9 @@ class PollsVoteView(generic.View):
 
   def post(self, request, poll_id):
     poll = get_object_or_404(self.poll_model, pk=poll_id)
+    now = timezone.now()
+    if (poll.pub_date is not None and poll.pub_date > now) or (poll.close_date is not None and poll.close_date <= now):
+      raise PermissionDenied(_("This poll is not open for voting"))
 
     # Prefetch questions to avoid N+1
     questions = list(poll.questions.all())

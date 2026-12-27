@@ -4,7 +4,7 @@ title: Polls
 description: Polls app (`polls`) — member polls and the event-planning survey submodule (event planners) for scheduling; documented in apps/polls.md
 tags: ["app", "polls"]
 status: draft
-stale_after: 2027-03-13
+stale_after: 2027-12-27
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-04T22:42:30Z }
 ---
 
@@ -90,8 +90,11 @@ or `ME` whose `possible_choices` are the candidate dates:
   (polls, questions, planners). Note `PollUpdateView.form_valid`
   additionally raises `ValueError` if the form instance owner is not
   the requester — a safety net, not the primary check.
-- **Answer/vote:** any member can vote; there is **no server-side
-  enforcement** of `open_to`/`closed_list` — eligibility is displayed
+- **Answer/vote:** any member can vote only while the poll window is
+  open: `PollsVoteView.post` raises `PermissionDenied` (403) for a
+  poll whose `pub_date` is in the future or whose `close_date` has
+  passed. There is **no server-side enforcement** of
+  `open_to`/`closed_list` — eligibility is displayed
   (`poll.get_open_to_display`, closed-list members listed) rather than
   enforced. `PollsVoteView.post` reuses the member's existing
   `PollAnswer` and replaces all its answers inside

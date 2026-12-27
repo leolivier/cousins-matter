@@ -4,7 +4,9 @@ from django.urls import reverse
 from core.tests.tests_followers import TestFollowersMixin
 from forum.tests.tests_post import ForumTestCase
 from core.tests.test_django_q import django_q_sync_class
+from tenants.models import Tenant
 from ..models import Message
+from .factories import MessageFactory, PostFactory
 
 
 class PostReplyTestCase(ForumTestCase):
@@ -66,6 +68,20 @@ class PostReplyTestCase(ForumTestCase):
     self.assertEqual(response.status_code, 200)
     self.assertHXRefresh(response)
     # can't test the error message because it's not displayed in the response
+
+  def test_add_reply_unknown_post(self):
+    before = Message.unscoped.count()
+    response = self.client.post(reverse("forum:reply", args=[999999]), {"content": "a reply"})
+    self.assertEqual(response.status_code, 404)
+    self.assertEqual(Message.unscoped.count(), before)
+
+  def test_add_reply_other_tenant_post(self):
+    tenant = Tenant.objects.create(name="Other", slug="t-forum-reply-other")
+    post = PostFactory(tenant=tenant, first_message=MessageFactory(tenant=tenant), create_thread=False)
+    before = Message.unscoped.count()
+    response = self.client.post(reverse("forum:reply", args=[post.id]), {"content": "a reply"})
+    self.assertEqual(response.status_code, 404)
+    self.assertEqual(Message.unscoped.count(), before)
 
   def test_edit_reply_get(self):
     """Tests the GET request for editing a reply returns a form."""

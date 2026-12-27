@@ -352,3 +352,17 @@ class GallerySlugResolutionTest(GalleryBaseTestCase):
         Gallery.objects.create(name="Reunion")
     self._login_superuser()
     self.assertEqual(self.client.get(reverse("galleries:detail", args=["reunion"])).status_code, 404)
+
+
+class GalleryDescriptionSanitizationTest(GalleryBaseTestCase):
+  """Rich-text gallery description must be sanitized at render time (stored XSS regression)."""
+
+  def test_gallery_description_scripts_stripped(self):
+    gal = Gallery(name=get_gallery_name(), description="<p>ok</p><script>alert(1)</script><img src=x onerror=alert(2)>")
+    gal.save()
+    for url in (reverse("galleries:detail", args=[gal.slug]), reverse("galleries:galleries")):
+      response = self.client.get(url)
+      self.assertEqual(response.status_code, 200)
+      self.assertContains(response, "<p>ok</p>")
+      self.assertNotContains(response, "<script>")
+      self.assertNotContains(response, "onerror")

@@ -33,7 +33,9 @@ Fields that matter beyond `AbstractUser`:
   member itself when it manages itself.
 - `family` — FK to `Family` (below), plus `address` FK to `Address`.
 - `birthdate`, `is_dead` / `deathdate`, `phone`, `website`, `avatar`,
-  `description`, `hobbies`, `privacy_consent`. `privacy_consent` is the GDPR
+  `description`, `hobbies`, `privacy_consent`. `description` (rich-text
+  "Who I am") is rendered through the `sanitize` template filter in
+  `members/member_detail.html`. `privacy_consent` is the GDPR
   consent: it belongs to the member themself — the checkbox only appears on
   forms where the member consents for themself (profile `EditProfileView`,
   registration, social signup), never when an admin creates or edits another

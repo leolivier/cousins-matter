@@ -4,7 +4,7 @@ title: Galleries
 description: Photo/video galleries — nested gallery tree, photo import (single and bulk zip via Django-Q), thumbnails, protected storage
 tags: ["app", "galleries"]
 status: draft
-stale_after: 2028-11-27
+stale_after: 2028-11-28
 generated: { by: claude-code/deepseek-v4.1-flash, at: 2026-11-28T12:00:00Z }
 ---
 
@@ -44,8 +44,9 @@ and automatic thumbnail generation. Both models inherit
   `uploaded_by` FK `Member`.
 - **Render-time sanitization:** `Photo.description` (and
   `Gallery.description`, same rich-text widget) is rendered with
-  `{% autoescape off %}` in templates/galleries/galleries/photo_detail.html
-  and now passes through the `sanitize` template filter ([core](/apps/core.md)
+  `{% autoescape off %}` in `galleries/photo_detail.html`,
+  `galleries/gallery_detail.html` and `galleries/galleries_list.html`
+  and passes through the `sanitize` template filter ([core](/apps/core.md)
   — nh3 allowlist cleaner) which strips scripts, event handlers and
   non-https URLs, covering data stored before the fix.
 - Upload paths (`photo_path`/`thumbnail_path`):

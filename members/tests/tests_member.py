@@ -354,6 +354,16 @@ class TestDisplayMembers(MemberTestCase):
       html=True,
     )
 
+  def test_member_description_sanitized(self):
+    member = self.members[3]
+    member.description = '<p>ok</p><script>alert(1)</script><img src=x onerror="alert(2)">'
+    member.save()
+    response = self.client.get(reverse("members:detail", kwargs={"username": member.username}))
+    self.assertEqual(response.status_code, 200)
+    self.assertContains(response, "<p>ok</p>")
+    self.assertNotContains(response, "<script>")
+    self.assertNotContains(response, "onerror")
+
   def test_display_members(self):
     response = self.client.get(reverse("members:members"))
     html = response.content.decode("utf-8").replace("is-link", "").replace("is-primary", "").replace("is-dark", "")

@@ -21,10 +21,12 @@ services:
       - ENVIRONMENT=${ENVIRONMENT:-production}
     healthcheck:
       test: [ "CMD-SHELL", "python /app/scripts/healthcheck.py" ]
-      interval: 30s
+      # /health waits for the Django-Q heartbeat, written on the scheduler's
+      # first ~30s tick: probe often, start counting failures only after 60s
+      interval: 10s
       timeout: 10s
       retries: 3
-      start_period: 15s
+      start_period: 60s
 
   qcluster:
     image: ${COUSINS_MATTER_IMAGE:-ghcr.io/leolivier/cousins-matter:latest}

@@ -11,8 +11,7 @@ from django.utils.formats import localize
 from django.utils.translation import gettext as _
 from django.contrib.auth import get_user_model
 from django.core import mail
-from verify_email.app_configurations import GetFieldFromSettings
-from verify_email.views import verify_user_and_activate
+from ..account import ensure_verified_email
 from ..views.views_member import EditProfileView, MemberDetailView
 from ..models import Member
 from .tests_member_base import (
@@ -23,7 +22,6 @@ from .tests_member_base import (
   get_fake_request,
   today_minus,
 )
-from core.utils import get_test_absolute_url
 from tenants.models import Tenant
 
 
@@ -171,20 +169,48 @@ class MemberProfileViewTest(MemberTestCase):
 
     self.assertTrue(self.member.is_active)
     self.assertIsNone(self.member.member_manager)
+    self.assertNotContains(response, 'name="email"')
+    self.assertContains(response, reverse("account_email"))
+    old_email = self.member.email
     new_data = modify_member_data(self.member)
     response = self.client.post(profile_url, new_data, follow=True)
     # print(vars(response))
 
     self.assertEqual(response.status_code, 200)
     self.member.refresh_from_db()
-    # self.is_active becomes false because of the sending of the verification email (which changed)
-    # self.assertTrue(self.member.is_active)
-    # self.assertIsNone(self.member.member_manager)
-
     self.assertEqual(self.member.first_name, new_data["first_name"])
     self.assertEqual(self.member.phone, new_data["phone"])
     self.assertEqual(self.member.birthdate, new_data["birthdate"])
-    self.assertEqual(self.member.email, new_data["email"])
+    # email changes go through allauth's /accounts/email/ flow
+    self.assertEqual(self.member.email, old_email)
+
+
+class EmailChangeTests(MemberTestCase):
+  def test_email_change_flow_uses_allauth(self):
+    from allauth.account.models import EmailAddress
+
+    old_email = self.member.email
+    new_email = "changed-email@example.com"
+    response = self.client.get(reverse("account_email"))
+    self.assertEqual(response.status_code, 200)
+    self.assertTemplateUsed(response, "account/email_change.html")
+
+    mail.outbox = []
+    response = self.client.post(reverse("account_email"), {"action_add": "1", "email": new_email}, follow=True)
+    self.assertEqual(response.status_code, 200)
+    self.assertEqual(len(mail.outbox), 1)
+    self.assertEqual(mail.outbox[0].to, [new_email])
+    self.member.refresh_from_db()
+    self.assertEqual(self.member.email, old_email)  # old email stays until confirmation
+    self.assertTrue(EmailAddress.objects.filter(user=self.member, email=new_email, verified=False).exists())
+
+    match = re.search(r'href="(https?://[^"]*confirm-email[^"]*)"', mail.outbox[0].alternatives[0][0])
+    self.assertIsNotNone(match)
+    self.client.get(match.group(1), follow=True)
+    self.member.refresh_from_db()
+    self.assertEqual(self.member.email, new_email)
+    self.assertTrue(EmailAddress.objects.filter(user=self.member, email=new_email, verified=True).exists())
+    self.assertFalse(EmailAddress.objects.filter(user=self.member).exclude(email=new_email).exists())
 
 
 class MemberAvatarTest(MemberTestCaseMixin, TestCase):
@@ -479,7 +505,7 @@ class TestActivateManagedMember(MemberTestCase):
     self.assertEqual(len(mail.outbox), 1)
     email = mail.outbox[0]
     self.assertSequenceEqual(email.to, [managed.email])
-    self.assertEqual(email.subject, GetFieldFromSettings().get("subject"))
+    self.assertEqual(email.subject, _("Email verification"))
     for content, type in email.alternatives:
       if type == "text/html":
         break
@@ -489,24 +515,14 @@ class TestActivateManagedMember(MemberTestCase):
     )
     s2 = _("Please click on the link below to confirm the email and activate your account.")
     self.assertInHTML(f"""<p class="mt-2">{s1}<br>{s2}</p>""", content)
-    url = reverse(verify_user_and_activate, args=["XXX_encoded_email__XXX", "XXX_token_XXX"])
-    url = get_test_absolute_url(url.replace("/XXX_encoded_email__XXX/XXX_token_XXX", "")) + r'[^"]+'
-    # print('url:', url, 'content', content)
-    match = re.search(url, content)
+    match = re.search(r'href="(https?://[^"]*confirm-email[^"]*)"', content)
     self.assertIsNotNone(match)
-    url = match.group(0)
-    # print('url:', url)
+    url = match.group(1)
     # The real-world flow is anonymous: the new member clicks the link before
     # ever signing in. Logout so the test exercises that path (LoginRequiredMiddleware).
     self.client.logout()
     response = self.client.get(url, follow=True)
-    tr1 = f"{_('Your Email is verified successfully and your account has been activated.')}"
-    tr2 = f"{_('You can sign in with your credentials now...')}"
-    self.assertContains(
-      response,
-      f'<p class="content">{tr1}</p><p class="content">{tr2}</p>',
-      html=True,
-    )
+    self.assertEqual(response.status_code, 200)
     managed.refresh_from_db()
     self.assertTrue(managed.is_active)
 
@@ -532,18 +548,18 @@ class TestActivateManagedMember(MemberTestCase):
 
 class VerifyEmailLinkTest(MemberTestCase):
   def test_valid_link_for_active_member_does_not_500(self):
-    """An admin-activated member keeps a valid link: UserAlreadyActive used to 500."""
-    from verify_email.token_manager import TokenManager
+    """An admin-activated member may still click the earlier confirmation link."""
+    from allauth.account.models import EmailAddress
 
     member = self.create_member()
+    address = EmailAddress.objects.create(user=member, email=member.email, primary=True, verified=False)
+    address.send_confirmation(get_fake_request(), signup=True)
+    url = re.search(r'href="(https?://[^"]*confirm-email[^"]*)"', mail.outbox[0].alternatives[0][0]).group(1)
     member.is_active = True
     member.save()
-    # Admin activation does not touch last_login, so a link mailed while the
-    # member was inactive still validates once the account is active.
-    url = TokenManager().generate_link(get_fake_request(), member, member.email)
+    ensure_verified_email(member)
     response = self.client.get(url)
-    self.assertEqual(response.status_code, 200)
-    self.assertTemplateUsed(response, "members/registration/email_verification_successful.html")
+    self.assertNotEqual(response.status_code, 500)
 
 
 class TestEmailConstraints(MemberTestCase):

@@ -1,0 +1,21 @@
+{% extends "members/base_members.html" %}
+{% load i18n crispy_forms_tags cm_tags %}
+{% block title %}{% title _("Sign up") %}{% endblock %}
+{% block header %}
+	{% include "core/common/include-bulma-calendar.html" %}
+	{% include "core/common/include-summernote.html" with maxsize=settings.MESSAGE_MAX_SIZE %}
+{% endblock %}
+{% block content %}
+<div class="container px-2">
+	{% include "members/login/oauth_login.html" with kind="register" %}
+	<h1 class="title has-text-centered is-2">{% translate "Sign up" %}</h1>
+	<form enctype="multipart/form-data" method="post">
+		{% csrf_token %}
+		{{ form | crispy }}
+		{% if redirect_field %}{{ redirect_field }}{% endif %}
+		<div class="buttons is-centered">
+			<button type="submit" class="button is-primary">{% translate "Sign up" %}</button>
+		</div>
+	</form>
+</div>
+{% endblock %}

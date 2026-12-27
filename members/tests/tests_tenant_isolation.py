@@ -279,20 +279,18 @@ class TenantScopedAddressFamilyTests(TestCase):
     from members.registration_link_manager import RegistrationLinkManager
 
     url = RegistrationLinkManager().generate_link(RequestFactory().get("/"), "invitee@test.com", tenant_id=self.tenant_a.id)
-    resp = self.client.get(url)
+    resp = self.client.get(url, follow=True)
     self.assertEqual(resp.status_code, 200)
     form = resp.context["form"]
     self.assertEqual(set(form.fields["address"].queryset.values_list("id", flat=True)), {self.address_a.id})
     self.assertEqual(set(form.fields["family"].queryset.values_list("id", flat=True)), {self.family_a.id})
-    self.assertEqual(
-      set(resp.context["family_form"].fields["parent"].queryset.values_list("id", flat=True)), {self.family_a.id}
-    )
 
   def test_invite_registration_post_rejects_foreign_address_and_family(self):
     from django.test import RequestFactory
     from members.registration_link_manager import RegistrationLinkManager
 
     url = RegistrationLinkManager().generate_link(RequestFactory().get("/"), "invitee@test.com", tenant_id=self.tenant_a.id)
+    self.client.get(url, follow=True)  # stores the invitation in the session
     data = {
       "username": "invitee",
       "email": "invitee@test.com",
@@ -306,7 +304,7 @@ class TenantScopedAddressFamilyTests(TestCase):
       "privacy_consent": True,
       "email_batch_frequency": "immediate",
     }
-    resp = self.client.post(url, data)
+    resp = self.client.post(reverse("account_signup"), data)
     self.assertEqual(resp.status_code, 200)
     form = resp.context["form"]
     self.assertIn("address", form.errors)

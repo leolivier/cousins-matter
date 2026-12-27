@@ -1,0 +1,33 @@
+{% extends "core/base.html" %}
+{% load i18n crispy_forms_tags %}
+{% block title %}{% translate "Email Address" %}{% endblock %}
+{% block content %}
+<div class="container px-2 mt-5">
+	<h1 class="title has-text-centered">{% translate "Change Email" %}</h1>
+	{% if current_emailaddress %}
+		<p class="content">{% translate "Current email" %}: <strong>{{ current_emailaddress.email }}</strong></p>
+	{% endif %}
+	{% if new_emailaddress %}
+		<div class="notification is-warning">
+			<strong>{{ new_emailaddress.email }}</strong> —
+			{% translate "Your email address is still pending verification." %}
+			<form method="post" action="{% url 'account_email' %}" class="mt-2">
+				{% csrf_token %}
+				<input type="hidden" name="email" value="{{ new_emailaddress.email }}">
+				<button type="submit" name="action_send" class="button is-small is-secondary">{% translate "Re-send Verification" %}</button>
+				{% if current_emailaddress %}
+					<button type="submit" name="action_remove" class="button is-small is-danger">{% translate "Cancel Change" %}</button>
+				{% endif %}
+			</form>
+		</div>
+	{% endif %}
+	<form method="post" action="{% url 'account_email' %}">
+		{% csrf_token %}
+		{{ form|crispy }}
+		<div class="buttons is-centered mt-4">
+			<button type="submit" name="action_add" class="button is-primary">{% translate "Change Email" %}</button>
+			<a href="{% url 'members:profile' %}" class="button">{% translate "Back to profile" %}</a>
+		</div>
+	</form>
+</div>
+{% endblock %}

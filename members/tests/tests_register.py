@@ -1,3 +1,5 @@
+import re
+
 from django.urls import reverse
 from django.core import mail
 from django.core.cache import cache
@@ -7,7 +9,6 @@ from django.contrib.auth import get_user
 from django.test import TestCase
 from django.test.utils import TestContextDecorator
 from captcha.conf import settings as captcha_settings
-from verify_email.app_configurations import GetFieldFromSettings
 
 from core.context_processors import override_settings
 from tenants.models import Tenant
@@ -19,6 +20,18 @@ from .tests_member_base import (
   get_fake_request,
   today_minus,
 )
+
+
+def get_confirmation_url(email):
+  for content, mimetype in getattr(email, "alternatives", []):
+    if mimetype == "text/html":
+      match = re.search(r'href="([^"]*confirm-email[^"]*)"', content)
+      if match:
+        return match.group(1)
+  match = re.search(r"https?://[^\s\"'<>]*confirm-email[^\s\"'<>]*", email.body)
+  if not match:
+    raise AssertionError(f"no confirmation link in email: {email.body!r}")
+  return match.group(0).rstrip(".")
 
 
 class MemberInviteTests(MemberTestCase):
@@ -255,9 +268,8 @@ class MemberRegisterTests(MemberTestCase):
     email = "test-cousinsmatter@maildrop.cc"
     invitation_url = RegistrationLinkManager().generate_link(request, email)
     response = self.client.get(invitation_url, follow=True)
-    # self.print_response(response)
     self.assertEqual(response.status_code, 200)
-    self.assertTemplateUsed(response, "members/members/member_upsert.html")
+    self.assertTemplateUsed(response, "account/signup.html")
     # the test settings register a google provider with a dummy app, so the
     # registration page must keep rendering the OAuth buttons
     self.assertContains(response, "/accounts/google/login/")
@@ -281,29 +293,62 @@ class MemberRegisterTests(MemberTestCase):
     }
 
     mail.outbox = []  # reset mailbox
-    form = MemberRegistrationForm(user)
-    self.assertFormError(form, "privacy_consent", [])
-    response = self.client.post(invitation_url, user, follow=True)
-    # print(response.content.decode().replace('\\n', '\n').replace('\\t', '\t'))
-    self.assertContains(
+    response = self.client.post(reverse("account_signup"), user, follow=True)
+    self.assertRedirects(
       response,
-      _(
-        "Hello %(username)s, your account has been created! "
-        "You will now receive an email to verify your email address. "
-        "Click in the link inside the mail to finish the registration."
-      )
-      % {"username": user["username"]},
+      reverse("account_email_verification_sent"),
+      fetch_redirect_response=False,
     )
     self.assertEqual(len(mail.outbox), 1)
     self.assertSequenceEqual(mail.outbox[0].to, [user["email"]])
-    self.assertEqual(mail.outbox[0].subject, GetFieldFromSettings().get("subject"))
+    self.assertEqual(mail.outbox[0].subject, _("Email verification"))
+    member = Member.unscoped.get(username=user["username"])
+    self.assertFalse(member.is_active)
+
+  def test_register_needs_privacy_consent(self):
+    self.client.logout()
+    request = get_fake_request()
+    email = "no-consent@example.com"
+    invitation_url = RegistrationLinkManager().generate_link(request, email)
+    self.client.get(invitation_url, follow=True)
+    user = {
+      "username": "no_consent",
+      "password1": self.member.password,
+      "password2": self.member.password,
+      "first_name": "No",
+      "last_name": "Consent",
+      "email": email,
+      "phone": "01 23 45 67 78",
+      "birthdate": today_minus("30y"),
+      "email_batch_frequency": "immediate",
+    }
+    response = self.client.post(reverse("account_signup"), user)
+    self.assertEqual(response.status_code, 200)
+    self.assertFormError(response.context["form"], "privacy_consent", [_("This field is required.")])
+    self.assertFalse(Member.unscoped.filter(email=email).exists())
+
+  def test_signup_closed_without_invitation(self):
+    """Regression: anonymous POST to allauth's signup with no invitation creates nothing."""
+    self.client.logout()
+    response = self.client.post(
+      reverse("account_signup"),
+      {
+        "username": "leak_attempt",
+        "email": "leak@example.com",
+        "password1": self.member.password,
+        "password2": self.member.password,
+      },
+    )
+    self.assertEqual(response.status_code, 200)
+    self.assertFalse(Member.unscoped.filter(email="leak@example.com").exists())
+    self.assertFalse(Member.unscoped.filter(username="leak_attempt").exists())
 
   def test_register_get_prefills_form(self):
     self.client.logout()
     request = get_fake_request()
     email = "prefill@example.com"
     invitation_url = RegistrationLinkManager().generate_link(request, email, name="John Doe")
-    response = self.client.get(invitation_url)
+    response = self.client.get(invitation_url, follow=True)
     self.assertEqual(response.status_code, 200)
     initial = response.context["form"].initial
     self.assertEqual(initial["email"], email)
@@ -315,7 +360,7 @@ class MemberRegisterTests(MemberTestCase):
     request = get_fake_request()
     email = "direct-activate@example.com"
     invitation_url = RegistrationLinkManager().generate_link(request, email, name="John Doe")
-    self.client.get(invitation_url)  # stores the invitation in the session
+    self.client.get(invitation_url, follow=True)  # stores the invitation in the session
     user = {
       "username": "direct_activate",
       "password1": self.member.password,
@@ -329,21 +374,20 @@ class MemberRegisterTests(MemberTestCase):
       "email_batch_frequency": "immediate",
     }
     mail.outbox = []
-    response = self.client.post(invitation_url, user, follow=True)
-    self.assertContains(
-      response,
-      _("Hello %(username)s, your account is now active! You can now sign in.") % {"username": user["username"]},
-    )
+    response = self.client.post(reverse("account_signup"), user, follow=True)
+    self.assertEqual(response.status_code, 200)
     self.assertEqual(len(mail.outbox), 0)  # no second verification email
     member = Member.unscoped.get(username=user["username"])
     self.assertTrue(member.is_active)
+    self.assertTrue(response.wsgi_request.user.is_authenticated)
+    self.assertEqual(response.wsgi_request.user.pk, member.pk)
 
   def test_register_post_changed_email_sends_verification(self):
     self.client.logout()
     request = get_fake_request()
     email = "invitation-target@example.com"
     invitation_url = RegistrationLinkManager().generate_link(request, email, name="John Doe")
-    self.client.get(invitation_url)  # stores the invitation in the session
+    self.client.get(invitation_url, follow=True)  # stores the invitation in the session
     user = {
       "username": "changed_email",
       "password1": self.member.password,
@@ -357,11 +401,26 @@ class MemberRegisterTests(MemberTestCase):
       "email_batch_frequency": "immediate",
     }
     mail.outbox = []
-    self.client.post(invitation_url, user, follow=True)
+    response = self.client.post(reverse("account_signup"), user, follow=True)
+    self.assertRedirects(
+      response,
+      reverse("account_email_verification_sent"),
+      fetch_redirect_response=False,
+    )
     self.assertEqual(len(mail.outbox), 1)  # verification email sent
     self.assertEqual(mail.outbox[0].to, [user["email"]])
     member = Member.unscoped.get(username=user["username"])
     self.assertFalse(member.is_active)  # stays inactive until verified
+    # cannot log in while the email is unverified
+    login_response = self.client.post(
+      reverse("members:login"), {"login": user["email"], "password": user["password1"]}, follow=True
+    )
+    self.assertFalse(login_response.wsgi_request.user.is_authenticated)
+    # clicking the emailed link activates the account
+    confirm_url = get_confirmation_url(mail.outbox[0])
+    self.client.get(confirm_url, follow=True)
+    member.refresh_from_db()
+    self.assertTrue(member.is_active)
 
   def test_register_view_wrong_token(self):
     request = get_fake_request()
@@ -409,11 +468,11 @@ class MemberRegisterTests(MemberTestCase):
     )
     self.assertRedirects(response, "/")
 
-  def test_register_post_invalid_link(self):
+  def test_register_get_invalid_link(self):
     self.client.logout()
     request = get_fake_request()
     invitation_url = RegistrationLinkManager().generate_link(request, "new@example.com") + "wrong"
-    response = self.client.post(invitation_url, {}, follow=True)
+    response = self.client.get(invitation_url, follow=True)
     self.assertContainsMessage(response, "error", _("Invalid link. Please contact the administrator."))
     self.assertRedirects(response, "/")
 

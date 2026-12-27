@@ -14,16 +14,14 @@ class LoginTests(MemberTestCase):
     response = self.client.get(self.login_url)
     self.assertEqual(response.status_code, 200)
     self.assertTemplateUsed(response, "members/login/login.html")
-    response = self.client.post(self.login_url, {"username": self.member.email, "password": self.member.password}, follow=True)
+    response = self.client.post(self.login_url, {"login": self.member.email, "password": self.member.password}, follow=True)
     self.assertEqual(response.status_code, 200)
     self.assertRequestUserIsLogged()
 
   def test_login_by_username_rejected(self):
     """Regression: username must not authenticate (not tenant-scoped, not unique)."""
     self.client.logout()  # make sure nobodys logged in
-    response = self.client.post(
-      self.login_url, {"username": self.member.username, "password": self.member.password}, follow=True
-    )
+    response = self.client.post(self.login_url, {"login": self.member.username, "password": self.member.password}, follow=True)
     self.assertEqual(response.status_code, 200)
     self.assertRequestUserIsNotLogged()
     # rejected at field validation (not a valid email) or at authentication
@@ -42,7 +40,7 @@ class LoginTests(MemberTestCase):
       member_manager=self.superuser,
     )
     response = self.client.post(
-      self.login_url, {"username": "inactive_login@example.com", "password": self.member.password}, follow=True
+      self.login_url, {"login": "inactive_login@example.com", "password": self.member.password}, follow=True
     )
     self.assertFormError(
       response.context["form"],
@@ -63,13 +61,13 @@ class LoginTests(MemberTestCase):
       member_manager=self.superuser,
     )
     response = self.client.post(
-      self.login_url, {"username": "inactive_login2@example.com", "password": f"{self.member.password}wrong"}, follow=True
+      self.login_url, {"login": "inactive_login2@example.com", "password": f"{self.member.password}wrong"}, follow=True
     )
     self.assertFormError(
       response.context["form"],
       None,
       [
-        # EmailAuthenticationForm overrides ``invalid_login`` to say "email".
+        # CustomAccountAdapter overrides ``email_password_mismatch`` to say "email".
         _("Please enter a correct email and password. Note that both fields may be case-sensitive.")
       ],
     )
@@ -93,7 +91,7 @@ class LoginRlsScopingTests(MemberTestCase):
   def test_login_scopes_the_rls_session_for_last_login(self):
     self.client.logout()
     with mock.patch("members.models.set_rls_tenant") as set_tenant:
-      response = self.client.post(self.login_url, {"username": self.member.email, "password": self.member.password})
+      response = self.client.post(self.login_url, {"login": self.member.email, "password": self.member.password})
     self.assertEqual(response.status_code, 302)
     set_tenant.assert_called_once_with(self.member.tenant_id)
 

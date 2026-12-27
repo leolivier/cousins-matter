@@ -62,8 +62,10 @@ one demands an email first (the CSV import keeps such members managed with a
 warning instead of activating them).
 Login is by email only: `EmailModelBackend` (members/auth_backends.py) resolves
 candidates globally with `Member.unscoped.filter(email__iexact=...)`
-(timing-attack safe) and is first in `AUTHENTICATION_BACKENDS`; the login view
-uses `EmailAuthenticationForm`, whose identifier field is an email.
+(timing-attack safe) and is first in `AUTHENTICATION_BACKENDS`; `/members/login/`
+is allauth's `LoginView` (`members/views/views_auth.py: MemberLoginView`) with
+`ACCOUNT_LOGIN_METHODS = {"email"}`: its identifier field is `login` (an email)
+and `MemberLoginForm` adds the project's inactive-account message.
 `USERNAME_FIELD` stays `"username"` and
 `REQUIRED_FIELDS = ["first_name", "last_name", "birthdate", "email"]`.
 
@@ -77,7 +79,8 @@ Model behaviour worth knowing:
   When no tenant is active it also scopes the PostgreSQL RLS session to the
   member's own tenant (`set_rls_tenant`), so the anonymous writes — login's
   `last_login` (`/members/login/`, allauth and admin), password reset (Django
-  and allauth), `verify_email` activation, allauth signup/social and
+  and allauth), allauth email-confirmation activation (the `email_confirmed`
+  signal receiver in `members/account.py`), allauth signup/social and
   `createsuperuser` — pass the `members_member` policies. A tenant-scoped
   request keeps the session `TenantMiddleware` set, so its RLS backstop still
   rejects cross-tenant writes.
@@ -156,17 +159,15 @@ account: the manager fills the profile, then activates it.
   members whose `member_manager` is the logged-in user, with an Activate
   button for the inactive ones.
 - `activate_member` → `do_activate_member` (members/services/members.py)
-  refuses dead, already-active or email-less members, otherwise sends the
-  verification email (`verify_email.email_handler.send_verification_email`);
-  the owner finishes with the password-reset screen. Platform superusers and
-  tenant admins activate immediately instead (`is_active=True`, manager
-  cleared, no email); the edit page shows the Activate button to the manager,
-  tenant admins and superusers for inactive members only.
-- Clicking a mailed link for an account that is **already active** made
-  django-verify-email raise `UserAlreadyActive`, which its view does not catch
-  (500). `verify_email_link` (members/views/views_registration.py), mounted
-  before the package URLs in cousinsmatter/urls.py, catches it and renders the
-  usual verification-success page.
+  refuses dead, already-active or email-less members, otherwise creates an
+  unverified allauth `EmailAddress` (`members/account.py: ensure_unverified_email`)
+  and sends its confirmation link (`EmailAddress.send_confirmation`); clicking
+  it fires `email_confirmed`, which activates the member (`is_active=True`).
+  Platform superusers and tenant admins activate immediately instead
+  (`is_active=True`, manager cleared, no email) and get a verified primary
+  `EmailAddress` (`ensure_verified_email`); the edit page shows the Activate
+  button to the manager, tenant admins and superusers for inactive members
+  only.
 
 `manage.py fix_member_emails` (members/management/commands/) re-runs the
 migration 0018 data checks — duplicate case-insensitive emails across tenants,
@@ -194,48 +195,58 @@ Flow (members/views/views_registration.py):
    the form's `invited` name) and emails it.
 2. `RegistrationCheckingView` (`members:register/<encoded_email>/<token>`) —
    verifies the link via `decrypt_link` (returns `(tenant_id, email, name)`),
-   refuses logged-in or already-active members, and stores
+   refuses logged-in or already-active members, stores
    `(invitation_token, invitation_email, invitation_tenant_id,
-   invitation_name)` in the session before showing the signup form,
-   **pre-filled** with the invitation's email and name. On submit, an email
+   invitation_name)` in the session and redirects to allauth's signup view
+   (`/accounts/signup/`) with the email pre-filled; `MemberSignupForm` (an
+   allauth `SignupForm` subclass configured as `ACCOUNT_FORMS["signup"]`)
+   renders the member profile fields and reads the session invitation for the
+   invitee's name. Signup is closed by `CustomAccountAdapter.is_open_for_signup`
+   unless the session holds a valid signed invitation. On submit, an email
    identical to the invitation's means the mailbox is already proven: the
-   member is saved with `is_active=True` and **no** verification email is
-   sent; a changed email falls back to the verification-email flow
-   (`is_active=False` until the emailed link is clicked). GET and POST build
-   the registration form (and the inline address/family forms) inside
-   `tenant_context` for the link's tenant (default tenant for legacy links),
-   so the address/family dropdowns and validation never reach another family.
-3. `TenantJoinRequestView` (`members:register_request`, plus `/<slug>/join/` as
-   `tenant-join`) — captcha-protected self-service request routed to the
-   matching family (see below).
+   member is saved with `is_active=True` and a verified primary `EmailAddress`
+   and allauth logs them in; a changed email is saved **inactive** and allauth's
+   mandatory email verification sends the `/accounts/confirm-email/<key>/`
+   link, whose click activates the member via the `email_confirmed` signal.
+   The allauth signup form builds its address/family querysets inside
+   `tenant_context` for the invitation's tenant (default tenant for legacy
+   links), so the dropdowns and validation never reach another family.
 3. `TenantJoinRequestView` (`members:register_request`, plus `/<slug>/join/` as
    `tenant-join`) — captcha-protected self-service request routed to the
    matching family (see below).
 
-Logging in (`members/forms.py: MemberAuthenticationForm`) distinguishes an
-inactive member with valid credentials — *"This account is not yet active.
-Please use the invitation link sent to you by email"* — from a wrong
-password, which still gets the generic invalid-credentials message (no
-user-enumeration leak).
+Logging in (`members/forms.py: MemberLoginForm`, an allauth `LoginForm`
+subclass) distinguishes an inactive member with valid credentials — *"This
+account is not yet active. Please use the invitation link sent to you by
+email"* — from a wrong password, which still gets the generic
+invalid-credentials message (no user-enumeration leak). Email changes go
+through allauth's `/accounts/email/` page (`ACCOUNT_CHANGE_EMAIL = True`):
+the new address is confirmed by an allauth link, then replaces the old one;
+the profile form no longer edits the email field and links to that page.
+Admin/manager email edits vouch for the new address and sync a verified
+`EmailAddress`.
 
 Social login is wired through `CustomSocialAccountAdapter`
 (members/adapter.py): `pre_social_login` validates the session invitation with
 `RegistrationLinkManager.check_invitation`, then either links and activates the
-existing inactive member or allows allauth to create the signup with
-`is_active=True` and the invitation's `tenant_id` — no invitation, no signup.
-`get_signup_form_initial_data` also activates that invitation tenant (thread-local
-+ RLS) before allauth builds the signup form, so its address/family choices are
-scoped rather than unscoped; the middleware resets both at the end of the
-request. Exception: an already-active existing member (no `SocialAccount` yet) is
-connected via `sociallogin.connect()` and logged in directly, without invitation
-or signup form.
+existing inactive member (creating a verified `EmailAddress`) or allows
+allauth to create the signup with `is_active=True` and the invitation's
+`tenant_id` — no invitation, no signup. The invitation stays in session until
+`MemberSocialSignupForm`/`save_user` consumes it so allauth's mandatory
+verification sees the invited address as verified; a changed social email
+stays inactive pending its confirmation link. `get_signup_form_initial_data`
+also activates that invitation tenant (thread-local + RLS) before allauth
+builds the signup form, so its address/family choices are scoped rather than
+unscoped; the middleware resets both at the end of the request. Exception: an
+already-active existing member (no `SocialAccount` yet) is connected via
+`sociallogin.connect()` and logged in directly, without invitation or signup
+form. Existing active members get a verified `EmailAddress` backfill
+(migration `members.0023`) and every newly active member is synced, so allauth's
+mandatory login stage does not block them.
 
-The signup form and the admin-facing create/edit/profile forms share the
-`members/members/member_upsert.html` template; the registration-only bits
-(OAuth "Sign in with" buttons, "lost your verification email" link) are gated
-on `request.user.is_anonymous`, which in this template is equivalent to
-"registration flow" (`RegistrationCheckingView` rejects logged-in users while
-the three other views sit behind `LoginRequiredMiddleware`).
+The allauth signup page uses `members/templates/allauth/account/signup.html`
+(profile fields + OAuth buttons); admin-facing create/edit/profile forms keep
+`members/members/member_upsert.html` (authenticated views only).
 
 ## Join request (tenant-scoped)
 

@@ -8,5 +8,6 @@ class MembersConfig(AppConfig):
   verbose_name = _("Members")
 
   def ready(self):
-    # Implicitly connect trace login signal handlers decorated with @receiver.
+    # Implicitly connect signal handlers decorated with @receiver.
+    from . import account  # NOQA
     from . import trace_login  # NOQA

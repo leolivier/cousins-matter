@@ -4,7 +4,7 @@ title: OAuth Authentication
 description: Design of env-driven social login — provider config built at import time, invitation-gated signup in the social adapter, and how a social signup lands on the right tenant
 tags: ["spec", "oauth"]
 status: draft
-stale_after: 2027-03-05
+stale_after: 2027-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-09-05T12:02:12Z }
 ---
 
@@ -51,13 +51,19 @@ account**:
 - The pending invitation is the session triple `(invitation_token,
   invitation_email, invitation_tenant_id)` set when the invitee clicked their
   link; it is validated by
-  `RegistrationLinkManager.check_invitation(email, tenant_id, token)` and
-  **popped on use** — an invitation is single-shot per social login.
+  `RegistrationLinkManager.check_invitation(email, tenant_id, token)`. For an
+  existing inactive member it is popped immediately; for a new member it stays
+  until the signup form saves (so `is_open_for_signup` and the verified-email
+  hook can read it), then is cleared — single-shot.
 - Existing member with that email: `is_active` → plain login, no DB change;
-  inactive + valid invitation → `sociallogin.connect()` + `is_active=True`;
-  inactive without one → bounced with the "not yet active" message.
+  inactive + valid invitation → `sociallogin.connect()` + `is_active=True` +
+  verified primary `EmailAddress`; inactive without one → bounced with the
+  "not yet active" message.
 - Unknown email + valid invitation → the new member is allowed through with
-  `is_active=True` **and `tenant_id` taken from the invitation**.
+  `is_active=True` **and `tenant_id` taken from the invitation**;
+  `CustomSocialAccountAdapter.save_user` marks the invited email verified
+  (matching email) or inactive pending allauth's confirmation link (changed
+  email).
 
 That last point is the tenant-design keystone: the request is anonymous and
 therefore **unscoped** (see [Multi-Tenancy](/specs/multi-tenancy.md)), so the
@@ -69,8 +75,9 @@ tenant carried through the session.
 - `SOCIALACCOUNT_AUTO_SIGNUP` defaults to `False`: the user confirms the
   email on a local form instead of being logged in blindly;
   `list_providers` sets `confirm_login` accordingly.
-- `ACCOUNT_EMAIL_VERIFICATION = "none"` — there is no local verification step
-  for social logins; the invitation check *is* the verification.
+- `ACCOUNT_EMAIL_VERIFICATION = "mandatory"`: an invited social signup with
+  the matching email gets a verified `EmailAddress` and logs in; a changed
+  email stays inactive and gets allauth's confirmation link.
 - `ACCOUNT_LOGIN_METHODS = {"email"}` pairs with the per-tenant username
   uniqueness described in the multi-tenancy spec; `auth.W004` is silenced for
   the same reason.

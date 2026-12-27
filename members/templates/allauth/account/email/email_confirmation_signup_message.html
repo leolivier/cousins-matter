@@ -4,23 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>{% translate 'Verify Email address' %}</title>
     {% inline_css "core/css/email_msg_css.css" %}
 </head>
 <body>
-
     <div class="container">
-
         <div class="green">
             <h1 class="center" style="padding:2px">
                 {% title _("Member Activation") %}
             </h1>
         </div>
-
         <h2 class="center">{% translate "E-mail Confirmation" %}</h2>
         <hr>
-
         <div class="center">
             <p class="mt-2"><strong>{% translate 'Greetings!' %}</strong></p>
             <p class="mt-2">
@@ -33,12 +28,9 @@
         </div>
         <div class="center mt-3">
             <hr>
-            <a href="{{link}}" class="button green" >{% translate "Verify" %}</a>
+            <a href="{{ activate_url }}" class="button green">{% translate "Verify" %}</a>
         </div>
-
         <p class="small mt-3 center">{% translate "Do not reply to this mail, it is machine generated." %}</p>
-
     </div>
-
 </body>
 </html>

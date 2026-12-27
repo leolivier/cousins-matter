@@ -11,13 +11,13 @@ from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views import generic
 from django_htmx.http import HttpResponseClientRedirect, HttpResponseClientRefresh
-from verify_email.email_handler import send_verification_email
 
 from core.utils import (
   PageOutOfBounds,
   Paginator,
   confirm_delete_modal,
 )
+from ..account import ensure_verified_email
 from ..forms import ChangeManagerForm, MemberUpdateForm, NotifyDeathForm
 from ..models import Family, Member
 from ..services.members import (
@@ -221,29 +221,25 @@ class EditMemberView(generic.UpdateView):
     )
 
     if form.is_valid():
-      if member.id == request.user.id and "email" in form.changed_data and form.cleaned_data["email"]:
-        # the member changed his own email, let's check it
-        send_verification_email(request, form)
-        messages.info(
+      changed_email = "email" in form.changed_data
+      try:
+        member = form.save()
+        if changed_email and member.is_active:
+          # Admin/manager edits vouch for the new address (allauth EmailAddress must match).
+          ensure_verified_email(member)
+        messages.success(request, self.success_message)
+      except PermissionError as e:
+        messages.error(request, str(e))
+        return render(
           request,
-          _("A verification email has been sent to validate your new email address."),
+          self.template_name,
+          {
+            "form": form,
+            "pk": username,
+            "title": self.title,
+            "member_manager_name": member_manager_name(member),
+          },
         )
-      else:
-        try:
-          form.save()
-          messages.success(request, self.success_message)
-        except PermissionError as e:
-          messages.error(request, str(e))
-          return render(
-            request,
-            self.template_name,
-            {
-              "form": form,
-              "pk": username,
-              "title": self.title,
-              "member_manager_name": member_manager_name(member),
-            },
-          )
 
       return redirect("members:detail", username=member.username)
 

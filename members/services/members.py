@@ -5,12 +5,11 @@ from django.db.models import Case, DateField, F, IntegerField, Value, When
 from django.db.models.functions import Cast, ExtractDay, ExtractMonth
 from django.utils.translation import gettext as _
 
-from verify_email.email_handler import send_verification_email
-
 from core.mailer import send_mail_async
 from core.utils import MakeDate
 from tenants.authz import is_tenant_admin
 from tenants.settings_overrides import tenant_setting
+from ..account import ensure_unverified_email, ensure_verified_email
 from ..models import Member
 
 logger = logging.getLogger(__name__)
@@ -33,10 +32,12 @@ def do_activate_member(member, request):
     member.member_manager = None  # explicit; do not rely on clean() auto-clear
     member.is_active = True
     member.save(update_fields=["is_active", "member_manager"])
+    ensure_verified_email(member)
     logger.info(f"Member {member.username} activated by admin {request.user.username}")
     return ("success", _("Member account activated successfully. The member can now sign in."))
   else:
-    send_verification_email(request, inactive_user=member)
+    address = ensure_unverified_email(member)
+    address.send_confirmation(request, signup=True)
     logger.info(f"Member {member.username} activated by {request.user.username}")
     return (
       "success",

@@ -88,8 +88,6 @@ for app in LOCAL_APPS:
 
 INSTALLED_APPS = [
   *INSTALLED_APPS,
-  # Idempotent replacement for verify_email's LinkCounter receiver (see module).
-  "core.verify_email_app.VerifyEmailConfig",
   "corsheaders",
 ]
 

@@ -1,10 +1,12 @@
 import os
 
+from allauth.account.forms import LoginForm, SignupForm
+from allauth.core import context as allauth_context
 from allauth.socialaccount.forms import SignupForm as SocialSignupForm
 from captcha.fields import CaptchaField
 from django import forms
 from django.conf import settings
-from django.contrib.auth.forms import AuthenticationForm, UserChangeForm, UserCreationForm
+from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils.safestring import mark_safe
@@ -12,7 +14,10 @@ from django.utils.translation import gettext_lazy as _
 
 from core.utils import check_file_size, privacy_policy_url
 from core.widgets import BulmaCalendar, RichTextarea
+from tenants.models import Tenant
+from tenants.scoping import tenant_context
 
+from .account import clear_invitation, ensure_verified_email, get_invitation
 from .models import Address, Family, Member
 from .widgets import FieldLinkWrapper
 
@@ -116,33 +121,19 @@ class MemberFormMixin:
     self.fields["privacy_consent"].required = True
 
 
-class EmailAuthenticationForm(AuthenticationForm):
-  """Login form: the identifier field is the email, not the username.
+class MemberLoginForm(LoginForm):
+  """allauth login form with the project's inactive-account message.
 
-  Also reports inactive accounts instead of bad credentials: both auth
-  backends reject inactive members inside ``authenticate()`` (returning
-  ``None``), so Django's built-in "inactive" branch is unreachable. Check
-  for the inactive account here, before ``super().clean()`` raises the
-  generic invalid-credentials error.
+  Both auth backends reject inactive members inside ``authenticate()``, so
+  allauth's generic invalid-credentials error would hide the inactive state.
+  Reveal it only when the password matches (no account enumeration).
   """
 
-  # field name stays "username" (hardcoded in AuthenticationForm.authenticate);
-  # the backend treats its value as the email.
-  username = forms.EmailField(label=_("Email"), max_length=254)
-  error_messages = {
-    **AuthenticationForm.error_messages,
-    "invalid_login": _("Please enter a correct email and password. Note that both fields may be case-sensitive."),
-  }
-
   def clean(self):
-    username = self.cleaned_data.get("username")
+    login = self.cleaned_data.get("login")
     password = self.cleaned_data.get("password")
-    if username and password:
-      # Same candidate loop as the backend: transition safety for duplicate
-      # emails predating the uniqueness migration.
-      for member in Member.unscoped.filter(email__iexact=username):
-        # Only reveal the "not yet active" state when the password matches, so a
-        # wrong password still gets the generic error (no account enumeration).
+    if login and password:
+      for member in Member.unscoped.filter(email__iexact=login):
         if not member.is_active and member.check_password(password):
           raise ValidationError(
             _("This account is not yet active. Please use the invitation link sent to you by email."),
@@ -180,6 +171,100 @@ class MemberRegistrationForm(MemberFormMixin, UserCreationForm):
     # Optional on the model, required for account creation.
     self.fields["email"].required = True
     self.init_privacy_field()
+
+
+class MemberSignupForm(SignupForm, MemberFormMixin):
+  """allauth signup form carrying the member profile fields and invitation binding."""
+
+  first_name = forms.CharField(label=_("First name"), max_length=150, required=True)
+  last_name = forms.CharField(label=_("Last name"), max_length=150, required=True)
+  avatar = forms.ImageField(label=_("Avatar"), required=False)
+  birthdate = forms.DateField(label=_("Birthdate"), required=True, widget=BulmaCalendar())
+  address = forms.ModelChoiceField(queryset=Address.objects.all(), label=_("Address"), required=False)
+  phone = forms.CharField(label=_("Phone"), max_length=20, required=False)
+  description = forms.CharField(label=_("Description"), widget=RichTextarea(), required=False)
+  hobbies = forms.CharField(label=_("Hobbies"), max_length=256, required=False)
+  website = forms.URLField(label=_("Website"), required=False)
+  family = forms.ModelChoiceField(queryset=Family.objects.all(), label=_("Family"), required=False)
+  email_batch_frequency = forms.ChoiceField(
+    label=_("Email frequency"),
+    choices=Member.FREQUENCY_CHOICES,
+    required=False,
+    initial=Member.FREQUENCY_IMMEDIATE,
+  )
+  privacy_consent = forms.BooleanField(label=_("Privacy consent"), required=True)
+  field_order = [
+    "username",
+    "email",
+    "password1",
+    "password2",
+    "first_name",
+    "last_name",
+    "avatar",
+    "birthdate",
+    "address",
+    "phone",
+    "description",
+    "hobbies",
+    "website",
+    "family",
+    "email_batch_frequency",
+    "privacy_consent",
+  ]
+
+  def __init__(self, *args, **kwargs):
+    super().__init__(*args, **kwargs)
+    request = getattr(allauth_context, "request", None)
+    invitation = get_invitation(request) if request else None
+    if invitation:
+      self.initial.setdefault("email", invitation["email"])
+      if invitation.get("name"):
+        parts = invitation["name"].split(None, 1)
+        self.initial.setdefault("first_name", parts[0])
+        if len(parts) > 1:
+          self.initial.setdefault("last_name", parts[1])
+    self.instance = Member()
+    # Anonymous signup: activate the invitation's tenant while field querysets
+    # are built, else address/family choices would be unscoped across tenants.
+    tenant = None
+    if invitation:
+      tenant = Tenant(pk=invitation["tenant_id"]) if invitation.get("tenant_id") else Tenant.get_default()
+    with tenant_context(tenant):
+      self.initialize_fields(*args, **kwargs)
+    self.init_privacy_field()
+
+  def clean_email(self):
+    email = self.cleaned_data.get("email", "").lower()
+    if email and Member.unscoped.filter(email__iexact=email).exists():
+      raise forms.ValidationError(_("A member with this email already exists."))
+    return super().clean_email()
+
+  def save(self, request):
+    user = super().save(request)
+    for field in (
+      "first_name",
+      "last_name",
+      "avatar",
+      "birthdate",
+      "address",
+      "phone",
+      "description",
+      "hobbies",
+      "website",
+      "family",
+      "privacy_consent",
+    ):
+      setattr(user, field, self.cleaned_data[field])
+    user.email_batch_frequency = self.cleaned_data.get("email_batch_frequency") or Member.FREQUENCY_IMMEDIATE
+    invitation = get_invitation(request)
+    verified = bool(invitation and user.email and user.email.lower() == invitation["email"].lower())
+    user.is_active = verified
+    user.save()
+    if verified:
+      ensure_verified_email(user)
+    if invitation:
+      clear_invitation(request)
+    return user
 
 
 class MemberSocialSignupForm(MemberFormMixin, SocialSignupForm):
@@ -229,9 +314,16 @@ class MemberSocialSignupForm(MemberFormMixin, SocialSignupForm):
     user.hobbies = self.cleaned_data["hobbies"]
     user.website = self.cleaned_data["website"]
     user.family = self.cleaned_data["family"]
-    user.email_batch_frequency = self.cleaned_data["email_batch_frequency"]
+    user.email_batch_frequency = self.cleaned_data.get("email_batch_frequency") or Member.FREQUENCY_IMMEDIATE
     user.privacy_consent = self.cleaned_data["privacy_consent"]
+    invitation = get_invitation(request)
+    verified = bool(invitation and user.email and user.email.lower() == invitation["email"].lower())
+    user.is_active = verified
     user.save()
+    if verified:
+      ensure_verified_email(user)
+    if invitation:
+      clear_invitation(request)
     return user
 
 
@@ -266,6 +358,8 @@ class MemberUpdateForm(MemberFormMixin, UserChangeForm):
     # privacy consent belongs to the member themself: only ask on profile forms (own account),
     # never when an admin creates or edits another member
     if self.is_profile_form:
+      # Email changes go through allauth's /accounts/email/ flow.
+      self.fields.pop("email", None)
       self.init_privacy_field()
     else:
       del self.fields["privacy_consent"]

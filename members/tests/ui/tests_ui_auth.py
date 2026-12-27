@@ -9,7 +9,7 @@ class AuthUITest(MembersUITestBase):
     self.goto_page("members:login")
 
     self.assert_visible("h1.title, legend.title", "Login page title should be visible")
-    self.assert_visible("input[name='username']", "Username field should be visible")
+    self.assert_visible("input[name='login']", "Email field should be visible")
     self.assert_visible("input[name='password']", "Password field should be visible")
     self.assert_visible("button[type='submit']", "Sign-in button should be visible")
 

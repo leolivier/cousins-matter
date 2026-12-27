@@ -41,3 +41,12 @@ class MemberFactory(DjangoModelFactory):
   family = factory.SubFactory(FamilyFactory)
   address = factory.SubFactory(AddressFactory)
   privacy_consent = True
+
+  @classmethod
+  def _create(cls, model_class, *args, **kwargs):
+    member = super()._create(model_class, *args, **kwargs)
+    if member.is_active and member.email:
+      from members.account import ensure_verified_email
+
+      ensure_verified_email(member)
+    return member

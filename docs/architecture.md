@@ -4,7 +4,7 @@ title: Architecture
 description: How the Django project is wired — settings selection, middleware, ASGI/Channels, static and media serving, Docker topology
 tags: [architecture, settings, asgi, docker]
 status: draft
-stale_after: 2029-12-19
+stale_after: 2029-12-25
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -87,7 +87,7 @@ forced before importing `chat.routing` (comment in the file). `"daphne"` is firs
 
 `cousinsmatter/urls.py` includes each app's urls (`core/`, `members/`, `posts/` (forum),
 `chat/`, `galleries/`, `polls/`, `genealogy/`, `pages-edit/`, `troves/`,
-`classified-ads/`), plus `admin/`, `accounts/` (allauth), `i18n/`, `captcha/`, `verification/`,
+`classified-ads/`), plus `admin/`, `accounts/` (allauth), `i18n/`, `captcha/`,
 flatpages under `settings.PAGES_URL_PREFIX`, and `health/` / `qhealth/` views from
 `core/views/views_general.py`. The `tenants/` include is appended only when
 `settings.MULTI_TENANT_ENABLED` is true.

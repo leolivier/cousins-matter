@@ -540,6 +540,7 @@ AVATARS_DIR = "avatars"
 # core/static/core/css/core.css
 AVATARS_SIZE = 300
 AVATARS_MINI_SIZE = 64
+AVATAR_MAX_SIZE = env.int("AVATAR_MAX_SIZE", 2 * 1024 * 1024)  # 2MB
 DEFAULT_AVATAR_URL = "/static/members/default-avatar.jpg"
 DEFAULT_MINI_AVATAR_URL = "/static/members/default-mini-avatar.jpg"
 

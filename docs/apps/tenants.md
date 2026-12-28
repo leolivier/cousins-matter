@@ -4,7 +4,7 @@ title: Tenants
 description: Shared-schema multi-tenancy — Tenant/TenantSettings models, thread-local scoping, TenantMiddleware, RLS hardening, per-tenant settings and authz helpers
 tags: ["app", "tenants"]
 status: draft
-stale_after: 2029-12-27
+stale_after: 2030-12-28
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -68,7 +68,11 @@ Two words, two levels:
   `set_current_tenant()`.
 - `tenant_context(tenant)` activates it for a block — the way Django-Q
   workers, management commands and tests get a tenant that the middleware
-  would otherwise provide. It also drives the RLS session variable.
+  would otherwise provide. It also drives the RLS session variable and snapshots
+  it on entry (`get_rls_state`/`restore_rls_state`): a nested context (e.g. the
+  `pages` template tags run while a request renders) restores the outer tenant's
+  scope and superuser bypass instead of clearing them, so queries later in the
+  same request stay visible under the runtime role.
 - `TenantManager.get_queryset()` filters by the current tenant when one is
   active and leaves the queryset unfiltered otherwise (authentication lookups,
   `createsuperuser`, migrations). `TenantModel` is the abstract base for

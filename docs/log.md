@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-28
+
+- Nested `tenant_context()` blocks (such as the `pages` template tags rendered from `core/base.html` before the page content) now snapshot and restore the PostgreSQL RLS session state instead of calling `reset_rls()` on exit. Under the runtime role this previously cleared `app.current_tenant_id`/`app.bypass` mid-request, making gallery photo grids and other strict-table queries return no rows after the navbar/footer rendered (gallery titles and counts still showed because the view fetched them before rendering). See [Tenants](/apps/tenants.md).
+
 ## 2026-12-27
 
 - Media path fields (`Member.avatar`, `Photo.thumbnail`, `AdPhoto.image`/`thumbnail`, `Trove.picture`/`thumbnail`/`file`) now accept 1000 characters (previously Django's default 100): the tenant slug prefix added in multi-tenant mode could overflow `varchar(100)` on upload and during `tenant-reset` imports (e.g. `galleries_photo.thumbnail`).

@@ -55,16 +55,20 @@ def tenant_context(tenant) -> Generator[None]:
   sets the current tenant through middleware. Also drives the RLS session
   variable when the runtime role is configured (see tenants/rls.py).
   """
-  from .rls import reset_rls, set_rls_tenant
+  from .rls import get_rls_state, restore_rls_state, set_rls_tenant
 
   previous = get_current_tenant()
+  previous_rls = get_rls_state()
   set_current_tenant(tenant)
   set_rls_tenant(tenant.pk if tenant is not None else None)
   try:
     yield
   finally:
     set_current_tenant(previous)
-    reset_rls()
+    # Nested contexts (e.g. the pages template tags during a request render)
+    # must restore the request's RLS scope, not clear it: resetting would hide
+    # every strict-table row for the rest of the request.
+    restore_rls_state(previous_rls)
 
 
 class TenantManager(models.Manager):

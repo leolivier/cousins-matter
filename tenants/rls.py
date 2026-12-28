@@ -209,6 +209,36 @@ def set_rls_bypass(on: bool) -> None:
     cursor.execute("SET app.bypass = %s", ["on" if on else "off"])
 
 
+def get_rls_state() -> tuple[int | None, bool] | None:
+  """Snapshot the session's RLS scope (tenant id and bypass flag), or None when RLS is off."""
+  if not rls_enabled():
+    return None
+  from django.db import connection
+
+  with connection.cursor() as cursor:
+    cursor.execute(
+      "SELECT NULLIF(current_setting('app.current_tenant_id', true), ''), "
+      "COALESCE(current_setting('app.bypass', true), '') = 'on'"
+    )
+    tenant_id, bypass = cursor.fetchone()
+  return (int(tenant_id) if tenant_id else None, bool(bypass))
+
+
+def restore_rls_state(state: tuple[int | None, bool] | None) -> None:
+  """Restore a scope saved by ``get_rls_state`` (clears both when state is None)."""
+  if not rls_enabled():
+    return
+  from django.db import connection
+
+  tenant_id, bypass = state if state is not None else (None, False)
+  with connection.cursor() as cursor:
+    if tenant_id is None:
+      cursor.execute("RESET app.current_tenant_id")
+    else:
+      cursor.execute("SET app.current_tenant_id = %s", [str(tenant_id)])
+    cursor.execute("SET app.bypass = %s", ["on" if bypass else "off"])
+
+
 def reset_rls() -> None:
   """Clear the RLS session variables (pooled connections must not leak them)."""
   if not rls_enabled():

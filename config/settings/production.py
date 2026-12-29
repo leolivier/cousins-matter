@@ -103,6 +103,7 @@ CRISPY_FAIL_SILENTLY = True
 Q_CLUSTER = {
   "name": slugify(SITE_NAME),
   "workers": env.int("Q_CLUSTER_WORKERS", default=4),
+  "log_level": env.str("Q_CLUSTER_LOG_LEVEL", default="ERROR"),
   # 'recycle': 500,
   "timeout": 60,
   "max_attempts": 5,

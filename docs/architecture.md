@@ -4,7 +4,7 @@ title: Architecture
 description: How the Django project is wired — settings selection, middleware, ASGI/Channels, static and media serving, Docker topology
 tags: [architecture, settings, asgi, docker]
 status: draft
-stale_after: 2030-12-25
+stale_after: 2030-12-29
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -124,7 +124,9 @@ Redis and `"sync": env.bool("Q_SYNC", False)`; `config/settings/dev_base.py` fli
 default to `True` so tasks run synchronously in development and tests, and
 `config/settings/local_test.py` pins it to `True` so tests never enqueue to a
 real Redis. The number of qcluster worker processes is `Q_CLUSTER_WORKERS`
-(default 4). The `qcluster` process runs as its own container (below).
+(default 4). `Q_CLUSTER_LOG_LEVEL` (default `ERROR`) sets the `django-q` logger level,
+independently of `DJANGO_LOG_LEVEL`/`CM_LOG_LEVEL`. The `qcluster` process runs as its own
+container (below).
 
 In production, sessions use `django.contrib.sessions.backends.cached_db`: the
 hot read comes from the shared Redis cache (DB 2) and writes go through to
@@ -142,6 +144,8 @@ e-mail is not lost.
 - `cousins-matter` — the ASGI app image (`ghcr.io/leolivier/cousins-matter`), health-checked
   by `scripts/healthcheck.py`; its loopback probe sends the `SITE_DOMAIN` Host header
   and `X-Forwarded-Proto: https` so `ALLOWED_HOSTS` and `SECURE_SSL_REDIRECT` accept it.
+  Daphne runs with `-v ${DAPHNE_VERBOSITY:-0}` (`DAPHNE_VERBOSITY` in `.env`, default 0):
+  no access log (the 10 s `/health/` probe stays out of the logs), WARNING/ERROR only.
 - `qcluster` — same image, command `python manage.py qcluster` (emails,
   notifications, media tasks).
 - `postgres` — `postgres:18.2-alpine`, data in the `cousins_matter_postgres_data`

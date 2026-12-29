@@ -30,6 +30,7 @@ from django.core.management.base import CommandError
 from django.db import connection
 
 from .models import Tenant
+from .scoping import tenant_context
 
 # Tenant configuration, exports and billing are never part of a snapshot.
 EXCLUDED_TABLES = {"tenants_tenantsettings", "tenants_tenantexport", "saas_tenantsubscription"}
@@ -229,7 +230,9 @@ class TenantSnapshotExporter:
   def _export_rows(self, tables: dict[str, dict], data_dir: Path) -> dict[str, int]:
     data_dir.mkdir(parents=True, exist_ok=True)
     counts: dict[str, int] = {}
-    with connection.cursor() as cursor:
+    # Raw COPY bypasses the ORM: scope the RLS session to the source tenant so
+    # strict tables (galleries, troves, ...) are visible under the runtime role.
+    with tenant_context(self.tenant), connection.cursor() as cursor:
       for name, meta in tables.items():
         where, params = meta["filter"]
         path = data_dir / f"{name}.csv"

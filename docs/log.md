@@ -1,5 +1,9 @@
 # Log
 
+## 2026-12-29
+
+- `export_tenant_snapshot` now runs its row export inside `tenant_context(source_tenant)`: the raw `COPY` queries bypassed the ORM and returned empty strict-RLS tables (galleries and photos, troves, …) when the command ran through the runtime database role, while permissive `members_member` rows still exported. See [Tenants](/apps/tenants.md).
+
 ## 2026-12-28
 
 - Nested `tenant_context()` blocks (such as the `pages` template tags rendered from `core/base.html` before the page content) now snapshot and restore the PostgreSQL RLS session state instead of calling `reset_rls()` on exit. Under the runtime role this previously cleared `app.current_tenant_id`/`app.bypass` mid-request, making gallery photo grids and other strict-table queries return no rows after the navbar/footer rendered (gallery titles and counts still showed because the view fetched them before rendering). See [Tenants](/apps/tenants.md).

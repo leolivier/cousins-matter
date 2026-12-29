@@ -30,6 +30,17 @@ class SnapshotTenantsMixin:
 
 
 class ExportTenantSnapshotTest(SnapshotTenantsMixin, TestCase):
+  def test_export_scopes_the_rls_session_to_the_source_tenant(self):
+    with tempfile.TemporaryDirectory() as tmp:
+      out = Path(tmp) / "snapshot.tar.gz"
+      with (
+        patch("tenants.rls.get_rls_state", return_value=None),
+        patch("tenants.rls.set_rls_tenant") as set_tenant,
+        patch("tenants.rls.restore_rls_state"),
+      ):
+        call_command("export_tenant_snapshot", tenant="demo", out=str(out))
+    set_tenant.assert_called_once_with(self.demo.pk)
+
   def test_exports_the_tenant_with_real_ids(self):
     with tempfile.TemporaryDirectory() as tmp:
       out = Path(tmp) / "snapshot.tar.gz"

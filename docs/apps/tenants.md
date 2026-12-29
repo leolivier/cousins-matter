@@ -4,7 +4,7 @@ title: Tenants
 description: Shared-schema multi-tenancy — Tenant/TenantSettings models, thread-local scoping, TenantMiddleware, RLS hardening, per-tenant settings and authz helpers
 tags: ["app", "tenants"]
 status: draft
-stale_after: 2030-12-28
+stale_after: 2030-12-29
 generated: { by: claude-code/glm-5.3-flash, at: 2026-11-23T19:00:00Z }
 ---
 
@@ -273,8 +273,11 @@ columns and MTI links; `TenantSettings` and `TenantExport` (and the SaaS
 subscription table when the optional `saas` app is installed) are excluded.
 `TenantSnapshotExporter` owns the table introspection, CSV/media collection
 and bundle writing, and `_media_files`/`_walk` live in the same module (shared
-with the admin XLSX export in `tenants/tasks.py`). Member emails are exported
-as stored; importers handle any collision suffix on load.
+with the admin XLSX export in `tenants/tasks.py`). Row export runs inside
+`tenant_context(source tenant)` so the raw `COPY` queries pass the RLS policies
+under the runtime DB role (strict tables like galleries would otherwise export
+empty). Member emails are exported as stored; importers handle any collision
+suffix on load.
 
 ## Family home (anonymous)
 

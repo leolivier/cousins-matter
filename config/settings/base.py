@@ -406,6 +406,7 @@ DATABASES: dict[str, Any] = {
 Q_CLUSTER: dict[str, Any] = {
   "name": slugify(SITE_NAME),
   "workers": env.int("Q_CLUSTER_WORKERS", default=4),
+  "log_level": env.str("Q_CLUSTER_LOG_LEVEL", default="ERROR"),
   # 'recycle': 500,
   "timeout": 60,
   "max_attempts": 5,

@@ -2,6 +2,7 @@
 
 ## 2026-12-29
 
+- Container logs are quiet by default: the `django-q` logger uses `Q_CLUSTER["log_level"] = Q_CLUSTER_LOG_LEVEL` (default `ERROR`, previously INFO) and Daphne runs with `-v ${DAPHNE_VERBOSITY:-0}` so the 10 s `/health/` loopback probe no longer writes an access-log line; both levels are `.env` settings, changeable without rebuilding the image. See [Architecture](/architecture.md).
 - `export_tenant_snapshot` now runs its row export inside `tenant_context(source_tenant)`: the raw `COPY` queries bypassed the ORM and returned empty strict-RLS tables (galleries and photos, troves, …) when the command ran through the runtime database role, while permissive `members_member` rows still exported. See [Tenants](/apps/tenants.md).
 
 ## 2026-12-28

@@ -51,6 +51,6 @@ COPY --chown=cm_user:cm_user . .
 ENV USER=cm_user
 ENV PORT=9001
 ENTRYPOINT ["python", "-m", "scripts.entrypoint"]
-CMD ["daphne", "-p", "9001", "-b", "0.0.0.0", "--proxy-headers", "cousinsmatter.asgi:application"]
+CMD ["sh", "-c", "exec daphne -p 9001 -b 0.0.0.0 --proxy-headers -v ${DAPHNE_VERBOSITY:-0} cousinsmatter.asgi:application"]
 
 VOLUME ["/app/data", "/app/media"]
